@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import API, { registerUnauthorizedHandler } from '../api';
 import { authService } from '../services/authService';
+import { permisosDeRol, rolPuede, inicioDeRol } from '../auth/permisos';
 import { useToast } from './ToastContext';
 
 // ─────────────────────────────────────────────────────────────
@@ -132,15 +133,32 @@ export function AuthProvider({ children }) {
     delete API.defaults.headers.common['Authorization'];
   }, []);
 
+  // ── Autorización ────────────────────────────────────────────
+  // El dueño de la clínica (tipo 'clinica') es siempre Administrador;
+  // los empleados traen su rol del backend.
+  const rol = session ? (session.tipo === 'clinica' ? 'Administrador' : session.rol) : null;
+
+  // useMemo: `puede` acaba en dependencias de efectos y memos de las
+  // páginas; una función nueva por render los re-dispararía siempre.
+  const { permisos, puede } = useMemo(() => ({
+    permisos: permisosDeRol(rol),
+    puede: (permiso) => rolPuede(rol, permiso),
+  }), [rol]);
+
   // ── Valores expuestos al árbol de componentes ───────────────
   const value = {
     // Estado
     token:      session?.token      ?? null,
     tipo:       session?.tipo       ?? null,   // 'clinica' | 'empleado' | null
-    rol:        session?.rol        ?? null,
+    rol,                                       // 'Administrador' | 'Veterinario' | …
     clinica_id: session?.clinica_id ?? null,
     user:       session?.user       ?? null,
     isLoggedIn: !!session?.token,
+
+    // Autorización (espejo de src/auth/permisos.js del backend)
+    permisos,
+    puede,
+    inicio: inicioDeRol(rol),
 
     // Acciones
     loginClinica,

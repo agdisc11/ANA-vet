@@ -7,12 +7,13 @@ function crearCitasController({ citaService, empleadoService }) {
   return {
     // GET /api/citas?desde=&hasta=&empleado_id=&estado=
     getAll: asyncHandler(async (req, res) => {
-      const { desde, hasta, empleado_id, estado } = req.queryValidada;
+      const { desde, hasta, empleado_id, estado, tipo } = req.queryValidada;
       const citas = await citaService.listar(req.user.clinica_id, {
         desde,
         hasta,
         empleadoId: empleado_id,
         estado,
+        tipo,
       });
       res.json(citas);
     }),

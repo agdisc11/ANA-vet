@@ -31,13 +31,13 @@ class CitaRepository extends BaseRepository {
       tabla: 'cita',
       columnas: [
         'paciente_id', 'empleado_id', 'fecha', 'hora_inicio',
-        'duracion_min', 'motivo', 'notas', 'estado',
+        'duracion_min', 'tipo', 'motivo', 'notas', 'estado',
       ],
     });
   }
 
   /** Citas de la clínica en [desde, hasta], con filtros opcionales. */
-  async listarPorRango(clinicaId, { desde, hasta, empleadoId = null, estado = null }) {
+  async listarPorRango(clinicaId, { desde, hasta, empleadoId = null, estado = null, tipo = null }) {
     const condiciones = ['c.clinica_id = ?', 'c.fecha BETWEEN ? AND ?'];
     const params = [clinicaId, desde, hasta];
 
@@ -48,6 +48,10 @@ class CitaRepository extends BaseRepository {
     if (estado) {
       condiciones.push('c.estado = ?');
       params.push(estado);
+    }
+    if (tipo) {
+      condiciones.push('c.tipo = ?');
+      params.push(tipo);
     }
 
     return this.query(

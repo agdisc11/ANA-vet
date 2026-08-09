@@ -14,6 +14,7 @@ class CirugiaRepository {
   listarPorClinica(clinicaId) {
     return this.#query(
       `SELECT c.id, c.fecha, c.procedimiento, c.notas, c.consentimiento,
+              c.estado, c.fecha_alta,
               a.protocolo, a.farmacos, a.dosis, a.observaciones,
               e.paciente_id, p.nombre AS paciente_nombre,
               t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos,
@@ -35,6 +36,7 @@ class CirugiaRepository {
   listarPorExpediente(expedienteId, clinicaId) {
     return this.#query(
       `SELECT c.id, c.fecha, c.procedimiento, c.plan_quirurgico, c.notas, c.consentimiento,
+              c.estado, c.fecha_alta,
               a.protocolo, a.farmacos, a.dosis, a.observaciones,
               GROUP_CONCAT(DISTINCT ce.empleado_id ORDER BY ce.empleado_id SEPARATOR ',') AS empleados_ids,
               GROUP_CONCAT(DISTINCT CONCAT(emp.nombre, ' ', emp.apellidos) ORDER BY emp.nombre SEPARATOR ', ') AS empleados_nombres
@@ -65,11 +67,14 @@ class CirugiaRepository {
   async crearConEmpleados(clinicaId, datos, empleadosIds) {
     return this.#withTransaction(async (tx) => {
       const resultado = await tx.query(
-        `INSERT INTO cirugia (expediente_id, fecha, procedimiento, plan_quirurgico, notas, consentimiento)
-         VALUES (?,?,?,?,?,?)`,
+        `INSERT INTO cirugia
+           (expediente_id, fecha, procedimiento, plan_quirurgico, notas, consentimiento,
+            estado, fecha_alta)
+         VALUES (?,?,?,?,?,?,?,?)`,
         [
           datos.expediente_id, datos.fecha, datos.procedimiento,
           datos.plan_quirurgico, datos.notas, datos.consentimiento,
+          datos.estado, datos.fecha_alta,
         ]
       );
       const cirugiaId = resultado.insertId;

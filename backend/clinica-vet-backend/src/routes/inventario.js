@@ -1,5 +1,5 @@
 const express = require('express');
-const { authMiddleware, soloClinica } = require('../middleware/authMiddleware');
+const { authMiddleware, soloClinica, requierePermiso } = require('../middleware/authMiddleware');
 const { validate } = require('../middleware/validate');
 const {
   productoSchema,
@@ -17,10 +17,10 @@ function crearRouterInventario({ inventarioController }) {
 
   router.use(authMiddleware);
 
-  router.get('/', inventarioController.getAll);
+  router.get('/', requierePermiso('inventario.ver'), inventarioController.getAll);
   // Rutas fijas antes de las paramétricas
   router.get('/solicitudes', soloClinica, inventarioController.getSolicitudes);
-  router.post('/reabastecer', validate(solicitudReabastecimientoSchema), inventarioController.solicitar);
+  router.post('/reabastecer', requierePermiso('inventario.ver'), validate(solicitudReabastecimientoSchema), inventarioController.solicitar);
   router.put('/solicitudes/:id', soloClinica, validate(actualizarSolicitudSchema), inventarioController.updateSolicitud);
   router.post('/', soloClinica, validate(productoSchema), inventarioController.create);
   router.put('/:id', soloClinica, validate(productoSchema), inventarioController.update);

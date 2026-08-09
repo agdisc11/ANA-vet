@@ -1,8 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '../components/ui';
 import { useCitasPorRango, useCambiarEstadoCita, useVeterinarios } from '../hooks/useCitas';
+import { useAtender } from '../hooks/useAtender';
+import { PERMISOS } from '../auth/permisos';
+import { TIPO_CITA_CONFIG } from '../components/agenda/constantes';
 import { mensajeError } from '../lib/queryClient';
 
 // ─────────────────────────────────────────────────────────────
@@ -56,7 +60,9 @@ const COLUMNAS = [
 
 const EMOJI_ESPECIE = { Perro: '🐕', Gato: '🐈', Conejo: '🐇', Ave: '🦜', Reptil: '🦎', Caballo: '🐴' };
 
-function Tarjeta({ cita, acciones, onAvanzar, onCobrar, ocupado }) {
+function Tarjeta({ cita, acciones, onAvanzar, onCobrar, onAtender, puedeAtender, ocupado }) {
+  const cfgTipo = TIPO_CITA_CONFIG[cita.tipo] || TIPO_CITA_CONFIG.consulta;
+
   return (
     <div className="card p-3.5 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -70,6 +76,11 @@ function Tarjeta({ cita, acciones, onAvanzar, onCobrar, ocupado }) {
           {String(cita.hora_inicio).slice(0, 5)}
         </span>
       </div>
+
+      {/* El tipo dice de un vistazo a qué viene el animal */}
+      <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        {cfgTipo.icono} {cfgTipo.label}
+      </span>
 
       {cita.motivo && (
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-2 line-clamp-2">{cita.motivo}</p>
@@ -90,6 +101,14 @@ function Tarjeta({ cita, acciones, onAvanzar, onCobrar, ocupado }) {
             {a.etiqueta}
           </button>
         ))}
+        {puedeAtender && (
+          <button
+            onClick={() => onAtender(cita)}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 transition-colors"
+          >
+            Atender →
+          </button>
+        )}
         <button
           onClick={() => onCobrar(cita)}
           className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 dark:text-violet-300 dark:bg-violet-900/30 dark:hover:bg-violet-900/50 transition-colors"
@@ -104,6 +123,8 @@ function Tarjeta({ cita, acciones, onAvanzar, onCobrar, ocupado }) {
 export default function FlujoDelDia() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { puede } = useAuth();
+  const { atender } = useAtender();
   const hoy = useMemo(() => hoyISO(), []);
   const [filtroVet, setFiltroVet] = useState('');
 
@@ -183,6 +204,10 @@ export default function FlujoDelDia() {
                       acciones={col.acciones}
                       ocupado={cambiarEstado.isPending}
                       onAvanzar={avanzar}
+                      onAtender={(c) => atender({ pacienteId: c.paciente_id, tipo: c.tipo })}
+                      puedeAtender={puede(
+                        cita.tipo === 'vacunacion' ? PERMISOS.VACUNAS_EDITAR : PERMISOS.CLINICO_EDITAR
+                      )}
                       onCobrar={(c) => navigate(`/expediente/${c.paciente_id}`)}
                     />
                   ))}

@@ -1,5 +1,5 @@
 const express = require('express');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, requierePermiso } = require('../middleware/authMiddleware');
 const { validate } = require('../middleware/validate');
 const { crearAnestesiaSchema } = require('../validators/clinicoSchema');
 
@@ -10,7 +10,12 @@ const { crearAnestesiaSchema } = require('../validators/clinicoSchema');
 function crearRouterAnestesia({ cirugiasController }) {
   const router = express.Router();
   router.use(authMiddleware);
-  router.post('/', validate(crearAnestesiaSchema), cirugiasController.registrarAnestesia);
+  router.post(
+    '/',
+    requierePermiso('clinico.editar'),
+    validate(crearAnestesiaSchema),
+    cirugiasController.registrarAnestesia
+  );
   return router;
 }
 

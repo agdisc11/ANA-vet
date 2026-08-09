@@ -1,17 +1,18 @@
 const express = require('express');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, requierePermiso } = require('../middleware/authMiddleware');
 const { validate } = require('../middleware/validate');
 const { crearReciboSchema, actualizarReciboSchema } = require('../validators/reciboSchema');
 
 /**
- * Router de recibos.
+ * Router de recibos. Cobrar es trabajo de mostrador y de consultorio;
+ * el auxiliar no factura.
  * Nota de rutas: '/:id/detalle' tiene dos segmentos, por lo que no
  * colisiona con '/:paciente_id' (un segmento).
  */
 function crearRouterRecibos({ recibosController }) {
   const router = express.Router();
 
-  router.use(authMiddleware);
+  router.use(authMiddleware, requierePermiso('facturacion'));
 
   router.get('/:id/detalle', recibosController.getDetalle);
   router.get('/:paciente_id', recibosController.getByPaciente);

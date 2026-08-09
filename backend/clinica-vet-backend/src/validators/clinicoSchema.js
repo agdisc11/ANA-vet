@@ -3,6 +3,7 @@ const {
   textoRequerido, textoOpcional, idRequerido, idOpcional,
   fechaRequerida, fechaOpcional, booleano01,
 } = require('./tipos');
+const EpisodioClinico = require('../domain/EpisodioClinico');
 
 /**
  * Esquemas DTO del núcleo clínico:
@@ -20,6 +21,20 @@ const empleadosIds = z.preprocess(
     : []),
   z.array(z.number())
 );
+
+/**
+ * Estado del episodio (hospitalización / cirugía). La columna es NOT NULL,
+ * así que ausente o '' cae al `porDefecto` del tipo de episodio en vez de
+ * mandar NULL: la hospitalización se captura al ingresar al animal (ya en
+ * proceso) y la cirugía casi siempre antes de realizarla (programada).
+ */
+const estadoEpisodio = (porDefecto) =>
+  z.preprocess(
+    (v) => (v === undefined || v === null || v === '' ? porDefecto : String(v).trim()),
+    z.enum(Object.values(EpisodioClinico.ESTADOS), {
+      error: () => `estado debe ser uno de: ${Object.values(EpisodioClinico.ESTADOS).join(', ')}`,
+    })
+  );
 
 // ── Expedientes ──────────────────────────────────────────────
 const crearExpedienteSchema = z.object({
@@ -59,6 +74,11 @@ const crearHospitalizacionSchema = z.object({
   plan_diagnostico: textoClinico('plan_diagnostico'),
   tipo_alta: textoOpcional('tipo_alta', 100),
   acta_responsiva: booleano01('acta_responsiva', 0),
+  // fecha_alta se enviaba desde siempre desde el formulario, pero la
+  // columna no existía y el dato se perdía en silencio (ver migración
+  // 2026-08-09). Ahora se valida y se guarda.
+  fecha_alta: fechaOpcional('fecha_alta'),
+  estado: estadoEpisodio(EpisodioClinico.ESTADOS.EN_PROCESO),
   empleados_ids: empleadosIds,
 });
 
@@ -70,6 +90,8 @@ const crearCirugiaSchema = z.object({
   plan_quirurgico: textoClinico('plan_quirurgico'),
   notas: textoClinico('notas'),
   consentimiento: textoClinico('consentimiento'),
+  fecha_alta: fechaOpcional('fecha_alta'),
+  estado: estadoEpisodio(EpisodioClinico.ESTADOS.PROGRAMADO),
   empleados_ids: empleadosIds,
 });
 

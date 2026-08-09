@@ -80,6 +80,28 @@ export const ACCION_LABEL = {
 
 export const DURACIONES = [15, 20, 30, 45, 60, 90, 120];
 
+// ─────────────────────────────────────────────────────────────
+// Tipo de cita (espejo de Cita.TIPOS en el backend).
+//
+// Antes el motivo era texto libre, así que agendar "una vacunación" y
+// luego llegar a registrarla obligaba a dar la vuelta por Pacientes →
+// Expediente. Con el tipo explícito, la cita sabe a qué formulario
+// lleva (ver hooks/useAtender.js) y el formulario se autocompleta.
+//
+// `duracion` es la sugerencia que se precarga al elegir el tipo, y
+// `motivo` el texto por defecto (editable).
+// ─────────────────────────────────────────────────────────────
+export const TIPOS_CITA = [
+  { valor: 'consulta',        label: 'Consulta',       icono: '🩺', duracion: 30, motivo: 'Consulta general' },
+  { valor: 'vacunacion',      label: 'Vacunación',     icono: '💉', duracion: 15, motivo: 'Vacunación' },
+  { valor: 'revision',        label: 'Revisión',       icono: '🔍', duracion: 20, motivo: 'Revisión de seguimiento' },
+  { valor: 'cirugia',         label: 'Cirugía',        icono: '🔪', duracion: 90, motivo: 'Procedimiento quirúrgico' },
+  { valor: 'hospitalizacion', label: 'Hospitalización', icono: '🏥', duracion: 60, motivo: 'Ingreso a hospitalización' },
+  { valor: 'estetica',        label: 'Estética',       icono: '✂️', duracion: 60, motivo: 'Estética / baño' },
+];
+
+export const TIPO_CITA_CONFIG = Object.fromEntries(TIPOS_CITA.map((t) => [t.valor, t]));
+
 // ── Helpers de fecha/hora compartidos ────────────────────────
 export const aISO = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -54,14 +54,14 @@ function soloEmpleado(req, res, next) {
 }
 
 /**
- * Middleware que permite acceso a tipo 'clinica' (Admin) o a empleados
- * con permiso clínico (rol "Veterinario").
- *
- * Antes comparaba rol_id === 2, que solo era "Veterinario" en la primera
- * clínica registrada (los IDs de roles son AUTO_INCREMENT globales).
- * Ahora delega en el RBAC por nombre de rol (src/auth/permisos.js).
+ * La autorización por capacidad vive en src/auth/permisos.js (RBAC por
+ * nombre de rol). Las rutas usan `requierePermiso('...')` directamente;
+ * se reexporta aquí para que cada router tenga un solo import de auth.
  */
-const { requierePermiso } = require('../auth/permisos');
-const clinicaOVeterinario = requierePermiso('clinico.acceso');
+const { requierePermiso, PERMISOS } = require('../auth/permisos');
 
-module.exports = { authMiddleware, soloClinica, soloEmpleado, clinicaOVeterinario, JWT_SECRET, SALT_ROUNDS };
+module.exports = {
+  authMiddleware, soloClinica, soloEmpleado,
+  requierePermiso, PERMISOS,
+  JWT_SECRET, SALT_ROUNDS,
+};

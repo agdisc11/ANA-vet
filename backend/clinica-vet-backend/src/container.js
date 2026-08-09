@@ -14,6 +14,7 @@ const ExpedienteRepository = require('./repositories/ExpedienteRepository');
 const ConsultaRepository = require('./repositories/ConsultaRepository');
 const HospitalizacionRepository = require('./repositories/HospitalizacionRepository');
 const CirugiaRepository = require('./repositories/CirugiaRepository');
+const InternamientoRepository = require('./repositories/InternamientoRepository');
 const VacunaRepository = require('./repositories/VacunaRepository');
 const InventarioRepository = require('./repositories/InventarioRepository');
 const ServicioCatalogoRepository = require('./repositories/ServicioCatalogoRepository');
@@ -36,6 +37,7 @@ const ExpedienteService = require('./services/ExpedienteService');
 const ConsultaService = require('./services/ConsultaService');
 const HospitalizacionService = require('./services/HospitalizacionService');
 const CirugiaService = require('./services/CirugiaService');
+const InternamientoService = require('./services/InternamientoService');
 const VacunaService = require('./services/VacunaService');
 const RolService = require('./services/RolService');
 const InventarioService = require('./services/InventarioService');
@@ -57,6 +59,7 @@ const { crearExpedientesController } = require('./controllers/expedientesControl
 const { crearConsultasController } = require('./controllers/consultasController');
 const { crearHospitalizacionesController } = require('./controllers/hospitalizacionesController');
 const { crearCirugiasController } = require('./controllers/cirugiasController');
+const { crearInternamientosController } = require('./controllers/internamientosController');
 const { crearVacunasController } = require('./controllers/vacunasController');
 const { crearRolesController } = require('./controllers/rolesController');
 const { crearInventarioController } = require('./controllers/inventarioController');
@@ -88,6 +91,7 @@ const expedienteRepository = new ExpedienteRepository({ query });
 const consultaRepository = new ConsultaRepository({ query });
 const hospitalizacionRepository = new HospitalizacionRepository({ query, withTransaction });
 const cirugiaRepository = new CirugiaRepository({ query, withTransaction });
+const internamientoRepository = new InternamientoRepository({ query });
 const vacunaRepository = new VacunaRepository({ query });
 const inventarioRepository = new InventarioRepository({ query });
 const servicioCatalogoRepository = new ServicioCatalogoRepository({ query });
@@ -110,6 +114,7 @@ const expedienteService = new ExpedienteService({ expedienteRepository, paciente
 const consultaService = new ConsultaService({ consultaRepository, expedienteRepository, empleadoRepository });
 const hospitalizacionService = new HospitalizacionService({ hospitalizacionRepository, expedienteRepository });
 const cirugiaService = new CirugiaService({ cirugiaRepository, expedienteRepository });
+const internamientoService = new InternamientoService({ internamientoRepository });
 const vacunaService = new VacunaService({ vacunaRepository, pacienteRepository });
 const rolService = new RolService({ rolRepository });
 const inventarioService = new InventarioService({ inventarioRepository });
@@ -131,6 +136,7 @@ const expedientesController = crearExpedientesController({ expedienteService });
 const consultasController = crearConsultasController({ consultaService });
 const hospitalizacionesController = crearHospitalizacionesController({ hospitalizacionService });
 const cirugiasController = crearCirugiasController({ cirugiaService });
+const internamientosController = crearInternamientosController({ internamientoService });
 const vacunasController = crearVacunasController({ vacunaService });
 const rolesController = crearRolesController({ rolService });
 const inventarioController = crearInventarioController({ inventarioService });
@@ -148,19 +154,21 @@ module.exports = {
   pacienteRepository, tutorRepository, citaRepository, empleadoRepository,
   reciboRepository, clinicaRepository, rolRepository, expedienteRepository,
   consultaRepository, hospitalizacionRepository, cirugiaRepository,
+  internamientoRepository,
   vacunaRepository, inventarioRepository, servicioCatalogoRepository,
   dashboardRepository, statsRepository, catalogoClinicoRepository, reporteRepository,
   recordatorioRepository, carnetRepository, tratamientoRepository,
   // Servicios
   pacienteService, citaService, empleadoService, clinicaService, tutorService,
   reciboService, expedienteService, consultaService, hospitalizacionService,
-  cirugiaService, vacunaService, rolService, inventarioService,
+  cirugiaService, internamientoService, vacunaService, rolService, inventarioService,
   servicioCatalogoService, dashboardService, recordatorioService, carnetService,
   tratamientoService, busquedaService,
   // Controladores
   pacientesController, citasController, tutoresController, recibosController,
   clinicasController, empleadosController, expedientesController,
   consultasController, hospitalizacionesController, cirugiasController,
+  internamientosController,
   vacunasController, rolesController, inventarioController,
   serviciosCatalogoController, dashboardController, calculadoraController,
   reportsController, recordatoriosController, carnetController, tratamientoController,

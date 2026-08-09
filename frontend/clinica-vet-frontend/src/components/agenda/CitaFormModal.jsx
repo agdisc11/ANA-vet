@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { DURACIONES } from './constantes';
+import { DURACIONES, TIPOS_CITA, TIPO_CITA_CONFIG, aISO, sumarDias } from './constantes';
 
 // ─────────────────────────────────────────────────────────────
 // CitaFormModal — Crear o reagendar una cita.
 // `inicial` puede traer { fecha, hora_inicio } (clic en un slot vacío)
 // o una cita completa (edición).
+//
+// El tipo de cita va primero y arriba: es lo que define duración, motivo
+// sugerido y, al atender, a qué formulario lleva la cita.
 // ─────────────────────────────────────────────────────────────
 
 const FORM_VACIO = {
@@ -13,6 +16,7 @@ const FORM_VACIO = {
   fecha: '',
   hora_inicio: '',
   duracion_min: 30,
+  tipo: 'consulta',
   motivo: '',
   notas: '',
 };
@@ -41,12 +45,33 @@ export default function CitaFormModal({
       fecha: (inicial?.fecha || '').slice(0, 10),
       hora_inicio: (inicial?.hora_inicio || '').slice(0, 5),
       duracion_min: inicial?.duracion_min ?? 30,
+      tipo: inicial?.tipo ?? 'consulta',
       motivo: inicial?.motivo ?? '',
       notas: inicial?.notas ?? '',
     });
     setBusqueda(inicial?.paciente_nombre || '');
     setMostrarLista(false);
   }, [abierta, inicial]);
+
+  /**
+   * Al elegir tipo se precargan duración y motivo sugeridos, pero solo
+   * si el usuario no los tocó: sobrescribir un motivo ya escrito sería
+   * perder su texto.
+   */
+  const elegirTipo = (tipo) => {
+    const cfg = TIPO_CITA_CONFIG[tipo];
+    setForm((f) => {
+      const motivoAnterior = TIPO_CITA_CONFIG[f.tipo]?.motivo;
+      const motivoIntacto = !f.motivo || f.motivo === motivoAnterior;
+      const duracionIntacta = Number(f.duracion_min) === TIPO_CITA_CONFIG[f.tipo]?.duracion;
+      return {
+        ...f,
+        tipo,
+        duracion_min: duracionIntacta ? cfg.duracion : f.duracion_min,
+        motivo: motivoIntacto ? cfg.motivo : f.motivo,
+      };
+    });
+  };
 
   const resultados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -76,10 +101,14 @@ export default function CitaFormModal({
       fecha: form.fecha,
       hora_inicio: form.hora_inicio,
       duracion_min: Number(form.duracion_min),
+      tipo: form.tipo,
       motivo: form.motivo || null,
       notas: form.notas || null,
     });
   };
+
+  const hoyISO = aISO(new Date());
+  const mananaISO = aISO(sumarDias(new Date(), 1));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -108,6 +137,27 @@ export default function CitaFormModal({
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+        </div>
+
+        {/* ── Tipo de cita ── */}
+        <div className="mb-4">
+          <label className="input-label">Tipo de cita</label>
+          <div className="flex flex-wrap gap-1.5">
+            {TIPOS_CITA.map((t) => (
+              <button
+                key={t.valor}
+                type="button"
+                onClick={() => elegirTipo(t.valor)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                  form.tipo === t.valor
+                    ? 'bg-violet-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                {t.icono} {t.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* ── Paciente (buscador) ── */}
@@ -194,7 +244,27 @@ export default function CitaFormModal({
         {/* ── Fecha / hora / duración ── */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
           <div className="col-span-2 sm:col-span-1">
-            <label className="input-label">Fecha *</label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="input-label">Fecha *</label>
+              {/* Atajos: la inmensa mayoría de las citas se agendan para
+                  hoy o mañana */}
+              <span className="mb-1 flex gap-1">
+                {[['Hoy', hoyISO], ['Mañana', mananaISO]].map(([etiqueta, iso]) => (
+                  <button
+                    key={iso}
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, fecha: iso }))}
+                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
+                      form.fecha === iso
+                        ? 'bg-violet-600 text-white'
+                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {etiqueta}
+                  </button>
+                ))}
+              </span>
+            </div>
             <input
               type="date"
               className="input"

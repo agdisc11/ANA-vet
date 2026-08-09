@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './ThemeContext';
@@ -12,7 +12,9 @@ import ErrorBoundary from './components/ErrorBoundary';
 import Sidebar from './components/Sidebar';
 import PageLayout from './components/PageLayout';
 import CommandPalette from './components/CommandPalette';
+import AgendarRapidoModal from './components/AgendarRapidoModal';
 import { PageLoader } from './components/Loaders';
+import { PERMISOS } from './auth/permisos';
 
 // Páginas públicas/ligeras → carga inmediata
 import NotFound from './pages/NotFound';
@@ -30,12 +32,11 @@ const Tutores = lazy(() => import('./pages/Tutores'));
 const Pacientes = lazy(() => import('./pages/Pacientes'));
 const Expediente = lazy(() => import('./pages/Expediente'));
 const Consulta = lazy(() => import('./pages/Consulta'));
-const Hospitalizacion = lazy(() => import('./pages/Hospitalizacion'));
-const Cirugia = lazy(() => import('./pages/Cirugia'));
+// Hospitalización y cirugía se unificaron en el módulo Internamiento
+const Internamientos = lazy(() => import('./pages/Internamientos'));
+const InternamientoDetalle = lazy(() => import('./pages/InternamientoDetalle'));
 const Vacunas = lazy(() => import('./pages/Vacunas'));
 const ConsultasRegistro = lazy(() => import('./pages/ConsultasRegistro'));
-const HospitalizacionesRegistro = lazy(() => import('./pages/HospitalizacionesRegistro'));
-const CirugiasRegistro = lazy(() => import('./pages/CirugiasRegistro'));
 const VacunasRegistro = lazy(() => import('./pages/VacunasRegistro'));
 const Reportes = lazy(() => import('./pages/Reportes'));
 const Recordatorios = lazy(() => import('./pages/Recordatorios'));
@@ -62,17 +63,49 @@ function ProtectedRoute({ children }) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// PublicRoute — Redirige al Dashboard si ya hay sesión activa
+// PublicRoute — Redirige al inicio del rol si ya hay sesión activa
 // (evita que un usuario logueado vea el Login)
 // ─────────────────────────────────────────────────────────────
 function PublicRoute({ children }) {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, inicio } = useAuth();
 
   if (isLoggedIn) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={inicio} replace />;
   }
 
   return children;
+}
+
+// ─────────────────────────────────────────────────────────────
+// RutaProtegida — Exige un permiso concreto para entrar a la vista.
+//
+// Ocultar el link del menú no basta: cualquiera puede escribir la URL.
+// Sin el permiso se manda al inicio del rol en vez de a una pantalla de
+// error — la ruta no es "inválida", simplemente no es su trabajo.
+// (El backend rechaza igual la petición: esto es solo la capa de UI.)
+// ─────────────────────────────────────────────────────────────
+function RutaProtegida({ permiso, children }) {
+  const { puede, inicio } = useAuth();
+
+  if (!puede(permiso)) return <Navigate to={inicio} replace />;
+
+  return children;
+}
+
+/** Atajo: vista con layout estándar + permiso requerido. */
+const protegida = (permiso, elemento) => (
+  <RutaProtegida permiso={permiso}>
+    <PageLayout>{elemento}</PageLayout>
+  </RutaProtegida>
+);
+
+/**
+ * Las URLs viejas /hospitalizacion/:p/:e y /cirugia/:p/:e llevan a la
+ * pestaña equivalente del módulo unificado, conservando los ids.
+ */
+function RedirigirAInternamiento({ tab }) {
+  const { pacienteId, expedienteId } = useParams();
+  return <Navigate to={`/internamiento/${pacienteId}/${expedienteId}?tab=${tab}`} replace />;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -85,6 +118,7 @@ function AppShell() {
   const isCalculadora = pathname === '/calculadora';
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [agendarOpen, setAgendarOpen] = useState(false);
 
   // Cierra el drawer al navegar a otra ruta
   useEffect(() => { setMobileNavOpen(false); }, [pathname]);
@@ -92,6 +126,8 @@ function AppShell() {
   // Estable: el CommandPalette la usa como dependencia de su listener
   // de teclado, y una función nueva por render lo re-suscribiría siempre.
   const cerrarPalette = useCallback(() => setPaletteOpen(false), []);
+  const cerrarAgendar = useCallback(() => setAgendarOpen(false), []);
+  const abrirAgendar = useCallback(() => setAgendarOpen(true), []);
 
   // Atajo global de la búsqueda (Fase 4.1). Se registra una sola vez y
   // vive en el shell para que funcione desde cualquier página.
@@ -113,8 +149,11 @@ function AppShell() {
         mobileOpen={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
         onOpenSearch={() => setPaletteOpen(true)}
+        onAgendar={abrirAgendar}
       />
-      <CommandPalette open={paletteOpen} onClose={cerrarPalette} />
+      <CommandPalette open={paletteOpen} onClose={cerrarPalette} onAgendar={abrirAgendar} />
+      {/* Agendar sin salir de la pantalla en la que se está */}
+      <AgendarRapidoModal abierta={agendarOpen} onCerrar={cerrarAgendar} />
       {/*
         Si estamos en /calculadora: overflow-hidden (Calculadora maneja su propio scroll interno).
         En cualquier otra ruta: overflow-y-auto (scroll normal de página).
@@ -145,29 +184,48 @@ function AppShell() {
         <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Calculadora: ocupa todo el espacio disponible y gestiona su propio scroll */}
-          <Route path="/calculadora" element={<Calculadora />} />
+          <Route
+            path="/calculadora"
+            element={<RutaProtegida permiso={PERMISOS.CLINICO_EDITAR}><Calculadora /></RutaProtegida>}
+          />
 
           {/* Resto de rutas: contenedor con padding estándar */}
           <Route path="/" element={<PageLayout><Dashboard /></PageLayout>} />
-          <Route path="/agenda" element={<PageLayout><Agenda /></PageLayout>} />
-          <Route path="/tutores" element={<PageLayout><Tutores /></PageLayout>} />
-          <Route path="/pacientes" element={<PageLayout><Pacientes /></PageLayout>} />
-          <Route path="/consultas" element={<PageLayout><ConsultasRegistro /></PageLayout>} />
-          <Route path="/hospitalizaciones" element={<PageLayout><HospitalizacionesRegistro /></PageLayout>} />
-          <Route path="/cirugias" element={<PageLayout><CirugiasRegistro /></PageLayout>} />
-          <Route path="/vacunas" element={<PageLayout><VacunasRegistro /></PageLayout>} />
-          <Route path="/reportes" element={<PageLayout><Reportes /></PageLayout>} />
-          <Route path="/recordatorios" element={<PageLayout><Recordatorios /></PageLayout>} />
-          <Route path="/flujo" element={<PageLayout><FlujoDelDia /></PageLayout>} />
-          <Route path="/tratamiento/:hospitalizacionId" element={<PageLayout><HojaTratamiento /></PageLayout>} />
-          <Route path="/expediente/:pacienteId" element={<PageLayout><Expediente /></PageLayout>} />
-          <Route path="/consulta/:pacienteId/:expedienteId" element={<PageLayout><Consulta /></PageLayout>} />
-          <Route path="/hospitalizacion/:pacienteId/:expedienteId" element={<PageLayout><Hospitalizacion /></PageLayout>} />
-          <Route path="/cirugia/:pacienteId/:expedienteId" element={<PageLayout><Cirugia /></PageLayout>} />
-          <Route path="/vacunas/:pacienteId" element={<PageLayout><Vacunas /></PageLayout>} />
-          <Route path="/empleados" element={<PageLayout><Empleados /></PageLayout>} />
-          <Route path="/recibo/:pacienteId/:expedienteId" element={<PageLayout><Recibo /></PageLayout>} />
-          <Route path="/inventario" element={<PageLayout><Inventario /></PageLayout>} />
+          <Route path="/agenda" element={protegida(PERMISOS.AGENDA_VER, <Agenda />)} />
+          <Route path="/flujo" element={protegida(PERMISOS.AGENDA_VER, <FlujoDelDia />)} />
+          <Route path="/tutores" element={protegida(PERMISOS.TUTORES_VER, <Tutores />)} />
+          <Route path="/pacientes" element={protegida(PERMISOS.PACIENTES_VER, <Pacientes />)} />
+          <Route path="/consultas" element={protegida(PERMISOS.CLINICO_EDITAR, <ConsultasRegistro />)} />
+          <Route path="/vacunas" element={protegida(PERMISOS.VACUNAS_VER, <VacunasRegistro />)} />
+          <Route path="/reportes" element={protegida(PERMISOS.REPORTES_VER, <Reportes />)} />
+          <Route path="/recordatorios" element={protegida(PERMISOS.AGENDA_VER, <Recordatorios />)} />
+          <Route path="/inventario" element={protegida(PERMISOS.INVENTARIO_VER, <Inventario />)} />
+          <Route path="/empleados" element={protegida(PERMISOS.PERSONAL, <Empleados />)} />
+
+          {/* Módulo Internamiento: hospitalización + cirugía unificadas */}
+          <Route path="/internamiento" element={protegida(PERMISOS.CLINICO_VER, <Internamientos />)} />
+          <Route
+            path="/internamiento/:pacienteId/:expedienteId"
+            element={protegida(PERMISOS.CLINICO_VER, <InternamientoDetalle />)}
+          />
+          {/* Rutas anteriores: se conservan como redirección para no romper
+              enlaces guardados ni marcadores del equipo */}
+          <Route path="/hospitalizaciones" element={<Navigate to="/internamiento" replace />} />
+          <Route path="/cirugias" element={<Navigate to="/internamiento" replace />} />
+          <Route
+            path="/hospitalizacion/:pacienteId/:expedienteId"
+            element={<RedirigirAInternamiento tab="hospitalizacion" />}
+          />
+          <Route
+            path="/cirugia/:pacienteId/:expedienteId"
+            element={<RedirigirAInternamiento tab="cirugia" />}
+          />
+
+          <Route path="/tratamiento/:hospitalizacionId" element={protegida(PERMISOS.TRATAMIENTO_EDITAR, <HojaTratamiento />)} />
+          <Route path="/expediente/:pacienteId" element={protegida(PERMISOS.CLINICO_VER, <Expediente />)} />
+          <Route path="/consulta/:pacienteId/:expedienteId" element={protegida(PERMISOS.CLINICO_EDITAR, <Consulta />)} />
+          <Route path="/vacunas/:pacienteId" element={protegida(PERMISOS.VACUNAS_VER, <Vacunas />)} />
+          <Route path="/recibo/:pacienteId/:expedienteId" element={protegida(PERMISOS.FACTURACION, <Recibo />)} />
 
           {/* Catch-all: ruta no encontrada */}
           <Route path="*" element={<PageLayout><NotFound /></PageLayout>} />
