@@ -17,6 +17,20 @@ function crearExpedientesController({ expedienteService }) {
       const id = await expedienteService.abrir(req.body.paciente_id, req.user.clinica_id);
       res.json({ id, mensaje: 'Expediente creado' });
     }),
+
+    // POST /api/expedientes/activo — expediente sobre el que atender ahora
+    // (reutiliza el más reciente; abre uno solo si el paciente no tiene)
+    activo: asyncHandler(async (req, res) => {
+      const { id, creado } = await expedienteService.abrirOReutilizar(
+        req.body.paciente_id,
+        req.user.clinica_id
+      );
+      res.json({
+        id,
+        creado,
+        mensaje: creado ? 'Expediente creado' : 'Expediente existente',
+      });
+    }),
   };
 }
 

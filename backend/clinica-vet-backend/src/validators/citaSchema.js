@@ -60,12 +60,21 @@ const duracionConDefault = z.preprocess(
     .max(480, 'duracion_min máxima: 480 minutos (8 h)')
 );
 
+/** Tipo de cita: ausente o '' → 'consulta' (la columna es NOT NULL). */
+const tipoConDefault = z.preprocess(
+  (v) => (v === undefined || v === null || v === '' ? Cita.TIPOS.CONSULTA : String(v).trim()),
+  z.enum(Object.values(Cita.TIPOS), {
+    error: () => `tipo debe ser uno de: ${Object.values(Cita.TIPOS).join(', ')}`,
+  })
+);
+
 const camposCita = {
   paciente_id: idRequerido('paciente_id'),
   empleado_id: empleadoOpcional,
   fecha: fechaRequerida('fecha'),
   hora_inicio: horaRequerida('hora_inicio'),
   duracion_min: duracionConDefault,
+  tipo: tipoConDefault,
   motivo: textoOpcional('motivo', 255),
   notas: textoOpcional('notas', 5000),
 };
@@ -94,6 +103,7 @@ const listarCitasQuerySchema = z.object({
   hasta: fechaRequerida('hasta').optional().default(() => enDiasISO(13)),
   empleado_id: empleadoOpcional.optional().default(null),
   estado: z.enum(Object.values(Cita.ESTADOS)).optional().nullable().default(null),
+  tipo: z.enum(Object.values(Cita.TIPOS)).optional().nullable().default(null),
 });
 
 module.exports = {

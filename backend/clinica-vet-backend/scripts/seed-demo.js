@@ -145,7 +145,70 @@ const VACUNAS = [
   { idxPaciente: 7, nombre: 'Múltiple canina (1ª)',  fecha_aplicacion: '2026-07-20', proxima_dosis: '2026-08-10', fabricante: 'MSD',           via_administracion: 'Subcutánea', dosis: '1 ml', lote: 'SEX-2026-P' },
 ];
 
+// \u2500\u2500 Internamiento (hospitalizaci\u00f3n + cirug\u00eda) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// Se siembra un episodio por cada estado de la m\u00e1quina para que el
+// tablero de /internamiento se pueda revisar completo de un vistazo.
+const HOSPITALIZACIONES = [
+  { idxPaciente: 2, estado: 'en_proceso', fecha_ingreso: '2026-08-07',
+    historia_clinica: 'Ingresa por cojera severa de miembro posterior derecho con inflamaci\u00f3n marcada.',
+    abordaje_hospitalario: 'Reposo en jaula, control de dolor y monitoreo cada 4 h.',
+    tratamiento_intrahospitalario: 'Meloxicam 0.1 mg/kg SID IV. Fluidoterapia de mantenimiento.',
+    abordaje_diagnostico: 'Radiograf\u00eda de rodilla y prueba de caj\u00f3n bajo sedaci\u00f3n.' },
+  { idxPaciente: 4, estado: 'recuperacion', fecha_ingreso: '2026-08-04',
+    historia_clinica: 'Gastroenteritis aguda con deshidrataci\u00f3n del 8%.',
+    abordaje_hospitalario: 'Rehidrataci\u00f3n IV y dieta blanda progresiva.',
+    tratamiento_intrahospitalario: 'Ringer lactato, maropitant SID.',
+    abordaje_diagnostico: 'Hemograma y qu\u00edmica sangu\u00ednea de control.' },
+  { idxPaciente: 1, estado: 'alta', fecha_ingreso: '2026-07-08', fecha_alta: '2026-07-11',
+    tipo_alta: 'Curaci\u00f3n',
+    historia_clinica: 'Gastritis por bola de pelo; respondi\u00f3 bien a fluidoterapia.',
+    abordaje_hospitalario: 'Observaci\u00f3n 72 h.',
+    tratamiento_intrahospitalario: 'Fluidoterapia SC, pasta malta.' },
+];
+
+const CIRUGIAS = [
+  { idxPaciente: 5, estado: 'programado', fecha: '2026-08-18',
+    procedimiento: 'Ovariohisterectom\u00eda electiva',
+    plan_quirurgico: 'Abordaje por l\u00ednea media ventral. Ayuno de 8 h previo.',
+    consentimiento: 'Firmado por el tutor el 2026-08-08.',
+    protocolo: 'Propofol + isoflurano', farmacos: 'Acepromacina, propofol, isoflurano',
+    dosis: 'Propofol 4 mg/kg IV a efecto', observaciones: 'ASA I, paciente sano.' },
+  { idxPaciente: 8, estado: 'en_proceso', fecha: '2026-08-09',
+    procedimiento: 'Extracci\u00f3n de cuerpo extra\u00f1o g\u00e1strico',
+    plan_quirurgico: 'Gastrotom\u00eda. Se prev\u00e9 90 min de quir\u00f3fano.',
+    protocolo: 'TIVA', farmacos: 'Propofol, fentanilo', dosis: 'Fentanilo 5 \u00b5g/kg/h CRI',
+    observaciones: 'Monitoreo continuo de capnograf\u00eda.' },
+  { idxPaciente: 7, estado: 'recuperacion', fecha: '2026-08-05',
+    procedimiento: 'Orquiectom\u00eda',
+    plan_quirurgico: 'T\u00e9cnica cerrada, abordaje prescrotal.',
+    notas: 'Sin complicaciones transoperatorias.',
+    protocolo: 'Inhalatoria', farmacos: 'Isoflurano', dosis: '2% mantenimiento',
+    observaciones: 'Recuperaci\u00f3n anest\u00e9sica tranquila.' },
+  { idxPaciente: 0, estado: 'alta', fecha: '2026-05-12', fecha_alta: '2026-05-22',
+    procedimiento: 'Extracci\u00f3n de masa cut\u00e1nea',
+    plan_quirurgico: 'Ex\u00e9resis con m\u00e1rgenes de 1 cm.',
+    notas: 'Histopatolog\u00eda: lipoma benigno. Retiro de puntos a los 10 d\u00edas.',
+    protocolo: 'Inhalatoria', farmacos: 'Isoflurano', dosis: '2%' },
+];
+
+// Citas de los pr\u00f3ximos d\u00edas, una por tipo, para revisar la agenda y el
+// bot\u00f3n "Atender" (que enruta seg\u00fan el tipo).
+const CITAS = [
+  { idxPaciente: 0, idxVet: 0, dias: 0, hora_inicio: '10:00', tipo: 'consulta',        motivo: 'Consulta general' },
+  { idxPaciente: 3, idxVet: 1, dias: 0, hora_inicio: '11:30', tipo: 'vacunacion',      motivo: 'Refuerzo triple felina' },
+  { idxPaciente: 7, idxVet: 0, dias: 1, hora_inicio: '09:00', tipo: 'revision',        motivo: 'Revisi\u00f3n posquir\u00fargica' },
+  { idxPaciente: 5, idxVet: 1, dias: 2, hora_inicio: '08:00', tipo: 'cirugia',         motivo: 'Ovariohisterectom\u00eda electiva' },
+  { idxPaciente: 6, idxVet: 0, dias: 3, hora_inicio: '13:00', tipo: 'hospitalizacion', motivo: 'Ingreso para estudios' },
+  { idxPaciente: 9, idxVet: 1, dias: 4, hora_inicio: '16:00', tipo: 'estetica',        motivo: 'Corte de pico y u\u00f1as' },
+];
+
 const sinAcentos = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Fecha ISO a N d\u00edas de hoy (las citas deben caer en el rango que pinta la agenda). */
+const enDias = (n) => {
+  const d = new Date(Date.now() + n * 86_400_000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 // Dominio de correo derivado del nombre real de la cl\u00ednica, para que los
 // correos de los empleados cuadren con ella ("UP CHIAPAS" \u2192 upchiapas.mx)
@@ -263,15 +326,62 @@ async function main() {
     log(`  · ${PACIENTES[v.idxPaciente].nombre}: ${v.nombre} (${v.fecha_aplicacion})`);
   }
 
-  // 10 · Resumen
+  // 10 · Hospitalizaciones (uno por estado del episodio)
+  paso('Registrando hospitalizaciones');
+  for (const h of HOSPITALIZACIONES) {
+    const expediente_id = await expedienteDe(h.idxPaciente);
+    const { idxPaciente, ...campos } = h;
+    await api('POST', '/hospitalizaciones', {
+      expediente_id,
+      empleados_ids: vets.slice(0, 1),
+      ...campos,
+    });
+    log(`  · ${PACIENTES[idxPaciente].nombre}: ${h.estado}`);
+  }
+
+  // 11 · Cirugías + anestesia (uno por estado del episodio)
+  paso('Registrando cirugías');
+  for (const c of CIRUGIAS) {
+    const expediente_id = await expedienteDe(c.idxPaciente);
+    const { idxPaciente, protocolo, farmacos, dosis, observaciones, ...campos } = c;
+    const r = await api('POST', '/cirugias', {
+      expediente_id,
+      empleados_ids: vets,
+      ...campos,
+    });
+    if (protocolo || farmacos || dosis || observaciones) {
+      await api('POST', '/anestesia', { cirugia_id: r.id, protocolo, farmacos, dosis, observaciones });
+    }
+    log(`  · ${PACIENTES[idxPaciente].nombre}: ${c.procedimiento} (${c.estado})`);
+  }
+
+  // 12 · Citas de la agenda (una por tipo)
+  paso('Agendando citas');
+  for (const c of CITAS) {
+    const { idxPaciente, idxVet, dias, ...campos } = c;
+    await api('POST', '/citas', {
+      paciente_id: pacienteId[idxPaciente],
+      empleado_id: vets[idxVet] ?? vets[0],
+      fecha: enDias(dias),
+      duracion_min: 30,
+      ...campos,
+    });
+    log(`  · ${PACIENTES[idxPaciente].nombre}: ${c.tipo} el ${enDias(dias)} ${c.hora_inicio}`);
+  }
+
+  // 13 · Resumen
   log('\n═══════════════════════════════════════════════');
   log('  Siembra completada');
   log(`  Empleados: ${empleadosCreados.length}  ·  Tutores: ${tutorId.length}  ·  Pacientes: ${pacienteId.length}`);
   log(`  Consultas: ${CONSULTAS.length}  ·  Vacunas: ${VACUNAS.length}`);
+  log(`  Internamiento: ${HOSPITALIZACIONES.length} hospitalizaciones + ${CIRUGIAS.length} cirugías`);
+  log(`  Citas: ${CITAS.length}`);
   log('');
   log('  Accesos de la demo:');
   log(`    Admin (clínica):  ${CLINICA_EMAIL} / ${CLINICA_PASSWORD}`);
-  log(`    Empleados:        <correo mostrado arriba> / ${EMP_PASSWORD}`);
+  for (const e of empleadosCreados) {
+    log(`    ${e.rol.padEnd(14)}  ${e.email} / ${EMP_PASSWORD}`);
+  }
   log('═══════════════════════════════════════════════');
 }
 

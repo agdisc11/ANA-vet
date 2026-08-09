@@ -1,5 +1,5 @@
 const express = require('express');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, requierePermiso } = require('../middleware/authMiddleware');
 const { validate } = require('../middleware/validate');
 const { completarTareaSchema } = require('../validators/tratamientoSchema');
 
@@ -9,7 +9,7 @@ const { completarTareaSchema } = require('../validators/tratamientoSchema');
  */
 function crearRouterTratamiento({ tratamientoController }) {
   const router = express.Router();
-  router.use(authMiddleware);
+  router.use(authMiddleware, requierePermiso('tratamiento.editar'));
   router.put('/tareas/:tareaId/completar', validate(completarTareaSchema), tratamientoController.completar);
   router.delete('/tareas/:tareaId', tratamientoController.eliminar);
   return router;

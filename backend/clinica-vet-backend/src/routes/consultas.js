@@ -1,15 +1,20 @@
 const express = require('express');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, requierePermiso } = require('../middleware/authMiddleware');
 const { validate } = require('../middleware/validate');
 const { crearConsultaSchema } = require('../validators/clinicoSchema');
 
+/**
+ * Router de consultas.
+ * Leer el expediente lo puede todo el equipo; escribir en él es acto
+ * clínico (Administrador o Veterinario).
+ */
 function crearRouterConsultas({ consultasController }) {
   const router = express.Router();
   router.use(authMiddleware);
   // '/all' debe declararse antes de '/:expediente_id'
-  router.get('/all', consultasController.getAll);
-  router.get('/:expediente_id', consultasController.getByExpediente);
-  router.post('/', validate(crearConsultaSchema), consultasController.create);
+  router.get('/all', requierePermiso('clinico.ver'), consultasController.getAll);
+  router.get('/:expediente_id', requierePermiso('clinico.ver'), consultasController.getByExpediente);
+  router.post('/', requierePermiso('clinico.editar'), validate(crearConsultaSchema), consultasController.create);
   return router;
 }
 

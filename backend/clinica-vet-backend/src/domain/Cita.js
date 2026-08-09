@@ -35,6 +35,22 @@ const ESTADOS_ACTIVOS = Object.freeze([
   ESTADOS.PROGRAMADA, ESTADOS.CONFIRMADA, ESTADOS.EN_SALA, ESTADOS.ATENDIDA,
 ]);
 
+/**
+ * Motivo por el que se agenda. Antes esto solo vivía en el texto libre
+ * `motivo`, así que la clínica no podía agendar "una vacunación" como
+ * tal ni saltar desde la cita al formulario correcto: había que dar la
+ * vuelta por Pacientes → Expediente. Con el tipo explícito, la cita sabe
+ * a dónde lleva.
+ */
+const TIPOS = Object.freeze({
+  CONSULTA: 'consulta',
+  VACUNACION: 'vacunacion',
+  CIRUGIA: 'cirugia',
+  HOSPITALIZACION: 'hospitalizacion',
+  REVISION: 'revision',
+  ESTETICA: 'estetica',
+});
+
 const DURACION_MINIMA = 5;
 const DURACION_MAXIMA = 480;
 const MINUTOS_POR_DIA = 24 * 60;
@@ -57,6 +73,7 @@ class Cita {
       fecha: dto.fecha,
       hora_inicio: dto.hora_inicio,
       duracion_min: dto.duracion_min ?? 30,
+      tipo: dto.tipo ?? TIPOS.CONSULTA,
       motivo: dto.motivo ?? null,
       notas: dto.notas ?? null,
       estado: ESTADOS.PROGRAMADA,
@@ -104,6 +121,7 @@ class Cita {
   }
 
   get estado() { return this.#datos.estado; }
+  get tipo() { return this.#datos.tipo; }
   get fecha() { return this.#datos.fecha; }
   get horaInicio() { return this.#datos.hora_inicio; }
   get duracionMin() { return this.#datos.duracion_min; }
@@ -157,5 +175,6 @@ class Cita {
 Cita.ESTADOS = ESTADOS;
 Cita.TRANSICIONES = TRANSICIONES;
 Cita.ESTADOS_ACTIVOS = ESTADOS_ACTIVOS;
+Cita.TIPOS = TIPOS;
 
 module.exports = Cita;

@@ -69,7 +69,24 @@ describe('GET /api/citas', () => {
       hasta: '2026-08-07',
       empleadoId: 9,
       estado: 'confirmada',
+      tipo: null,
     });
+  });
+
+  test('acepta el filtro por tipo de cita', async () => {
+    const servicio = crearServicioFake();
+    await request(crearApp(servicio))
+      .get('/api/citas?desde=2026-08-01&hasta=2026-08-07&tipo=vacunacion')
+      .set(auth);
+    const [, filtros] = servicio.listar.mock.calls[0];
+    expect(filtros.tipo).toBe('vacunacion');
+  });
+
+  test('rechaza un tipo de cita desconocido', async () => {
+    const res = await request(crearApp(crearServicioFake()))
+      .get('/api/citas?tipo=peluqueria')
+      .set(auth);
+    expect(res.status).toBe(400);
   });
 });
 

@@ -1,9 +1,10 @@
 const express = require('express');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, requierePermiso } = require('../middleware/authMiddleware');
 
+/** Los informes agregan datos de toda la clínica: dirección y consultorio. */
 function crearRouterReports({ reportsController }) {
   const router = express.Router();
-  router.use(authMiddleware);
+  router.use(authMiddleware, requierePermiso('reportes.ver'));
   router.get('/pacientes', reportsController.reportePacientes);
   router.get('/tutores', reportsController.reporteTutores);
   router.get('/hospitalizaciones', reportsController.reporteHospitalizaciones);

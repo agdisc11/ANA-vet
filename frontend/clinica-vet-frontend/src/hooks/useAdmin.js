@@ -7,8 +7,18 @@ import { queryKeys } from './queryKeys';
 /** Hooks de los dominios administrativos (TanStack Query). */
 
 // ── Empleados ────────────────────────────────────────────────
-export function useEmpleados() {
-  return useQuery({ queryKey: queryKeys.empleados.all(), queryFn: empleadosService.listar });
+/**
+ * Listado del equipo. El backend lo restringe a quien asigna personal
+ * médico (Administrador y Veterinario), así que las vistas que solo
+ * LEEN un episodio deben pasar `enabled: false` en vez de disparar un
+ * 403 por cada render.
+ */
+export function useEmpleados(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.empleados.all(),
+    queryFn: empleadosService.listar,
+    enabled,
+  });
 }
 function useEmpleadoMutation(mutationFn) {
   const qc = useQueryClient();

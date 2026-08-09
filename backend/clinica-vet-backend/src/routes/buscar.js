@@ -1,5 +1,5 @@
 const express = require('express');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, requierePermiso } = require('../middleware/authMiddleware');
 const { validateQuery } = require('../middleware/validate');
 const { buscarQuerySchema } = require('../validators/busquedaSchema');
 
@@ -10,7 +10,8 @@ const { buscarQuerySchema } = require('../validators/busquedaSchema');
  */
 function crearRouterBuscar({ buscarController }) {
   const router = express.Router();
-  router.get('/', authMiddleware, validateQuery(buscarQuerySchema), buscarController.buscar);
+  // Devuelve pacientes y tutores: mismo permiso que verlos en su listado
+  router.get('/', authMiddleware, requierePermiso('pacientes.ver'), validateQuery(buscarQuerySchema), buscarController.buscar);
   return router;
 }
 

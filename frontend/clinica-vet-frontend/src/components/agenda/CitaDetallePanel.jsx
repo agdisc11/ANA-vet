@@ -1,7 +1,16 @@
-import { ESTADO_CONFIG, TRANSICIONES, ACCION_LABEL, fechaLegible, telefonoWa, aMinutos, aHHMM } from './constantes';
+import { useAuth } from '../../context/AuthContext';
+import { useAtender } from '../../hooks/useAtender';
+import { PERMISOS } from '../../auth/permisos';
+import {
+  ESTADO_CONFIG, TRANSICIONES, ACCION_LABEL, TIPO_CITA_CONFIG,
+  fechaLegible, telefonoWa, aMinutos, aHHMM,
+} from './constantes';
 
 // ─────────────────────────────────────────────────────────────
 // CitaDetallePanel — Detalle de una cita con:
+//   · "Atender": salta directo al formulario que toca según el tipo de
+//     cita, resolviendo el expediente por detrás (antes había que pasar
+//     por Pacientes → Expediente → Consultas)
 //   · acciones de estado (solo transiciones válidas de la máquina de estados)
 //   · recordatorio por WhatsApp con mensaje pre-redactado (sin APIs de pago:
 //     usa el deep-link wa.me con el teléfono del tutor ya registrado)
@@ -17,9 +26,13 @@ export default function CitaDetallePanel({
   onEliminar,
   onCerrar,
 }) {
+  const { puede } = useAuth();
+  const { atender, atendiendo } = useAtender();
+
   if (!cita) return null;
 
   const cfg = ESTADO_CONFIG[cita.estado] || ESTADO_CONFIG.programada;
+  const cfgTipo = TIPO_CITA_CONFIG[cita.tipo] || TIPO_CITA_CONFIG.consulta;
   const transiciones = TRANSICIONES[cita.estado] || [];
   const hora = String(cita.hora_inicio).slice(0, 5);
   const horaFin = aHHMM(aMinutos(hora) + Number(cita.duracion_min));
@@ -43,7 +56,9 @@ export default function CitaDetallePanel({
         <div className={`rounded-t-2xl px-6 py-4 ${cfg.bloque.split(' ')[0]} text-white`}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider opacity-80">{cfg.label}</p>
+              <p className="text-xs uppercase tracking-wider opacity-80">
+                {cfgTipo.icono} {cfgTipo.label} · {cfg.label}
+              </p>
               <h2 className="text-xl font-bold truncate">🐾 {cita.paciente_nombre}</h2>
               <p className="text-sm opacity-90 truncate">
                 {cita.paciente_especie}
@@ -63,6 +78,22 @@ export default function CitaDetallePanel({
         </div>
 
         <div className="p-6 space-y-4">
+          {/* Atender: del calendario al formulario correcto en un clic.
+              El expediente se resuelve solo (useAtender). No mueve el
+              estado de la cita — eso son las acciones de abajo. */}
+          {puede(cita.tipo === 'vacunacion' ? PERMISOS.VACUNAS_EDITAR : PERMISOS.CLINICO_EDITAR) && (
+            <button
+              onClick={() => atender({ pacienteId: cita.paciente_id, tipo: cita.tipo })}
+              disabled={atendiendo}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700 disabled:opacity-50"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+              {atendiendo ? 'Abriendo…' : `Atender · ${cfgTipo.label}`}
+            </button>
+          )}
+
           {/* Datos de la cita */}
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2 flex items-center gap-2 text-slate-700 dark:text-slate-200">

@@ -4,19 +4,87 @@ const { ForbiddenError } = require('../errors/ApiError');
 /**
  * RBAC por NOMBRE de rol.
  *
- * Antes la autorización comparaba `rol_id === 2` ("Veterinario"), pero los
- * IDs de la tabla `roles` son AUTO_INCREMENT globales y los roles se siembran
- * por clínica: el id 2 solo es "Veterinario" en la PRIMERA clínica registrada.
- * El nombre del rol sí es estable (se siembra igual en cada clínica).
+ * Los IDs de la tabla `roles` son AUTO_INCREMENT globales y los roles se
+ * siembran por clínica: el id 2 solo es "Veterinario" en la PRIMERA
+ * clínica registrada. El nombre del rol sí es estable (se siembra igual
+ * en cada clínica, ver domain/Clinica.js).
  *
  * OCP: para dar o quitar capacidades solo se edita este mapa; ningún
  * middleware ni ruta cambia. '*' concede todos los permisos.
+ *
+ * El criterio es CLÍNICO vs. MOSTRADOR:
+ *   - Veterinario  → escribe el expediente; no administra el negocio.
+ *   - Recepcionista→ mueve la agenda, los tutores y el cobro; consulta el
+ *                    estado del internamiento pero no edita historia clínica.
+ *   - Auxiliar     → apoya en piso (hoja de tratamiento, vacunas, estado
+ *                    del internamiento); sin reportes ni cobro.
+ *
+ * Este mapa tiene un ESPEJO en el frontend
+ * (frontend/clinica-vet-frontend/src/auth/permisos.js): si cambias uno,
+ * cambia el otro. El backend es la fuente de verdad — ocultar un botón no
+ * protege el endpoint.
  */
+
+const PERMISOS = Object.freeze({
+  AGENDA_VER: 'agenda.ver',
+  AGENDA_EDITAR: 'agenda.editar',
+  PACIENTES_VER: 'pacientes.ver',
+  PACIENTES_EDITAR: 'pacientes.editar',
+  TUTORES_VER: 'tutores.ver',
+  TUTORES_EDITAR: 'tutores.editar',
+  TUTORES_ELIMINAR: 'tutores.eliminar',
+  CLINICO_VER: 'clinico.ver',
+  CLINICO_EDITAR: 'clinico.editar',
+  INTERNAMIENTO_ESTADO: 'internamiento.estado',
+  VACUNAS_VER: 'vacunas.ver',
+  VACUNAS_EDITAR: 'vacunas.editar',
+  TRATAMIENTO_EDITAR: 'tratamiento.editar',
+  FACTURACION: 'facturacion',
+  INVENTARIO_VER: 'inventario.ver',
+  INVENTARIO_EDITAR: 'inventario.editar',
+  REPORTES_VER: 'reportes.ver',
+  PERSONAL: 'personal',
+});
+
 const PERMISOS_POR_ROL = {
   Administrador: ['*'],
-  Veterinario: ['clinico.acceso'],
-  Recepcionista: [],
-  Auxiliar: [],
+
+  Veterinario: [
+    PERMISOS.AGENDA_VER, PERMISOS.AGENDA_EDITAR,
+    PERMISOS.PACIENTES_VER, PERMISOS.PACIENTES_EDITAR,
+    PERMISOS.TUTORES_VER, PERMISOS.TUTORES_EDITAR, PERMISOS.TUTORES_ELIMINAR,
+    PERMISOS.CLINICO_VER, PERMISOS.CLINICO_EDITAR,
+    PERMISOS.INTERNAMIENTO_ESTADO,
+    PERMISOS.VACUNAS_VER, PERMISOS.VACUNAS_EDITAR,
+    PERMISOS.TRATAMIENTO_EDITAR,
+    PERMISOS.FACTURACION,
+    PERMISOS.INVENTARIO_VER,
+    PERMISOS.REPORTES_VER,
+  ],
+
+  Recepcionista: [
+    PERMISOS.AGENDA_VER, PERMISOS.AGENDA_EDITAR,
+    PERMISOS.PACIENTES_VER, PERMISOS.PACIENTES_EDITAR,
+    PERMISOS.TUTORES_VER, PERMISOS.TUTORES_EDITAR,
+    // Ve el expediente y el tablero de internamiento (necesita saber si
+    // el animal está internado para atender al tutor), pero no escribe
+    // en la historia clínica ni mueve el estado del episodio.
+    PERMISOS.CLINICO_VER,
+    PERMISOS.VACUNAS_VER,
+    PERMISOS.FACTURACION,
+    PERMISOS.INVENTARIO_VER,
+  ],
+
+  Auxiliar: [
+    PERMISOS.AGENDA_VER,
+    PERMISOS.PACIENTES_VER,
+    PERMISOS.TUTORES_VER,
+    PERMISOS.CLINICO_VER,
+    PERMISOS.INTERNAMIENTO_ESTADO,
+    PERMISOS.VACUNAS_VER, PERMISOS.VACUNAS_EDITAR,
+    PERMISOS.TRATAMIENTO_EDITAR,
+    PERMISOS.INVENTARIO_VER,
+  ],
 };
 
 // Cache nombre de rol por (clinica, rol_id) — evita una query por petición.
@@ -38,6 +106,17 @@ async function resolverNombreRol(rolId, clinicaId) {
   return nombre;
 }
 
+/** Permisos efectivos de un rol (lista vacía si el rol no está en el mapa). */
+function permisosDeRol(nombreRol) {
+  return PERMISOS_POR_ROL[nombreRol] ?? [];
+}
+
+/** ¿El rol tiene el permiso? '*' concede todo. */
+function rolPuede(nombreRol, permiso) {
+  const permisos = permisosDeRol(nombreRol);
+  return permisos.includes('*') || permisos.includes(permiso);
+}
+
 /**
  * Middleware: exige que el usuario autenticado tenga `permiso`.
  *   - tipo 'clinica' (dueño/admin) → siempre permitido.
@@ -53,9 +132,8 @@ function requierePermiso(permiso) {
 
       const nombreRol =
         req.user.rol_nombre || (await resolverNombreRol(req.user.rol_id, req.user.clinica_id));
-      const permisos = PERMISOS_POR_ROL[nombreRol] ?? [];
 
-      if (permisos.includes('*') || permisos.includes(permiso)) return next();
+      if (rolPuede(nombreRol, permiso)) return next();
       throw new ForbiddenError('No tienes permiso para realizar esta acción');
     } catch (err) {
       next(err);
@@ -63,4 +141,11 @@ function requierePermiso(permiso) {
   };
 }
 
-module.exports = { requierePermiso, resolverNombreRol, PERMISOS_POR_ROL };
+module.exports = {
+  requierePermiso,
+  resolverNombreRol,
+  permisosDeRol,
+  rolPuede,
+  PERMISOS,
+  PERMISOS_POR_ROL,
+};

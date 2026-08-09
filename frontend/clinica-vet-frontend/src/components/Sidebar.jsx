@@ -2,72 +2,80 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../ThemeContext';
 import { useSelectedAnimal } from '../SelectedAnimalContext';
 import { useAuth } from '../context/AuthContext';
+import { PERMISOS } from '../auth/permisos';
 import logoClinica from '../assets/logo_clinica.png';
 import NotificacionesBell from './NotificacionesBell';
 
+// Cada entrada declara el permiso que la habilita; el `nav` filtra con
+// puede(). Sin `permiso` la entrada es visible para cualquier sesión.
 const links = [
   { to: '/', label: 'Dashboard', icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
     </svg>
   )},
-  { to: '/agenda', label: 'Agenda', icon: (
+  { to: '/agenda', label: 'Agenda', permiso: PERMISOS.AGENDA_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
     </svg>
   )},
-  { to: '/flujo', label: 'Flujo del día', icon: (
+  { to: '/flujo', label: 'Flujo del día', permiso: PERMISOS.AGENDA_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
     </svg>
   )},
-  { to: '/tutores', label: 'Tutores', icon: (
+  { to: '/tutores', label: 'Tutores', permiso: PERMISOS.TUTORES_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
     </svg>
   )},
-  { to: '/pacientes', label: 'Pacientes', icon: (
+  { to: '/pacientes', label: 'Pacientes', permiso: PERMISOS.PACIENTES_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
     </svg>
   )},
-  { to: '/consultas', label: 'Consultas', icon: (
+  { to: '/consultas', label: 'Consultas', permiso: PERMISOS.CLINICO_EDITAR, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
     </svg>
   )},
-  { to: '/hospitalizaciones', label: 'Hospitalizaciones', icon: (
+  // Hospitalización y cirugía son el mismo episodio del animal: un solo
+  // módulo. Antes eran dos entradas con listados casi idénticos.
+  { to: '/internamiento', label: 'Internamiento', permiso: PERMISOS.CLINICO_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
     </svg>
   )},
-  { to: '/cirugias', label: 'Cirugías', icon: (
-    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-    </svg>
-  )},
-  { to: '/vacunas', label: 'Vacunas', icon: (
+  { to: '/vacunas', label: 'Vacunas', permiso: PERMISOS.VACUNAS_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
     </svg>
   )},
-  { to: '/recordatorios', label: 'Recordatorios', icon: (
+  { to: '/recordatorios', label: 'Recordatorios', permiso: PERMISOS.AGENDA_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 4v-4z" />
     </svg>
   )},
-  { to: '/reportes', label: 'Reportes', icon: (
+  { to: '/reportes', label: 'Reportes', permiso: PERMISOS.REPORTES_VER, icon: (
     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
     </svg>
   )},
-  { to: '/calculadora', label: 'Calculadoras', icon: (
+  { to: '/calculadora', label: 'Calculadoras', permiso: PERMISOS.CLINICO_EDITAR, icon: (
     <span className="text-base leading-none">🧮</span>
   )},
-  { to: '/inventario', label: 'Inventario', icon: (
+  { to: '/inventario', label: 'Inventario', permiso: PERMISOS.INVENTARIO_VER, icon: (
     <span className="text-base leading-none">📦</span>
   )},
 ];
+
+/** Color del chip de rol — el mismo criterio que los badges de la app. */
+const COLOR_ROL = {
+  Administrador: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
+  Veterinario: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
+  Recepcionista: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+  Auxiliar: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+};
 
 // Links exclusivos para el rol 'clinica' (administrador)
 const clinicaLinks = [
@@ -78,11 +86,18 @@ const clinicaLinks = [
   )},
 ];
 
-export default function Sidebar({ mobileOpen = false, onClose = () => {}, onOpenSearch = () => {} }) {
+export default function Sidebar({
+  mobileOpen = false,
+  onClose = () => {},
+  onOpenSearch = () => {},
+  onAgendar = null,
+}) {
   const { pathname } = useLocation();
   const { isDark, toggleTheme } = useTheme();
   const { selectedAnimalColor, selectedAnimal } = useSelectedAnimal();
-  const { tipo, logout } = useAuth();
+  const { tipo, rol, puede, logout } = useAuth();
+
+  const linksVisibles = links.filter((l) => puede(l.permiso));
 
   return (
     <>
@@ -110,7 +125,15 @@ export default function Sidebar({ mobileOpen = false, onClose = () => {}, onOpen
           />
           <div>
             <h1 className="text-base font-bold text-slate-900 dark:text-white leading-tight">ANA-vet</h1>
-            <p className="text-xs text-slate-400 dark:text-slate-500">Sistema Veterinario</p>
+            {/* El rol activo explica por qué el menú se ve distinto en
+                cada equipo de la clínica */}
+            {rol ? (
+              <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${COLOR_ROL[rol] || 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
+                {rol}
+              </span>
+            ) : (
+              <p className="text-xs text-slate-400 dark:text-slate-500">Sistema Veterinario</p>
+            )}
           </div>
         </div>
         {/* Cerrar (solo móvil) */}
@@ -139,6 +162,20 @@ export default function Sidebar({ mobileOpen = false, onClose = () => {}, onOpen
         </kbd>
       </button>
 
+      {/* Agendar desde cualquier pantalla: antes había que llegar a la
+          Agenda para poder crear una cita. */}
+      {onAgendar && puede(PERMISOS.AGENDA_EDITAR) && (
+        <button
+          onClick={onAgendar}
+          className="mx-3 mt-2 flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-700"
+        >
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Agendar
+        </button>
+      )}
+
       {/* Animal context banner */}
       {selectedAnimal && (
         <div
@@ -155,7 +192,7 @@ export default function Sidebar({ mobileOpen = false, onClose = () => {}, onOpen
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-        {links.map(l => {
+        {linksVisibles.map(l => {
           const isActive = pathname === l.to || (l.to !== '/' && pathname.startsWith(l.to));
           return (
             <Link

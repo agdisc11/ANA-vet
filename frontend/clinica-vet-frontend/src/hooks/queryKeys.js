@@ -42,6 +42,11 @@ export const queryKeys = {
     all: () => ['hospitalizaciones', 'all'],
     porExpediente: (expedienteId) => ['hospitalizaciones', String(expedienteId)],
   },
+  // Vista unificada de hospitalizaciones + cirugías
+  internamientos: {
+    all: () => ['internamientos'],
+    lista: (estado = null) => ['internamientos', { estado }],
+  },
   vacunas: {
     all: () => ['vacunas', 'all'],
     porPaciente: (pacienteId) => ['vacunas', String(pacienteId)],

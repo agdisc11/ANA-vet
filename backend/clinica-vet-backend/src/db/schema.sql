@@ -81,8 +81,11 @@ CREATE TABLE IF NOT EXISTS `cirugia` (
   `plan_quirurgico` text COLLATE utf8mb4_general_ci,
   `notas` text COLLATE utf8mb4_general_ci,
   `consentimiento` text COLLATE utf8mb4_general_ci,
+  `estado` varchar(20) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'programado' COMMENT 'programado | en_proceso | recuperacion | alta | cancelado',
+  `fecha_alta` date DEFAULT NULL COMMENT 'Fin de la recuperación posquirúrgica',
   PRIMARY KEY (`id`),
   KEY `expediente_id` (`expediente_id`),
+  KEY `idx_cx_estado` (`estado`),
   CONSTRAINT `cirugia_ibfk_1` FOREIGN KEY (`expediente_id`) REFERENCES `expediente` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -107,6 +110,7 @@ CREATE TABLE IF NOT EXISTS `cita` (
   `duracion_min` int NOT NULL DEFAULT '30',
   `motivo` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `notas` text COLLATE utf8mb4_general_ci,
+  `tipo` varchar(30) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'consulta' COMMENT 'consulta | vacunacion | cirugia | hospitalizacion | revision | estetica',
   `estado` varchar(20) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'programada',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -227,8 +231,11 @@ CREATE TABLE IF NOT EXISTS `hospitalizacion` (
   `plan_diagnostico` text COLLATE utf8mb4_general_ci,
   `tipo_alta` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `acta_responsiva` tinyint(1) DEFAULT NULL,
+  `estado` varchar(20) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'en_proceso' COMMENT 'programado | en_proceso | recuperacion | alta | cancelado',
+  `fecha_alta` date DEFAULT NULL COMMENT 'Fecha de egreso; NULL mientras sigue internado',
   PRIMARY KEY (`id`),
   KEY `expediente_id` (`expediente_id`),
+  KEY `idx_hosp_estado` (`estado`),
   CONSTRAINT `hospitalizacion_ibfk_1` FOREIGN KEY (`expediente_id`) REFERENCES `expediente` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

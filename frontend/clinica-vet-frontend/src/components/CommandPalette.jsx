@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { PERMISOS } from '../auth/permisos';
 import { useBusqueda, LONGITUD_MINIMA } from '../hooks/useBusqueda';
 import { useDebounce } from '../hooks/useDebounce';
 import { plegar, encontrarCoincidencia } from '../lib/texto';
@@ -20,22 +21,27 @@ import { mensajeError } from '../lib/queryClient';
  * router de la SPA.
  */
 
+/**
+ * Catálogo de acciones locales. `permiso` decide si la fila se ve
+ * (mismo mapa que el Sidebar); las entradas con `accion` no navegan:
+ * disparan algo en el shell, como abrir el modal de agendado.
+ */
 const ACCIONES = [
-  { id: 'nuevo-paciente', label: 'Nuevo paciente', hint: 'Dar de alta un animal', icono: '🐾', ruta: '/pacientes?action=new', claves: 'alta crear registrar mascota animal' },
-  { id: 'nuevo-tutor', label: 'Nuevo tutor', hint: 'Dar de alta un propietario', icono: '👤', ruta: '/tutores?action=new', claves: 'alta crear registrar propietario dueño cliente' },
-  { id: 'agenda', label: 'Agenda', hint: 'Citas del día y de la semana', icono: '📅', ruta: '/agenda', claves: 'citas calendario horario' },
-  { id: 'flujo', label: 'Flujo del día', hint: 'Sala de espera y atención', icono: '🚦', ruta: '/flujo', claves: 'sala espera tablero kanban hoy' },
-  { id: 'pacientes', label: 'Pacientes', hint: 'Listado de animales', icono: '🐕', ruta: '/pacientes', claves: 'animales mascotas listado' },
-  { id: 'tutores', label: 'Tutores', hint: 'Listado de propietarios', icono: '🧑', ruta: '/tutores', claves: 'propietarios dueños clientes listado' },
-  { id: 'consultas', label: 'Consultas', hint: 'Registro de consultas', icono: '📋', ruta: '/consultas', claves: 'clinica revision' },
-  { id: 'hospitalizaciones', label: 'Hospitalizaciones', hint: 'Animales internados', icono: '🏥', ruta: '/hospitalizaciones', claves: 'internamiento internados' },
-  { id: 'cirugias', label: 'Cirugías', hint: 'Registro de cirugías', icono: '🔪', ruta: '/cirugias', claves: 'quirofano operacion anestesia' },
-  { id: 'vacunas', label: 'Vacunas', hint: 'Registro de vacunación', icono: '💉', ruta: '/vacunas', claves: 'vacunacion carnet inmunizacion' },
-  { id: 'recordatorios', label: 'Recordatorios', hint: 'Avisos por WhatsApp', icono: '💬', ruta: '/recordatorios', claves: 'whatsapp avisos seguimiento' },
-  { id: 'inventario', label: 'Inventario', hint: 'Productos y stock', icono: '📦', ruta: '/inventario', claves: 'stock productos almacen farmacia' },
-  { id: 'calculadora', label: 'Calculadoras', hint: 'Dosis, fluidos, anestesia…', icono: '🧮', ruta: '/calculadora', claves: 'dosis fluidos toxicologia farmacia' },
-  { id: 'reportes', label: 'Reportes', hint: 'Informes en PDF', icono: '📊', ruta: '/reportes', claves: 'pdf informes estadisticas' },
-  { id: 'empleados', label: 'Empleados', hint: 'Equipo de la clínica', icono: '🧑‍⚕️', ruta: '/empleados', claves: 'personal usuarios roles staff', soloAdmin: true },
+  { id: 'agendar', label: 'Agendar cita', hint: 'Consulta, vacunación, cirugía…', icono: '📆', accion: 'agendar', claves: 'nueva cita agendar consulta vacunacion cirugia hospitalizacion turno', permiso: PERMISOS.AGENDA_EDITAR },
+  { id: 'nuevo-paciente', label: 'Nuevo paciente', hint: 'Dar de alta un animal', icono: '🐾', ruta: '/pacientes?action=new', claves: 'alta crear registrar mascota animal', permiso: PERMISOS.PACIENTES_EDITAR },
+  { id: 'nuevo-tutor', label: 'Nuevo tutor', hint: 'Dar de alta un propietario', icono: '👤', ruta: '/tutores?action=new', claves: 'alta crear registrar propietario dueño cliente', permiso: PERMISOS.TUTORES_EDITAR },
+  { id: 'agenda', label: 'Agenda', hint: 'Citas del día y de la semana', icono: '📅', ruta: '/agenda', claves: 'citas calendario horario', permiso: PERMISOS.AGENDA_VER },
+  { id: 'flujo', label: 'Flujo del día', hint: 'Sala de espera y atención', icono: '🚦', ruta: '/flujo', claves: 'sala espera tablero kanban hoy', permiso: PERMISOS.AGENDA_VER },
+  { id: 'pacientes', label: 'Pacientes', hint: 'Listado de animales', icono: '🐕', ruta: '/pacientes', claves: 'animales mascotas listado', permiso: PERMISOS.PACIENTES_VER },
+  { id: 'tutores', label: 'Tutores', hint: 'Listado de propietarios', icono: '🧑', ruta: '/tutores', claves: 'propietarios dueños clientes listado', permiso: PERMISOS.TUTORES_VER },
+  { id: 'consultas', label: 'Consultas', hint: 'Registro de consultas', icono: '📋', ruta: '/consultas', claves: 'clinica revision', permiso: PERMISOS.CLINICO_EDITAR },
+  { id: 'internamiento', label: 'Internamiento', hint: 'Hospitalizaciones y cirugías', icono: '🏥', ruta: '/internamiento', claves: 'internados hospitalizacion cirugia quirofano operacion anestesia recuperacion', permiso: PERMISOS.CLINICO_VER },
+  { id: 'vacunas', label: 'Vacunas', hint: 'Registro de vacunación', icono: '💉', ruta: '/vacunas', claves: 'vacunacion carnet inmunizacion', permiso: PERMISOS.VACUNAS_VER },
+  { id: 'recordatorios', label: 'Recordatorios', hint: 'Avisos por WhatsApp', icono: '💬', ruta: '/recordatorios', claves: 'whatsapp avisos seguimiento', permiso: PERMISOS.AGENDA_VER },
+  { id: 'inventario', label: 'Inventario', hint: 'Productos y stock', icono: '📦', ruta: '/inventario', claves: 'stock productos almacen farmacia', permiso: PERMISOS.INVENTARIO_VER },
+  { id: 'calculadora', label: 'Calculadoras', hint: 'Dosis, fluidos, anestesia…', icono: '🧮', ruta: '/calculadora', claves: 'dosis fluidos toxicologia farmacia', permiso: PERMISOS.CLINICO_EDITAR },
+  { id: 'reportes', label: 'Reportes', hint: 'Informes en PDF', icono: '📊', ruta: '/reportes', claves: 'pdf informes estadisticas', permiso: PERMISOS.REPORTES_VER },
+  { id: 'empleados', label: 'Empleados', hint: 'Equipo de la clínica', icono: '🧑‍⚕️', ruta: '/empleados', claves: 'personal usuarios roles staff', permiso: PERMISOS.PERSONAL },
 ];
 
 /** Cuántas acciones se sugieren cuando el palette se abre en blanco. */
@@ -97,9 +103,9 @@ function Tecla({ children }) {
   );
 }
 
-export default function CommandPalette({ open, onClose }) {
+export default function CommandPalette({ open, onClose, onAgendar = null }) {
   const navigate = useNavigate();
-  const { tipo } = useAuth();
+  const { puede } = useAuth();
   const [consulta, setConsulta] = useState('');
   const [indice, setIndice] = useState(0);
   const inputRef = useRef(null);
@@ -120,9 +126,11 @@ export default function CommandPalette({ open, onClose }) {
     return () => cancelAnimationFrame(id);
   }, [open]);
 
+  // Cada rol ve solo lo que puede hacer; 'agendar' además necesita que
+  // el shell haya pasado el disparador del modal.
   const acciones = useMemo(
-    () => ACCIONES.filter((a) => !a.soloAdmin || tipo === 'clinica'),
-    [tipo]
+    () => ACCIONES.filter((a) => puede(a.permiso) && (a.accion !== 'agendar' || onAgendar)),
+    [puede, onAgendar]
   );
 
   // Lista plana: es lo que recorren las flechas. El render la agrupa
@@ -141,6 +149,7 @@ export default function CommandPalette({ open, onClose }) {
       subtitulo: a.hint,
       detalle: null,
       ruta: a.ruta,
+      accion: a.accion,
     }));
 
     const deServidor = agruparPorTipo(data?.resultados ?? []).flatMap((seccion) =>
@@ -171,8 +180,10 @@ export default function CommandPalette({ open, onClose }) {
   const elegir = useCallback((item) => {
     if (!item) return;
     onClose();
-    navigate(item.ruta);
-  }, [navigate, onClose]);
+    // Una acción del shell (agendar) no navega: abre su propio modal
+    if (item.accion === 'agendar') return onAgendar?.();
+    if (item.ruta) navigate(item.ruta);
+  }, [navigate, onClose, onAgendar]);
 
   // El teclado se escucha en `window`, no en el input: si el foco se
   // pierde (un clic en el panel, en el botón de cerrar…) Escape y las

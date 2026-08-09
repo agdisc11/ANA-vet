@@ -81,6 +81,8 @@ app.use('/api/expedientes', require('./src/routes/expedientes'));
 app.use('/api/consultas', require('./src/routes/consultas'));
 app.use('/api/hospitalizaciones', require('./src/routes/hospitalizaciones'));
 app.use('/api/cirugias', require('./src/routes/cirugias'));
+// Vista unificada de hospitalización + cirugía (un solo episodio del animal)
+app.use('/api/internamientos', require('./src/routes/internamientos'));
 app.use('/api/anestesia', require('./src/routes/anestesia'));
 app.use('/api/vacunas', require('./src/routes/vacunas'));
 app.use('/api/reports', require('./src/routes/reports'));

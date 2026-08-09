@@ -1,5 +1,5 @@
 const express = require('express');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, requierePermiso } = require('../middleware/authMiddleware');
 const { validate, validateQuery } = require('../middleware/validate');
 const {
   crearPacienteSchema,
@@ -18,17 +18,18 @@ function crearRouterPacientes({ pacientesController, carnetController }) {
 
   router.use(authMiddleware);
 
-  router.get('/', validateQuery(listarPacientesQuerySchema), pacientesController.getAll);
+  router.get('/', requierePermiso('pacientes.ver'), validateQuery(listarPacientesQuerySchema), pacientesController.getAll);
   // Carnet de vacunación compartible (rutas fijas antes de '/:id')
   if (carnetController) {
-    router.get('/:id/carnet', carnetController.obtenerEnlace);
-    router.post('/:id/carnet/regenerar', carnetController.regenerar);
+    router.get('/:id/carnet', requierePermiso('vacunas.ver'), carnetController.obtenerEnlace);
+    router.post('/:id/carnet/regenerar', requierePermiso('vacunas.editar'), carnetController.regenerar);
   }
-  router.get('/:id', pacientesController.getById);
-  router.post('/', validate(crearPacienteSchema), pacientesController.create);
-  router.put('/:id/reasignar', validate(reasignarTutorSchema), pacientesController.reasignar);
-  router.put('/:id', validate(actualizarPacienteSchema), pacientesController.update);
-  router.delete('/:id', pacientesController.remove);
+  router.get('/:id', requierePermiso('pacientes.ver'), pacientesController.getById);
+  router.post('/', requierePermiso('pacientes.editar'), validate(crearPacienteSchema), pacientesController.create);
+  router.put('/:id/reasignar', requierePermiso('pacientes.editar'), validate(reasignarTutorSchema), pacientesController.reasignar);
+  router.put('/:id', requierePermiso('pacientes.editar'), validate(actualizarPacienteSchema), pacientesController.update);
+  // Dar de baja a un paciente borra su historial clínico en cascada
+  router.delete('/:id', requierePermiso('clinico.editar'), pacientesController.remove);
 
   return router;
 }

@@ -56,14 +56,16 @@ class HospitalizacionRepository {
         `INSERT INTO hospitalizacion
            (expediente_id, fecha_ingreso, historia_clinica, abordaje_hospitalario,
             tratamiento_intrahospitalario, abordaje_diagnostico, seguimiento, revaloraciones,
-            ajuste_plan_terapeutico, plan_diagnostico, tipo_alta, acta_responsiva)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+            ajuste_plan_terapeutico, plan_diagnostico, tipo_alta, acta_responsiva,
+            estado, fecha_alta)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         [
           datos.expediente_id, datos.fecha_ingreso, datos.historia_clinica,
           datos.abordaje_hospitalario, datos.tratamiento_intrahospitalario,
           datos.abordaje_diagnostico, datos.seguimiento, datos.revaloraciones,
           datos.ajuste_plan_terapeutico, datos.plan_diagnostico,
           datos.tipo_alta, datos.acta_responsiva,
+          datos.estado, datos.fecha_alta,
         ]
       );
       const hospitalizacionId = resultado.insertId;
