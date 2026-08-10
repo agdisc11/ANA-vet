@@ -1,0 +1,602 @@
+<title>Guion de demostración — ANA-vet</title>
+<style>
+  :root {
+    --papel: #faf9fb;
+    --papel-2: #f2f0f5;
+    --tinta: #1b1a20;
+    --tinta-2: #4a4553;
+    --gris: #8a8494;
+    --linea: #e2dee8;
+    --acento: #6d4aca;
+    --acento-suave: #efeaff;
+    --verde: #2f7a5a;
+    --verde-suave: #e6f2ec;
+    --ambar: #9a5b1c;
+    --ambar-suave: #fbf0e2;
+    --rojo: #a3323c;
+    --rojo-suave: #fbeaec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --papel: #16151a;
+      --papel-2: #1f1d25;
+      --tinta: #ecebef;
+      --tinta-2: #b6b1c0;
+      --gris: #8b8598;
+      --linea: #2e2b36;
+      --acento: #a992f5;
+      --acento-suave: #2a2440;
+      --verde: #7fc9a5;
+      --verde-suave: #1c2b25;
+      --ambar: #d9a15e;
+      --ambar-suave: #2e2419;
+      --rojo: #e08a93;
+      --rojo-suave: #2d1d20;
+    }
+  }
+  :root[data-theme="dark"] {
+    --papel: #16151a; --papel-2: #1f1d25; --tinta: #ecebef; --tinta-2: #b6b1c0;
+    --gris: #8b8598; --linea: #2e2b36; --acento: #a992f5; --acento-suave: #2a2440;
+    --verde: #7fc9a5; --verde-suave: #1c2b25; --ambar: #d9a15e; --ambar-suave: #2e2419;
+    --rojo: #e08a93; --rojo-suave: #2d1d20;
+  }
+  :root[data-theme="light"] {
+    --papel: #faf9fb; --papel-2: #f2f0f5; --tinta: #1b1a20; --tinta-2: #4a4553;
+    --gris: #8a8494; --linea: #e2dee8; --acento: #6d4aca; --acento-suave: #efeaff;
+    --verde: #2f7a5a; --verde-suave: #e6f2ec; --ambar: #9a5b1c; --ambar-suave: #fbf0e2;
+    --rojo: #a3323c; --rojo-suave: #fbeaec;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .hoja {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 6rem;
+  }
+
+  /* ── Encabezado ───────────────────────────────── */
+  .cabecera { border-bottom: 2px solid var(--tinta); padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
+  .sobretitulo {
+    font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--acento); margin: 0 0 .6rem;
+  }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.1; margin: 0 0 .7rem; text-wrap: balance; letter-spacing: -.02em; }
+  .bajada { color: var(--tinta-2); margin: 0; max-width: 34rem; }
+
+  .reloj {
+    display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-top: 1.25rem;
+    font-size: .82rem; color: var(--gris); font-variant-numeric: tabular-nums;
+  }
+  .reloj b { color: var(--tinta); font-weight: 600; }
+
+  /* ── Secciones ────────────────────────────────── */
+  section { margin-bottom: 3.5rem; }
+  h2 {
+    font-size: 1.35rem; margin: 0 0 .35rem; letter-spacing: -.01em; text-wrap: balance;
+    display: flex; align-items: baseline; gap: .7rem;
+  }
+  .minuto {
+    font-size: .78rem; font-weight: 700; color: var(--acento);
+    background: var(--acento-suave); padding: .2rem .5rem; border-radius: 3px;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .proposito { color: var(--gris); font-size: .9rem; margin: 0 0 1.5rem; font-style: italic; }
+  h3 { font-size: 1rem; margin: 2rem 0 .75rem; letter-spacing: -.005em; }
+
+  /* ── Guion: diálogo vs acotación ──────────────── */
+  .dices {
+    border-left: 3px solid var(--acento);
+    padding: .1rem 0 .1rem 1.1rem;
+    margin: 1rem 0;
+    font-size: 1.05rem;
+  }
+  .dices p { margin: 0 0 .6rem; }
+  .dices p:last-child { margin-bottom: 0; }
+
+  .haces {
+    font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    font-size: .84rem;
+    line-height: 1.55;
+    background: var(--papel-2);
+    border: 1px solid var(--linea);
+    border-radius: 4px;
+    padding: .7rem .9rem;
+    margin: 1rem 0;
+    color: var(--tinta-2);
+  }
+  .haces::before {
+    content: "EN PANTALLA";
+    display: block;
+    font-size: .62rem; font-weight: 700; letter-spacing: .12em;
+    color: var(--gris); margin-bottom: .45rem;
+  }
+  .haces ol { margin: 0; padding-left: 1.2rem; }
+  .haces li { margin-bottom: .3rem; }
+  .haces li:last-child { margin-bottom: 0; }
+  .haces b { color: var(--tinta); font-weight: 600; }
+
+  .porque {
+    font-size: .87rem; color: var(--gris); margin: 1rem 0;
+    padding-left: 1.1rem; border-left: 1px dashed var(--linea);
+  }
+  .porque b { color: var(--tinta-2); }
+
+  /* ── Avisos ───────────────────────────────────── */
+  .nota { border-radius: 4px; padding: .85rem 1rem; margin: 1.25rem 0; font-size: .92rem; }
+  .nota p { margin: 0 0 .5rem; }
+  .nota p:last-child { margin-bottom: 0; }
+  .nota .rotulo { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; display: block; margin-bottom: .35rem; }
+  .aviso { background: var(--ambar-suave); color: var(--tinta); }
+  .aviso .rotulo { color: var(--ambar); }
+  .bien { background: var(--verde-suave); color: var(--tinta); }
+  .bien .rotulo { color: var(--verde); }
+  .peligro { background: var(--rojo-suave); color: var(--tinta); }
+  .peligro .rotulo { color: var(--rojo); }
+
+  /* ── Listas y tablas ──────────────────────────── */
+  ul.limpia { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: .5rem; }
+  ul.limpia li { padding-left: 1.5rem; position: relative; }
+  ul.limpia li::before {
+    content: ""; position: absolute; left: 0; top: .55em;
+    width: .45rem; height: .45rem; border: 1.5px solid var(--acento); border-radius: 1px;
+  }
+  ul.check li::before {
+    content: ""; border: none; left: .1rem; top: .3em;
+    width: .35rem; height: .65rem; border-right: 2px solid var(--verde); border-bottom: 2px solid var(--verde);
+    transform: rotate(42deg); border-radius: 0;
+  }
+
+  .tabla-envoltura { overflow-x: auto; margin: 1.25rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); font-weight: 700; }
+  td code { font-size: .84em; }
+
+  code {
+    font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    background: var(--papel-2); padding: .1em .35em; border-radius: 3px; font-size: .88em;
+  }
+
+  /* ── Preguntas ────────────────────────────────── */
+  .pregunta { border-top: 1px solid var(--linea); padding-top: 1.1rem; margin-top: 1.1rem; }
+  .pregunta:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .pregunta h4 { margin: 0 0 .4rem; font-size: .98rem; color: var(--acento); }
+  .pregunta p { margin: 0 0 .5rem; font-size: .94rem; }
+  .pregunta p:last-child { margin-bottom: 0; }
+
+  .cierre {
+    border-top: 2px solid var(--tinta); margin-top: 4rem; padding-top: 1.5rem;
+    font-size: .87rem; color: var(--gris);
+  }
+
+  @media (max-width: 30rem) {
+    body { font-size: 16px; }
+    .hoja { padding: 2rem 1rem 4rem; }
+    h2 { flex-direction: column; gap: .3rem; }
+    .minuto { align-self: flex-start; }
+  }
+</style>
+
+<div class="hoja">
+
+  <header class="cabecera">
+    <p class="sobretitulo">Guion de demostración</p>
+    <h1>ANA-vet, delante del cliente</h1>
+    <p class="bajada">
+      Qué decir, qué tocar y en qué orden. Lo que está entre barras es lo que
+      dices; los bloques grises son lo que haces en pantalla.
+    </p>
+    <div class="reloj">
+      <span><b>17 min</b> de recorrido</span>
+      <span><b>5 min</b> antes para preparar</span>
+      <span>+ preguntas</span>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2><span class="minuto">−5 min</span> Antes de que lleguen</h2>
+    <p class="proposito">Todo esto se hace una vez y evita el 90 % de los sustos.</p>
+
+    <ul class="limpia check">
+      <li>Abre el link en <b>tu</b> celular con datos móviles, no con WiFi. Si carga ahí, carga en cualquier lado.</li>
+      <li>Inicia sesión como Administrador y déjalo en <b>Flujo del día</b>. Que la primera pantalla ya tenga vida.</li>
+      <li>Ten los tres correos a la mano: vas a cambiar de sesión en vivo.</li>
+      <li>Silencia notificaciones y cierra pestañas ajenas.</li>
+      <li>Ten el link copiado para mandárselos si quieren abrirlo ellos.</li>
+    </ul>
+
+    <div class="nota aviso">
+      <span class="rotulo">Cuida esto</span>
+      <p>
+        El link vive mientras tu laptop esté encendida. No la duermas, no cierres
+        las terminales, y si puedes, tenla conectada a la corriente.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2><span class="minuto">0:00</span> Apertura</h2>
+    <p class="proposito">Corto. No expliques el sistema todavía: enmarca de qué va la reunión.</p>
+
+    <div class="dices">
+      <p>
+        «Gracias por el tiempo. La vez pasada me dijeron varias cosas del sistema
+        y me las llevé apuntadas. Hoy no vengo a enseñarles funciones nuevas
+        porque sí: vengo a enseñarles esas cosas, resueltas.»
+      </p>
+      <p>
+        «Son unos quince minutos. Si en cualquier momento quieren que me detenga
+        o que pruebe algo, me dicen y lo hacemos ahí mismo.»
+      </p>
+    </div>
+
+    <p class="porque">
+      <b>Por qué así:</b> empezar por su propio feedback los pone del lado del
+      producto desde el primer minuto. Una demostración que arranca con un tour
+      de menús pone al cliente a evaluar; una que arranca con «esto que pediste
+      ya está» lo pone a colaborar.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2><span class="minuto">1:00</span> Lo que nos pidieron</h2>
+    <p class="proposito">El corazón de la demostración. Tres peticiones, tres respuestas.</p>
+
+    <h3>1. «Hospitalización y cirugía deberían ir juntas»</h3>
+
+    <div class="haces">
+      <ol>
+        <li>Menú lateral → <b>Internamiento</b></li>
+        <li>Señala los chips de arriba sin hacer clic todavía</li>
+      </ol>
+    </div>
+
+    <div class="dices">
+      <p>
+        «Antes esto eran dos secciones separadas: una de hospitalizaciones y otra
+        de cirugías. Ustedes dijeron que deberían ir juntas, porque para el animal
+        es lo mismo: está internado.»
+      </p>
+      <p>«Ahora es un solo tablero. Aquí está todo lo que hay en la clínica ahorita.»</p>
+    </div>
+
+    <h3>2. «Marcar si tiene algo programado, si está en proceso o en recuperación»</h3>
+
+    <div class="haces">
+      <ol>
+        <li>Clic en el chip <b>Programado</b> — se filtra la lista</li>
+        <li>Clic en <b>En proceso</b>, luego en <b>Recuperación</b></li>
+        <li>Vuelve a <b>Todos</b></li>
+        <li>En cualquier renglón: botón <b>Estado ▾</b> → elige el siguiente estado</li>
+      </ol>
+    </div>
+
+    <div class="dices">
+      <p>
+        «Cada animal tiene un estado, y son exactamente los que ustedes nombraron.
+        Puedo filtrar por cualquiera y ver nada más los que están en recuperación,
+        por ejemplo.»
+      </p>
+      <p>
+        «Y cambiarlo es un clic. Fíjense que solo me deja pasar a los estados que
+        tienen sentido: de programado no puedo saltar directo al alta, porque el
+        animal no ha entrado todavía.»
+      </p>
+    </div>
+
+    <p class="porque">
+      <b>Si preguntan por qué no deja saltar:</b> el sistema conoce el recorrido
+      real de un internamiento. Eso evita que alguien cierre por error un episodio
+      que sigue abierto, y hace que el tablero se pueda creer.
+    </p>
+
+    <h3>3. «La enorme vuelta rueda para agendar una consulta o vacunación»</h3>
+
+    <div class="haces">
+      <ol>
+        <li>Botón <b>+ Agendar</b> del menú lateral (funciona desde cualquier pantalla)</li>
+        <li>Elige el tipo <b>Vacunación</b> — mira cómo cambia la duración sola</li>
+        <li>Escribe tres letras del nombre de un paciente y selecciónalo</li>
+        <li>Botón <b>Hoy</b>, elige una hora, <b>Agendar cita</b></li>
+      </ol>
+    </div>
+
+    <div class="dices">
+      <p>
+        «Esto era lo que más les pesaba. Antes había que ir a Pacientes, buscar,
+        entrar al expediente, crear uno si no había, y hasta entonces agendar.»
+      </p>
+      <p>
+        «Ahora el botón está en todas las pantallas. Elijo el tipo y él solo pone
+        la duración: una vacunación son quince minutos, una cirugía noventa.»
+      </p>
+    </div>
+
+    <h3>Y el otro lado de lo mismo: atender</h3>
+
+    <div class="haces">
+      <ol>
+        <li>Menú → <b>Flujo del día</b></li>
+        <li>En una tarjeta de la columna <b>Por llegar</b>: botón <b>Atender →</b></li>
+        <li>Cae directo en el formulario. Señálalo sin llenarlo.</li>
+      </ol>
+    </div>
+
+    <div class="dices">
+      <p>
+        «Llega el paciente, le doy Atender, y ya estoy escribiendo la consulta.
+        El expediente lo abrió él solo por detrás.»
+      </p>
+      <p>
+        «Si la cita hubiera sido de vacunación, este mismo botón me lleva al
+        carnet en vez de a la consulta. Sabe a qué viene el animal.»
+      </p>
+    </div>
+
+    <div class="nota bien">
+      <span class="rotulo">Aquí es donde se gana la reunión</span>
+      <p>
+        Si solo te alcanza el tiempo para una cosa, que sea esta. Pasar de seis
+        pantallas a un botón es lo que van a recordar.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2><span class="minuto">8:00</span> Cada quien ve lo suyo</h2>
+    <p class="proposito">Lo más vistoso de toda la demostración, y no cuesta nada enseñarlo.</p>
+
+    <div class="dices">
+      <p>
+        «Ahorita entré como administrador. Voy a salirme y entrar como si fuera
+        la recepcionista, y no les voy a decir qué cambia: díganme ustedes.»
+      </p>
+    </div>
+
+    <div class="haces">
+      <ol>
+        <li>Menú lateral, abajo → <b>Cerrar Sesión</b></li>
+        <li>Pestaña <b>Empleado</b></li>
+        <li><code>laura.mendez@clinicaveterinariapatasb.mx</code> / <code>Demo2026!</code></li>
+        <li>Deja que miren la pantalla unos segundos antes de hablar</li>
+        <li>Ve a <b>Internamiento</b> y señala los renglones</li>
+      </ol>
+    </div>
+
+    <div class="dices">
+      <p>
+        «Entró directo al Flujo del día, porque es donde ella trabaja. El menú
+        tiene menos cosas: no hay Consultas, no hay Reportes, no hay Empleados.»
+      </p>
+      <p>
+        «Y miren el tablero de internamiento: lo <em>ve</em>, porque necesita saber
+        si el animal está adentro cuando llega el dueño a preguntar. Pero el botón
+        de cambiar estado ya no está. Eso lo decide quien atiende.»
+      </p>
+    </div>
+
+    <p class="porque">
+      <b>Si preguntan si eso se puede burlar:</b> no. El permiso no está solo en
+      lo que se ve; está también en el servidor. Aunque alguien escriba la
+      dirección a mano, el sistema le responde que no tiene permiso.
+    </p>
+
+    <div class="nota aviso">
+      <span class="rotulo">No te enredes</span>
+      <p>
+        Si te preguntan por los roles que faltan, la respuesta corta es: hay cuatro
+        —administrador, veterinario, recepcionista y auxiliar— y cada uno se puede
+        ajustar. No entres al detalle de cada permiso o pierdes la sala.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2><span class="minuto">12:00</span> Lo que se llevan los dueños</h2>
+    <p class="proposito">Cierra con las cosas que el cliente de la clínica ve. Vende solo.</p>
+
+    <div class="haces">
+      <ol>
+        <li>Menú → <b>Pacientes</b> → clic en cualquier renglón</li>
+        <li>Botón <b>📄 Descargar expediente PDF</b> — ábrelo</li>
+        <li>Regresa y entra a <b>Ver vacunas</b> → botón de compartir carnet</li>
+        <li>Menú → <b>Agenda</b> → clic en una cita → señala el botón verde de WhatsApp</li>
+      </ol>
+    </div>
+
+    <div class="dices">
+      <p>
+        «El expediente completo sale en PDF, con el formato de la clínica. Si el
+        dueño lo pide o hay que mandarlo a otro veterinario, ya está.»
+      </p>
+      <p>
+        «El carnet de vacunación se comparte con un link. El dueño lo abre desde
+        su celular sin contraseña ni instalar nada, y ve las fechas de los
+        refuerzos.»
+      </p>
+      <p>
+        «Y para recordarle una cita, este botón abre WhatsApp con el mensaje ya
+        escrito y el número del dueño puesto. Solo le das enviar.»
+      </p>
+    </div>
+
+    <p class="porque">
+      <b>El PDF y el carnet están probados hoy</b> y funcionan. El de WhatsApp
+      abre la aplicación con el mensaje listo: si estás proyectando, mejor solo
+      señálalo y no lo abras, para no mostrar tus conversaciones.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2><span class="minuto">15:00</span> Cierre</h2>
+
+    <div class="dices">
+      <p>
+        «Eso es lo que traía. Las cuatro cosas que me dijeron están resueltas, y
+        el sistema ya guarda quién hizo cada cambio y cuándo, por si algún día
+        hay que revisar algo.»
+      </p>
+      <p>
+        «¿Qué les gustaría que hiciera diferente? Prefiero corregirlo ahora que
+        cuando ya lo estén usando todos los días.»
+      </p>
+    </div>
+
+    <p class="porque">
+      <b>Termina preguntando, no vendiendo.</b> Ya les enseñaste que escuchas: la
+      mejor forma de cerrar es pedir la siguiente tanda de feedback. Y sales de
+      ahí con trabajo definido.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2>Preguntas que te van a hacer</h2>
+    <p class="proposito">Respuestas cortas y honestas. No inventes lo que no está hecho.</p>
+
+    <div class="pregunta">
+      <h4>¿Otra clínica puede ver mis datos?</h4>
+      <p>
+        No. Cada clínica está separada desde la base de datos, y está probado:
+        hay una prueba automática que intenta entrar a los datos de otra clínica
+        de todas las formas posibles y todas fallan.
+      </p>
+    </div>
+
+    <div class="pregunta">
+      <h4>¿Y si alguien borra algo por error, o a propósito?</h4>
+      <p>
+        Queda registrado. El sistema guarda cada alta, cambio y baja, con qué se
+        cambió, el valor anterior, el nuevo, quién lo hizo y cuándo. Y el registro
+        no se puede saltar, porque vive en la base de datos y no en el programa.
+      </p>
+      <p>
+        <em>Si insisten:</em> puedes ofrecer enseñarles la bitácora en otra
+        reunión. Hoy no la abras, es demasiado técnica.
+      </p>
+    </div>
+
+    <div class="pregunta">
+      <h4>¿Funciona en celular?</h4>
+      <p>
+        Sí. Enséñalo: abre el link en tu teléfono ahí mismo y pásaselos. Está
+        probado en pantalla de celular y no se descuadra.
+      </p>
+    </div>
+
+    <div class="pregunta">
+      <h4>¿Y si dos personas agendan al mismo tiempo?</h4>
+      <p>
+        No se encima. El sistema no deja que un veterinario tenga dos citas
+        cruzadas, aunque las capturen dos personas en el mismo segundo desde
+        computadoras distintas.
+      </p>
+    </div>
+
+    <div class="pregunta">
+      <h4>¿Cuándo lo podemos usar de verdad? / ¿Cuánto cuesta?</h4>
+      <p>
+        Aquí <b>no improvises</b>. Si no tienes precio ni fecha decididos, dilo
+        así: «Todavía estoy afinando eso; déjenme cerrar un par de cosas y se los
+        llevo por escrito.» Una cifra dicha a la ligera te amarra.
+      </p>
+    </div>
+
+    <div class="pregunta">
+      <h4>¿Podemos meter los datos que ya tenemos?</h4>
+      <p>
+        Depende de en qué los tengan. Si es Excel, sí se puede. Pídeles una
+        muestra del archivo y quedas de revisarlo: eso te da una segunda reunión.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2>Qué no enseñar hoy</h2>
+
+    <div class="nota peligro">
+      <span class="rotulo">Déjalo fuera</span>
+      <p>
+        <b>Calculadoras clínicas.</b> Es un módulo enorme y se lleva la reunión
+        completa. Menciónalo en una frase y ofrécelo para otra sesión.
+      </p>
+      <p>
+        <b>Inventario y recibos a fondo.</b> Están, funcionan, pero abren
+        conversación de precios y facturación que hoy no toca.
+      </p>
+      <p>
+        <b>Cualquier cosa que no hayas practicado.</b> Si no lo tocaste antes de
+        la reunión, no lo toques delante de ellos.
+      </p>
+    </div>
+
+    <div class="nota bien">
+      <span class="rotulo">Si algo falla en vivo</span>
+      <p>
+        No te disculpes de más ni empieces a depurar delante de ellos. Di
+        «esto lo reviso y se los confirmo hoy mismo», anótalo, y sigue con lo
+        siguiente. El cliente juzga cómo reaccionas más que el error.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ -->
+  <section>
+    <h2>Accesos</h2>
+    <div class="tabla-envoltura">
+      <table>
+        <thead>
+          <tr><th>Rol</th><th>Correo</th><th>Contraseña</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Administrador</td>
+            <td><code>demo@anavet.local</code></td>
+            <td><code>DemoAnaVet2026!</code></td>
+          </tr>
+          <tr>
+            <td>Veterinario</td>
+            <td><code>maria.gomez@clinicaveterinariapatasb.mx</code></td>
+            <td><code>Demo2026!</code></td>
+          </tr>
+          <tr>
+            <td>Recepcionista</td>
+            <td><code>laura.mendez@clinicaveterinariapatasb.mx</code></td>
+            <td><code>Demo2026!</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="porque">
+      La recepcionista es la que hace el truco del cambio de rol. El veterinario
+      tenlo por si te piden ver el punto intermedio.
+    </p>
+  </section>
+
+  <footer class="cierre">
+    <p>
+      Lo que hay en la demostración: 56 pacientes, 30 tutores, 76 consultas,
+      77 vacunas aplicadas, 37 internamientos y 104 citas repartidas entre las
+      tres semanas pasadas y las tres siguientes.
+    </p>
+  </footer>
+
+</div>
