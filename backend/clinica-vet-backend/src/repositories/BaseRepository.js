@@ -63,25 +63,37 @@ class BaseRepository {
     return rows.length > 0;
   }
 
-  /** @returns {Promise<number>} id insertado */
-  async insert(clinicaId, data) {
+  /**
+   * @param {object} [opciones]
+   * @param {Function} [opciones.ejecutor] función query de una transacción
+   *   en curso. Sin ella se usa el pool, y la escritura va sola: úsala
+   *   cuando el INSERT deba ser atómico junto con otras consultas.
+   * @returns {Promise<number>} id insertado
+   */
+  async insert(clinicaId, data, { ejecutor } = {}) {
+    const query = ejecutor ?? this.#query;
     const filtrado = this.#filtrarColumnas(data);
     const columnas = Object.keys(filtrado);
     const sql = `INSERT INTO ${this.#tabla} (clinica_id${columnas.length ? ', ' + columnas.join(', ') : ''})
                  VALUES (?${', ?'.repeat(columnas.length)})`;
-    const result = await this.#query(sql, [clinicaId, ...columnas.map((c) => filtrado[c])]);
+    const result = await query(sql, [clinicaId, ...columnas.map((c) => filtrado[c])]);
     return result.insertId;
   }
 
-  /** @returns {Promise<number>} filas afectadas (0 si no existe en esa clínica) */
-  async updateById(id, clinicaId, data) {
+  /**
+   * @param {object} [opciones]
+   * @param {Function} [opciones.ejecutor] query de una transacción en curso
+   * @returns {Promise<number>} filas afectadas (0 si no existe en esa clínica)
+   */
+  async updateById(id, clinicaId, data, { ejecutor } = {}) {
+    const query = ejecutor ?? this.#query;
     const filtrado = this.#filtrarColumnas(data);
     const columnas = Object.keys(filtrado);
     if (columnas.length === 0) return 0;
     const sql = `UPDATE ${this.#tabla}
                  SET ${columnas.map((c) => `${c} = ?`).join(', ')}
                  WHERE id = ? AND clinica_id = ?`;
-    const result = await this.#query(sql, [...columnas.map((c) => filtrado[c]), id, clinicaId]);
+    const result = await query(sql, [...columnas.map((c) => filtrado[c]), id, clinicaId]);
     return result.affectedRows;
   }
 

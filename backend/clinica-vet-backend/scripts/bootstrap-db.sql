@@ -18,16 +18,23 @@ CREATE DATABASE IF NOT EXISTS clinica_veterinaria
   COLLATE utf8mb4_general_ci;
 
 -- Usuario de aplicación, solo desde localhost.
+-- Si YA existe, su contraseña NO se toca: este script es seguro de
+-- re-ejecutar. (Antes hacía ALTER USER, lo que convertía una segunda
+-- corrida con el marcador sin sustituir en una forma de romperte el
+-- acceso.) Para cambiar la contraseña de un usuario ya creado, hazlo a
+-- mano y actualiza DB_PASS del .env al mismo tiempo.
 CREATE USER IF NOT EXISTS 'anavet'@'localhost'
-  IDENTIFIED BY 'PON_AQUI_LA_MISMA_DE_DB_PASS';
-
--- Por si el usuario ya existía con otra contraseña
-ALTER USER 'anavet'@'localhost'
   IDENTIFIED BY 'PON_AQUI_LA_MISMA_DE_DB_PASS';
 
 -- Privilegios acotados a ESTA base: la app nunca ve el resto del servidor.
 -- (Sin GRANT ALL global, sin CREATE USER, sin FILE.)
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES
+  ON clinica_veterinaria.* TO 'anavet'@'localhost';
+
+-- Capacidades de DISEÑO de la base (triggers de auditoría, procedimientos,
+-- vistas). Van aparte en scripts/grants-bd-avanzada.sql para poder
+-- concederlas de forma explícita, pero una instalación nueva las necesita.
+GRANT TRIGGER, CREATE ROUTINE, ALTER ROUTINE, EXECUTE, CREATE VIEW, SHOW VIEW, LOCK TABLES
   ON clinica_veterinaria.* TO 'anavet'@'localhost';
 
 FLUSH PRIVILEGES;

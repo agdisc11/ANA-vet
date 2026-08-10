@@ -1,5 +1,6 @@
 const mysql = require('mysql2');
 require('dotenv').config();
+const { empleadoActual } = require('../auth/contextoPeticion');
 
 /**
  * Pool de conexiones MySQL.
@@ -28,9 +29,42 @@ const db = mysql.createPool({
 
 const pool = db.promise();
 
+/** Sentencias que disparan los triggers de auditoría. */
+const ES_ESCRITURA = /^\s*(?:\/\*.*?\*\/\s*)?(INSERT|UPDATE|DELETE|REPLACE)\b/i;
+
+/**
+ * Consulta suelta (fuera de transacción).
+ *
+ * Las LECTURAS van directas al pool, como siempre.
+ *
+ * Las ESCRITURAS toman una conexión dedicada para poder fijar
+ * @app_empleado_id justo antes: los triggers de auditoría la leen para
+ * saber quién hizo el cambio, y como es una variable por conexión, con
+ * `pool.query` el SET y el INSERT podrían salir por conexiones distintas
+ * y la identidad se perdería.
+ *
+ * Se fija SIEMPRE, incluso a NULL. Omitirlo cuando no hay sesión dejaría
+ * el valor de la petición anterior en una conexión reciclada del pool, y
+ * la bitácora atribuiría el cambio a quien no fue — un error de auditoría
+ * peor que no tener autor.
+ *
+ * Cuesta un viaje extra por escritura. Es asumible: se escribe mucho
+ * menos de lo que se lee, y a cambio la bitácora es fiable.
+ */
 async function query(sql, params) {
-  const [rows] = await pool.query(sql, params);
-  return rows;
+  if (!ES_ESCRITURA.test(sql)) {
+    const [rows] = await pool.query(sql, params);
+    return rows;
+  }
+
+  const conexion = await pool.getConnection();
+  try {
+    await conexion.query('SET @app_empleado_id = ?', [empleadoActual()]);
+    const [rows] = await conexion.query(sql, params);
+    return rows;
+  } finally {
+    conexion.release();
+  }
 }
 
 /**
@@ -49,6 +83,21 @@ async function withTransaction(trabajo) {
   const conexion = await pool.getConnection();
   try {
     await conexion.beginTransaction();
+
+    // Identidad para los triggers de auditoría.
+    //
+    // Va DENTRO de la transacción y no en cualquier consulta suelta
+    // porque @app_empleado_id es una variable POR CONEXIÓN: con un pool,
+    // dos consultas seguidas pueden salir por conexiones distintas y la
+    // variable no viajaría con ellas. Aquí la conexión está dedicada y
+    // reservada hasta el commit, así que todo lo que escriba este
+    // trabajo la verá.
+    //
+    // Se fija siempre, incluso a NULL: si no se limpiara, una conexión
+    // reciclada del pool arrastraría el empleado de la petición anterior
+    // y la bitácora atribuiría cambios a quien no fue.
+    await conexion.query('SET @app_empleado_id = ?', [empleadoActual()]);
+
     const resultado = await trabajo({
       query: async (sql, params) => {
         const [rows] = await conexion.query(sql, params);

@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { contextoPeticion } = require('../auth/contextoPeticion');
 
 if (!process.env.JWT_SECRET) {
   throw new Error(
@@ -26,7 +27,12 @@ function authMiddleware(req, res, next) {
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded; // { id, tipo, clinica_id, nombre }
-    next();
+
+    // Abre el contexto de la petición aquí, que es donde se establece la
+    // identidad. Todo lo que corra después —controladores, servicios,
+    // repositorios, triggers— puede saber quién opera sin que haya que
+    // pasarlo de firma en firma. Ver src/auth/contextoPeticion.js.
+    return contextoPeticion(req, res, next);
   } catch (err) {
     return res.status(401).json({ error: 'Token inválido o expirado' });
   }

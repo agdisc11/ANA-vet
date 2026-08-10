@@ -32,15 +32,23 @@ class CitaService {
     return fila;
   }
 
-  /** @returns {Promise<number>} id de la cita agendada */
+  /**
+   * @returns {Promise<number>} id de la cita agendada
+   *
+   * La comprobación de traslape y el INSERT van en la MISMA transacción
+   * con bloqueo. Antes se hacían sueltos: dos personas agendando a la vez
+   * pasaban las dos la comprobación y creaban citas encimadas.
+   */
   async agendar(dto, clinicaId) {
     await this.#verificarPaciente(dto.paciente_id, clinicaId);
     await this.#verificarEmpleado(dto.empleado_id, clinicaId);
 
     const cita = Cita.crear(dto);
-    await this.#verificarSinTraslape(cita, clinicaId, null);
 
-    return this.#citas.insert(clinicaId, cita.aDatosPersistencia());
+    return this.#citas.enTransaccion(async (tx) => {
+      await this.#verificarSinTraslape(cita, clinicaId, null, tx.query);
+      return this.#citas.insert(clinicaId, cita.aDatosPersistencia(), { ejecutor: tx.query });
+    });
   }
 
   async reagendar(id, dto, clinicaId) {
@@ -57,9 +65,12 @@ class CitaService {
     // La entidad valida los nuevos datos (Cita.crear); se conserva el estado actual
     const nuevosDatos = Cita.crear(dto).aDatosPersistencia();
     const actualizada = new Cita({ ...nuevosDatos, estado: existente.estado });
-    await this.#verificarSinTraslape(actualizada, clinicaId, id);
 
-    await this.#citas.updateById(id, clinicaId, actualizada.aDatosPersistencia());
+    // Mismo razonamiento que en agendar: reagendar también puede chocar
+    await this.#citas.enTransaccion(async (tx) => {
+      await this.#verificarSinTraslape(actualizada, clinicaId, id, tx.query);
+      await this.#citas.updateById(id, clinicaId, actualizada.aDatosPersistencia(), { ejecutor: tx.query });
+    });
   }
 
   async cambiarEstado(id, nuevoEstado, clinicaId) {
@@ -88,15 +99,24 @@ class CitaService {
     if (!existe) throw new ValidationError('El veterinario indicado no existe en esta clínica');
   }
 
-  async #verificarSinTraslape(cita, clinicaId, excluirId) {
+  /**
+   * @param {Function} [ejecutor] query de la transacción en curso. Cuando
+   *   viene, la consulta se hace con FOR UPDATE para que nadie pueda
+   *   insertar en ese hueco antes de que confirmemos.
+   */
+  async #verificarSinTraslape(cita, clinicaId, excluirId, ejecutor) {
     if (!cita.empleadoId) return; // sin veterinario asignado no hay agenda que chocar
-    const choque = await this.#citas.buscarTraslape(clinicaId, {
-      empleadoId: cita.empleadoId,
-      fecha: cita.fecha,
-      horaInicio: cita.horaInicio,
-      horaFin: cita.horaFin,
-      excluirId,
-    });
+    const choque = await this.#citas.buscarTraslape(
+      clinicaId,
+      {
+        empleadoId: cita.empleadoId,
+        fecha: cita.fecha,
+        horaInicio: cita.horaInicio,
+        horaFin: cita.horaFin,
+        excluirId,
+      },
+      { ejecutor, bloquear: Boolean(ejecutor) }
+    );
     if (choque) {
       const hora = String(choque.hora_inicio).slice(0, 5);
       throw new ConflictError(

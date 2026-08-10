@@ -49,13 +49,30 @@ class InternamientoRepository {
    * @param {number} clinicaId
    * @param {{ estado?: string|null }} filtros
    */
+  /**
+   * Tablero unificado.
+   *
+   * ── Por qué NO usa la vista v_internamiento ─────────────────
+   * Existe una vista con este mismo UNION y se usa para consultas ad-hoc
+   * y reportes, donde la legibilidad manda. Aquí no, y está medido
+   * (scripts/benchmark-consultas.js, 20 000 episodios):
+   *
+   *   conteo por estado    con vista 63.4 ms  ·  así 20.2 ms
+   *   tablero filtrado     con vista 17.7 ms  ·  así  7.0 ms
+   *
+   * La causa: una vista con UNION no se puede fusionar con la consulta
+   * externa, así que MySQL la MATERIALIZA entera —los episodios de todas
+   * las clínicas— y filtra después. Empujando el WHERE dentro de cada
+   * rama, cada una arranca por su índice y solo toca lo suyo.
+   *
+   * Detalle que vale la pena conocer: el costo estimado del optimizador
+   * es IDÉNTICO en ambas versiones (457.67). El modelo de costos no cobra
+   * la materialización, así que aquí EXPLAIN por sí solo engaña: hay que
+   * medir tiempos reales.
+   */
   listarPorClinica(clinicaId, { estado = null } = {}) {
-    // El filtro se aplica en las DOS ramas del UNION (empujarlo a cada
-    // SELECT deja que MySQL use idx_hosp_estado / idx_cx_estado; filtrar
-    // fuera del UNION obligaría a materializar todo primero).
     const filtroEstado = estado ? 'AND h.estado = ?' : '';
     const filtroEstadoCx = estado ? 'AND c.estado = ?' : '';
-
     const params = estado
       ? [clinicaId, estado, clinicaId, estado]
       : [clinicaId, clinicaId];
@@ -63,17 +80,12 @@ class InternamientoRepository {
     return this.#query(
       `SELECT * FROM (
          SELECT 'hospitalizacion'                       AS tipo,
-                h.id                                    AS id,
-                h.expediente_id                         AS expediente_id,
-                e.paciente_id                           AS paciente_id,
-                p.nombre                                AS paciente_nombre,
-                p.especie                               AS paciente_especie,
-                t.nombre                                AS tutor_nombre,
-                t.apellidos                             AS tutor_apellidos,
+                h.id, h.expediente_id, e.paciente_id,
+                p.nombre  AS paciente_nombre,
+                p.especie AS paciente_especie,
+                t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos,
                 COALESCE(NULLIF(h.tipo_alta, ''), 'Hospitalización') AS titulo,
-                h.estado                                AS estado,
-                h.fecha_ingreso                         AS fecha_inicio,
-                h.fecha_alta                            AS fecha_alta,
+                h.estado, h.fecha_ingreso AS fecha_inicio, h.fecha_alta,
                 GROUP_CONCAT(DISTINCT CONCAT(emp.nombre, ' ', emp.apellidos)
                              ORDER BY emp.nombre SEPARATOR ', ') AS empleados_nombres
            FROM hospitalizacion h
@@ -89,20 +101,14 @@ class InternamientoRepository {
 
          UNION ALL
 
-         SELECT 'cirugia'                                AS tipo,
-                c.id                                     AS id,
-                c.expediente_id                          AS expediente_id,
-                e.paciente_id                            AS paciente_id,
-                p.nombre                                 AS paciente_nombre,
-                p.especie                                AS paciente_especie,
-                t.nombre                                 AS tutor_nombre,
-                t.apellidos                              AS tutor_apellidos,
-                COALESCE(NULLIF(c.procedimiento, ''), 'Cirugía') AS titulo,
-                c.estado                                 AS estado,
-                c.fecha                                  AS fecha_inicio,
-                c.fecha_alta                             AS fecha_alta,
+         SELECT 'cirugia',
+                c.id, c.expediente_id, e.paciente_id,
+                p.nombre, p.especie,
+                t.nombre, t.apellidos,
+                COALESCE(NULLIF(c.procedimiento, ''), 'Cirugía'),
+                c.estado, c.fecha, c.fecha_alta,
                 GROUP_CONCAT(DISTINCT CONCAT(emp.nombre, ' ', emp.apellidos)
-                             ORDER BY emp.nombre SEPARATOR ', ') AS empleados_nombres
+                             ORDER BY emp.nombre SEPARATOR ', ')
            FROM cirugia c
            JOIN expediente e ON c.expediente_id = e.id
            JOIN paciente   p ON e.paciente_id   = p.id
@@ -159,17 +165,23 @@ class InternamientoRepository {
     return resultado.affectedRows;
   }
 
-  /** Conteo por estado para los chips del tablero. */
+  /**
+   * Conteo por estado para los chips del tablero.
+   * Mismo motivo que listarPorClinica para no usar la vista: agrupar
+   * dentro de cada rama del UNION deja que el motor use los índices de
+   * estado; con la vista tocaba 24 890 filas contra 20 029, y 63 ms
+   * contra 20 ms.
+   */
   async contarPorEstado(clinicaId) {
     const filas = await this.#query(
-      `SELECT estado, SUM(total) AS total FROM (
-         SELECT h.estado AS estado, COUNT(*) AS total
+      `SELECT estado, SUM(subtotal) AS total FROM (
+         SELECT h.estado AS estado, COUNT(*) AS subtotal
            FROM hospitalizacion h
            JOIN expediente e ON h.expediente_id = e.id
           WHERE e.clinica_id = ?
           GROUP BY h.estado
          UNION ALL
-         SELECT c.estado AS estado, COUNT(*) AS total
+         SELECT c.estado, COUNT(*)
            FROM cirugia c
            JOIN expediente e ON c.expediente_id = e.id
           WHERE e.clinica_id = ?

@@ -82,7 +82,7 @@ const { crearBuscarController } = require('./controllers/buscarController');
 // ── Instancias: repositorios ──────────────────────────────────
 const pacienteRepository = new PacienteRepository({ query });
 const tutorRepository = new TutorRepository({ query });
-const citaRepository = new CitaRepository({ query });
+const citaRepository = new CitaRepository({ query, withTransaction });
 const empleadoRepository = new EmpleadoRepository({ query });
 const reciboRepository = new ReciboRepository({ query, withTransaction });
 const clinicaRepository = new ClinicaRepository({ query, withTransaction });
