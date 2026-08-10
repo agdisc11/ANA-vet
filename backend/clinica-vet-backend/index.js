@@ -104,6 +104,41 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: `Ruta no encontrada: ${req.method} ${req.originalUrl}` });
 });
 
+// ── Frontend compilado (mismo origen que la API) ──────────────
+// En el despliegue de AWS es nginx quien sirve el build y hace de
+// reverse-proxy de /api, así que este bloque nunca se activa allí.
+//
+// Sirve para lo demás: correr la app entera en UN SOLO puerto. Con eso,
+// una demo por túnel (Cloudflare, ngrok) necesita un único enlace en vez
+// de dos, y desaparecen de golpe el CORS y el contenido mixto, porque
+// front y API comparten origen. Es justo el escenario para el que
+// .env.production define VITE_API_URL=/api (ruta relativa).
+//
+// Solo se activa si el build existe: sin él, el backend se comporta
+// exactamente como antes.
+const path = require('path');
+const fs = require('fs');
+
+const RUTA_BUILD = process.env.FRONTEND_BUILD
+  ? path.resolve(process.env.FRONTEND_BUILD)
+  : path.resolve(__dirname, '../../frontend/clinica-vet-frontend/build');
+
+if (fs.existsSync(path.join(RUTA_BUILD, 'index.html'))) {
+  // Los assets llevan hash en el nombre (Vite), así que se pueden cachear
+  // de forma agresiva; index.html no, o el navegador serviría una versión
+  // vieja que apunta a assets que ya no existen.
+  app.use(express.static(RUTA_BUILD, { index: false, maxAge: '1y' }));
+
+  // Fallback de SPA: React Router resuelve las rutas en el cliente, así
+  // que cualquier URL que no sea /api ni un archivo debe devolver el
+  // index.html. Sin esto, recargar en /internamiento daría 404.
+  app.get(/^\/(?!api\/).*/, (req, res) => {
+    res.sendFile(path.join(RUTA_BUILD, 'index.html'));
+  });
+
+  console.log(`Frontend servido desde ${RUTA_BUILD}`);
+}
+
 // ── Middleware global de errores (debe ir al final) ──────────
 app.use(errorHandler);
 

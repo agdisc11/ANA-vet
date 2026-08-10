@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
+    "demo": "npm --prefix ../../frontend/clinica-vet-frontend run build && node index.js",
     "test": "jest",
     "test:watch": "jest --watch",
     "db:dump": "node scripts/dump-schema.js"
