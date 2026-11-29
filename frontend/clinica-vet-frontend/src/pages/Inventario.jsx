@@ -20,7 +20,7 @@ function StockBadge({ p }) {
       bajo ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
     }`}>
-      {bajo && <span>⚠️</span>}{p.stock} {p.unidad || 'uds'}
+      {bajo && <span></span>}{p.stock} {p.unidad || 'uds'}
     </span>
   );
 }
@@ -99,7 +99,7 @@ export default function Inventario() {
         header: 'Acciones', align: 'center', stopPropagation: true,
         cell: (p) => (
           <button onClick={() => abrirEditar(p)} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/30 hover:bg-violet-100 dark:hover:bg-violet-900/50 rounded-lg transition-colors">
-            ✏️ Editar
+            Editar
           </button>
         ),
       },
@@ -122,10 +122,10 @@ export default function Inventario() {
   }
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="space-y-6">
       <PageHeader
-        title="📦 Inventario"
-        subtitle={esClinica ? 'Gestión completa de productos y solicitudes' : 'Consulta de stock disponible'}
+        title="Inventario"
+        subtitle={esClinica ? 'Productos, existencias y solicitudes de reabastecimiento' : 'Consulta de stock disponible'}
         action={esClinica && (
           <button onClick={abrirNuevo} className="btn-primary">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -146,7 +146,7 @@ export default function Inventario() {
       {esClinica && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">🔔 Solicitudes de reabastecimiento</h2>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">Solicitudes de reabastecimiento</h2>
             <span className="text-xs text-slate-400 dark:text-slate-500">{solicitudes.length} solicitud(es)</span>
           </div>
           <DataTable
@@ -162,7 +162,7 @@ export default function Inventario() {
           onClick={() => setModalSolicitud(true)}
           className="fixed bottom-8 right-8 flex items-center gap-2 px-5 py-3 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-2xl shadow-lg transition-colors z-40"
         >
-          📦 Solicitar reabastecimiento
+          Solicitar reabastecimiento
         </button>
       )}
 
@@ -170,7 +170,7 @@ export default function Inventario() {
       <Modal
         open={modalProducto}
         onClose={() => setModalProducto(false)}
-        title={editando ? '✏️ Editar producto' : '➕ Nuevo producto'}
+        title={editando ? 'Editar producto' : 'Nuevo producto'}
         maxWidth="max-w-lg"
         footer={
           <>
@@ -195,7 +195,7 @@ export default function Inventario() {
       <Modal
         open={modalSolicitud}
         onClose={() => setModalSolicitud(false)}
-        title="📦 Solicitar reabastecimiento"
+        title="Solicitar reabastecimiento"
         maxWidth="max-w-md"
         footer={
           <>

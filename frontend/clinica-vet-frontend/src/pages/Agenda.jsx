@@ -174,7 +174,7 @@ export default function Agenda() {
         toast.success('Cita actualizada');
       } else {
         await citasService.crear(datos);
-        toast.success('Cita agendada 🎉');
+        toast.success('Cita agendada ');
       }
       setModal({ abierta: false, inicial: null });
       cargarCitas();
@@ -190,7 +190,7 @@ export default function Agenda() {
     setCambiandoEstado(true);
     try {
       await citasService.cambiarEstado(detalle.id, destino);
-      toast.success(`Cita → ${ESTADO_CONFIG[destino].label}`);
+      toast.success(`Cita actualizada: ${ESTADO_CONFIG[destino].label.toLowerCase()}`);
       setDetalle({ ...detalle, estado: destino });
       cargarCitas();
     } catch (err) {
@@ -340,7 +340,7 @@ export default function Agenda() {
 
       {citas.length === 0 && !cargando && (
         <p className="text-sm text-slate-400 mb-3">
-          Sin citas en este rango. Haz clic en cualquier horario del calendario para agendar la primera ✨
+          Sin citas en este rango. Haz clic en cualquier horario del calendario para agendar la primera 
         </p>
       )}
 
@@ -358,7 +358,7 @@ export default function Agenda() {
                 const esHoy = aISO(dia) === hoyISO;
                 return (
                   <div key={aISO(dia)} className="px-2 py-3 text-center border-l border-slate-100 dark:border-slate-800">
-                    <p className={`text-xs uppercase tracking-wide ${esHoy ? 'text-violet-500 font-bold' : 'text-slate-400'}`}>
+                    <p className={`text-xs ${esHoy ? 'text-violet-500 font-bold' : 'text-slate-400'}`}>
                       {DIAS_CORTOS[(dia.getDay() + 6) % 7]}
                     </p>
                     <p className={`mt-0.5 text-lg font-bold leading-none ${
@@ -441,7 +441,7 @@ export default function Agenda() {
                         <button
                           key={cita.id}
                           onClick={() => setDetalle(cita)}
-                          className={`absolute z-10 rounded-lg border px-1.5 py-0.5 text-left shadow-sm overflow-hidden transition-transform hover:scale-[1.02] hover:z-20 ${cfg.bloque}`}
+                          className={`absolute z-10 rounded-md border border-l-[3px] px-1.5 py-0.5 text-left overflow-hidden transition-colors hover:z-20 ${cfg.bloque}`}
                           style={{
                             top: (ini - horaMin * 60) * PX_POR_MIN + 1,
                             height: alto - 2,
@@ -459,7 +459,7 @@ export default function Agenda() {
                             </p>
                           )}
                           {alto > 58 && cita.empleado_nombre && (
-                            <p className="text-[10px] opacity-70 leading-tight truncate">🩺 {cita.empleado_nombre}</p>
+                            <p className="text-[10px] opacity-70 leading-tight truncate">{cita.empleado_nombre}</p>
                           )}
                         </button>
                       );

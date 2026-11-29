@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-// ─── Tabla de tallas de sutura USP ↔ Métrico ─────────────────────────────────
+// ─── Tabla de tallas de sutura USP Métrico ─────────────────────────────────
 const TALLAS_SUTURA = [
   { usp: '7',   metrico: '10',  diametro: '1.000 mm', uso: 'Fascia, tendones grandes' },
   { usp: '6',   metrico: '7',   diametro: '0.700 mm', uso: 'Fascia, tejido subcutáneo grueso' },
@@ -17,7 +17,7 @@ const TALLAS_SUTURA = [
   { usp: '6-0', metrico: '0.2', diametro: '0.020 mm', uso: 'Microcirugía, oftalmología' },
 ];
 
-// ─── Factores de conversión Convencional ↔ SI (v2.0) ─────────────────────────
+// ─── Factores de conversión Convencional SI (v2.0) ─────────────────────────
 // Conv → SI = valor * factor
 // SI → Conv = valor / factor
 const CLINICAL_CONSTANTS = Object.freeze({
@@ -25,7 +25,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
     {
       id: 'hematologia',
       label: 'Hematología',
-      emoji: '🩸',
+      emoji: '',
       componentes: [
         { id: 'rbc',       label: 'Eritrocitos (RBC)',    unidConv: '×10⁶/μL',  unidSI: '×10¹²/L',  factor: 1.0    },
         { id: 'hb',        label: 'Hemoglobina (Hb)',     unidConv: 'g/dL',      unidSI: 'g/L',       factor: 10.0   },
@@ -39,7 +39,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
     {
       id: 'bioquimica',
       label: 'Bioquímica',
-      emoji: '🧪',
+      emoji: '',
       componentes: [
         { id: 'alt',       label: 'ALT / Fosfatasa Alcalina', unidConv: 'U/L',    unidSI: 'μkat/L',  factor: 0.0167 },
         { id: 'albumina',  label: 'Albúmina',                 unidConv: 'g/dL',   unidSI: 'g/L',     factor: 10.0   },
@@ -55,7 +55,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
     {
       id: 'endocrino',
       label: 'Endocrino & Fármacos',
-      emoji: '💊',
+      emoji: '',
       componentes: [
         { id: 'cortisol',     label: 'Cortisol',       unidConv: 'μg/dL',  unidSI: 'nmol/L',  factor: 27.59 },
         { id: 't4',           label: 'T4 total',       unidConv: 'μg/dL',  unidSI: 'nmol/L',  factor: 12.87 },
@@ -72,7 +72,7 @@ function Seccion({ titulo, emoji, children }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
         <span className="text-lg">{emoji}</span>
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
           {titulo}
         </h3>
       </div>
@@ -106,7 +106,7 @@ function ConversorBidireccional({ labelA, labelB, unidadA, unidadB, aToB, bToA, 
         <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">{labelA}</label>
         <div className="flex items-center gap-2">
           <input type="number" value={valA} onChange={handleA} placeholder={placeholderA || '0'} className={inputCls} />
-          <span className="text-xs font-mono text-slate-400 dark:text-slate-500 w-14 text-center">{unidadA}</span>
+          <span className="text-xs tabular-nums text-slate-400 dark:text-slate-500 w-14 text-center">{unidadA}</span>
         </div>
       </div>
       <span className="text-slate-400 dark:text-slate-500 text-lg mt-4">⇄</span>
@@ -114,7 +114,7 @@ function ConversorBidireccional({ labelA, labelB, unidadA, unidadB, aToB, bToA, 
         <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">{labelB}</label>
         <div className="flex items-center gap-2">
           <input type="number" value={valB} onChange={handleB} placeholder={placeholderB || '0'} className={inputCls} />
-          <span className="text-xs font-mono text-slate-400 dark:text-slate-500 w-14 text-center">{unidadB}</span>
+          <span className="text-xs tabular-nums text-slate-400 dark:text-slate-500 w-14 text-center">{unidadB}</span>
         </div>
       </div>
     </div>
@@ -176,9 +176,9 @@ function TablaSuturas() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-              <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">USP</th>
-              <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Métrico</th>
-              <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Diámetro</th>
+              <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">USP</th>
+              <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Métrico</th>
+              <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Diámetro</th>
             </tr>
           </thead>
           <tbody>
@@ -196,7 +196,7 @@ function TablaSuturas() {
                 >
                   <td className={`px-4 py-2.5 font-bold ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-slate-800 dark:text-slate-200'}`}>{t.usp}</td>
                   <td className="px-4 py-2.5 text-slate-600 dark:text-slate-400">{t.metrico}</td>
-                  <td className="px-4 py-2.5 text-slate-500 dark:text-slate-500 font-mono text-xs">{t.diametro}</td>
+                  <td className="px-4 py-2.5 text-slate-500 dark:text-slate-500 tabular-nums text-xs">{t.diametro}</td>
                 </tr>
               );
             })}
@@ -205,7 +205,7 @@ function TablaSuturas() {
       </div>
       {seleccionada && (
         <div className="flex gap-3 p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700">
-          <span className="text-blue-500 text-lg flex-shrink-0">🧵</span>
+          <span className="text-blue-500 text-lg flex-shrink-0"></span>
           <div>
             <p className="text-sm font-bold text-blue-800 dark:text-blue-200">
               USP {seleccionada.usp} = Métrico {seleccionada.metrico}
@@ -220,7 +220,7 @@ function TablaSuturas() {
   );
 }
 
-// ─── Sub-componente: Conversor Clínico Convencional ↔ SI ─────────────────────
+// ─── Sub-componente: Conversor Clínico Convencional SI ─────────────────────
 function ConversorUnidadesClincias() {
   const [grupoId, setGrupoId] = useState('');
   const [compId, setCompId] = useState('');
@@ -319,14 +319,14 @@ function ConversorUnidadesClincias() {
                   placeholder="0"
                   className={inputCls}
                 />
-                <span className="text-xs font-mono text-slate-400 dark:text-slate-500 w-16 text-center shrink-0">
+                <span className="text-xs tabular-nums text-slate-400 dark:text-slate-500 w-16 text-center shrink-0">
                   {comp.unidConv}
                 </span>
               </div>
             </div>
             <div className="flex flex-col items-center mt-4 gap-0.5">
               <span className="text-slate-400 dark:text-slate-500 text-lg">⇄</span>
-              <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">×{comp.factor}</span>
+              <span className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">×{comp.factor}</span>
             </div>
             <div className="flex flex-col gap-1 flex-1">
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -340,7 +340,7 @@ function ConversorUnidadesClincias() {
                   placeholder="0"
                   className={inputCls}
                 />
-                <span className="text-xs font-mono text-slate-400 dark:text-slate-500 w-16 text-center shrink-0">
+                <span className="text-xs tabular-nums text-slate-400 dark:text-slate-500 w-16 text-center shrink-0">
                   {comp.unidSI}
                 </span>
               </div>
@@ -354,12 +354,12 @@ function ConversorUnidadesClincias() {
                 {comp.label}
               </p>
               {direccion === 'conv_to_si' && valorConv !== '' && valorSI !== '' && (
-                <p className="text-sm text-blue-800 dark:text-blue-200 font-mono">
+                <p className="text-sm text-blue-800 dark:text-blue-200 tabular-nums">
                   {valorConv} {comp.unidConv} × {comp.factor} = <strong>{valorSI} {comp.unidSI}</strong>
                 </p>
               )}
               {direccion === 'si_to_conv' && valorSI !== '' && valorConv !== '' && (
-                <p className="text-sm text-blue-800 dark:text-blue-200 font-mono">
+                <p className="text-sm text-blue-800 dark:text-blue-200 tabular-nums">
                   {valorSI} {comp.unidSI} ÷ {comp.factor} = <strong>{valorConv} {comp.unidConv}</strong>
                 </p>
               )}
@@ -374,10 +374,10 @@ function ConversorUnidadesClincias() {
           <table className="w-full text-xs">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Componente</th>
-                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Unid. Conv.</th>
-                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Factor</th>
-                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Unid. SI</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400">Componente</th>
+                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400">Unid. Conv.</th>
+                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400">Factor</th>
+                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400">Unid. SI</th>
               </tr>
             </thead>
             <tbody>
@@ -392,9 +392,9 @@ function ConversorUnidadesClincias() {
                   }`}
                 >
                   <td className={`px-3 py-2 font-medium ${compId === c.id ? 'text-blue-700 dark:text-blue-300' : 'text-slate-700 dark:text-slate-300'}`}>{c.label}</td>
-                  <td className="px-3 py-2 text-center font-mono text-slate-500 dark:text-slate-400">{c.unidConv}</td>
-                  <td className="px-3 py-2 text-center font-mono text-blue-600 dark:text-blue-400 font-semibold">{c.factor}</td>
-                  <td className="px-3 py-2 text-center font-mono text-slate-500 dark:text-slate-400">{c.unidSI}</td>
+                  <td className="px-3 py-2 text-center tabular-nums text-slate-500 dark:text-slate-400">{c.unidConv}</td>
+                  <td className="px-3 py-2 text-center tabular-nums text-blue-600 dark:text-blue-400 font-semibold">{c.factor}</td>
+                  <td className="px-3 py-2 text-center tabular-nums text-slate-500 dark:text-slate-400">{c.unidSI}</td>
                 </tr>
               ))}
             </tbody>
@@ -421,13 +421,13 @@ export default function Conversiones({ pesoKg }) {
         </p>
       </div>
 
-      {/* Unidades Clínicas SI ↔ Convencional */}
-      <Seccion titulo="Unidades Clínicas (Convencional ↔ SI)" emoji="⚗️">
+      {/* Unidades Clínicas SI Convencional */}
+      <Seccion titulo="Unidades Clínicas (Convencional SI)" emoji="">
         <ConversorUnidadesClincias />
       </Seccion>
 
       {/* Peso sincronizado con el global */}
-      <Seccion titulo="Peso" emoji="⚖️">
+      <Seccion titulo="Peso" emoji="">
         <ConversorBidireccional
           labelA="Kilogramos"
           labelB="Libras"
@@ -439,13 +439,13 @@ export default function Conversiones({ pesoKg }) {
         />
         {pesoKg && (
           <p className="text-xs text-blue-600 dark:text-blue-400">
-            🐾 Peso global del paciente: <strong>{pesoKg} kg</strong> = <strong>{(pesoKg * 2.20462).toFixed(2)} lb</strong>
+            Peso global del paciente: <strong>{pesoKg} kg</strong> = <strong>{(pesoKg * 2.20462).toFixed(2)} lb</strong>
           </p>
         )}
       </Seccion>
 
       {/* Temperatura */}
-      <Seccion titulo="Temperatura" emoji="🌡️">
+      <Seccion titulo="Temperatura" emoji="">
         <ConversorBidireccional
           labelA="Celsius"
           labelB="Fahrenheit"
@@ -461,7 +461,7 @@ export default function Conversiones({ pesoKg }) {
       </Seccion>
 
       {/* Líquidos */}
-      <Seccion titulo="Líquidos" emoji="💧">
+      <Seccion titulo="Líquidos" emoji="">
         <ConversorLiquidos />
         <p className="text-xs text-slate-400 dark:text-slate-500">
           1 L = 1000 mL · 1 fl oz = 29.5735 mL
@@ -469,7 +469,7 @@ export default function Conversiones({ pesoKg }) {
       </Seccion>
 
       {/* Presiones */}
-      <Seccion titulo="Presiones" emoji="🩺">
+      <Seccion titulo="Presiones" emoji="">
         <ConversorBidireccional
           labelA="mmHg"
           labelB="kPa"
@@ -494,7 +494,7 @@ export default function Conversiones({ pesoKg }) {
       </Seccion>
 
       {/* Tallas de sutura */}
-      <Seccion titulo="Tallas de Sutura (USP ↔ Métrico)" emoji="🧵">
+      <Seccion titulo="Tallas de Sutura (USP Métrico)" emoji="">
         <TablaSuturas />
       </Seccion>
     </div>

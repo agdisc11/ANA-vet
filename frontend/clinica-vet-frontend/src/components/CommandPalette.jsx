@@ -27,27 +27,27 @@ import { mensajeError } from '../lib/queryClient';
  * disparan algo en el shell, como abrir el modal de agendado.
  */
 const ACCIONES = [
-  { id: 'agendar', label: 'Agendar cita', hint: 'Consulta, vacunación, cirugía…', icono: '📆', accion: 'agendar', claves: 'nueva cita agendar consulta vacunacion cirugia hospitalizacion turno', permiso: PERMISOS.AGENDA_EDITAR },
-  { id: 'nuevo-paciente', label: 'Nuevo paciente', hint: 'Dar de alta un animal', icono: '🐾', ruta: '/pacientes?action=new', claves: 'alta crear registrar mascota animal', permiso: PERMISOS.PACIENTES_EDITAR },
-  { id: 'nuevo-tutor', label: 'Nuevo tutor', hint: 'Dar de alta un propietario', icono: '👤', ruta: '/tutores?action=new', claves: 'alta crear registrar propietario dueño cliente', permiso: PERMISOS.TUTORES_EDITAR },
-  { id: 'agenda', label: 'Agenda', hint: 'Citas del día y de la semana', icono: '📅', ruta: '/agenda', claves: 'citas calendario horario', permiso: PERMISOS.AGENDA_VER },
-  { id: 'flujo', label: 'Flujo del día', hint: 'Sala de espera y atención', icono: '🚦', ruta: '/flujo', claves: 'sala espera tablero kanban hoy', permiso: PERMISOS.AGENDA_VER },
-  { id: 'pacientes', label: 'Pacientes', hint: 'Listado de animales', icono: '🐕', ruta: '/pacientes', claves: 'animales mascotas listado', permiso: PERMISOS.PACIENTES_VER },
-  { id: 'tutores', label: 'Tutores', hint: 'Listado de propietarios', icono: '🧑', ruta: '/tutores', claves: 'propietarios dueños clientes listado', permiso: PERMISOS.TUTORES_VER },
-  { id: 'consultas', label: 'Consultas', hint: 'Registro de consultas', icono: '📋', ruta: '/consultas', claves: 'clinica revision', permiso: PERMISOS.CLINICO_EDITAR },
-  { id: 'internamiento', label: 'Internamiento', hint: 'Hospitalizaciones y cirugías', icono: '🏥', ruta: '/internamiento', claves: 'internados hospitalizacion cirugia quirofano operacion anestesia recuperacion', permiso: PERMISOS.CLINICO_VER },
-  { id: 'vacunas', label: 'Vacunas', hint: 'Registro de vacunación', icono: '💉', ruta: '/vacunas', claves: 'vacunacion carnet inmunizacion', permiso: PERMISOS.VACUNAS_VER },
-  { id: 'recordatorios', label: 'Recordatorios', hint: 'Avisos por WhatsApp', icono: '💬', ruta: '/recordatorios', claves: 'whatsapp avisos seguimiento', permiso: PERMISOS.AGENDA_VER },
-  { id: 'inventario', label: 'Inventario', hint: 'Productos y stock', icono: '📦', ruta: '/inventario', claves: 'stock productos almacen farmacia', permiso: PERMISOS.INVENTARIO_VER },
-  { id: 'calculadora', label: 'Calculadoras', hint: 'Dosis, fluidos, anestesia…', icono: '🧮', ruta: '/calculadora', claves: 'dosis fluidos toxicologia farmacia', permiso: PERMISOS.CLINICO_EDITAR },
-  { id: 'reportes', label: 'Reportes', hint: 'Informes en PDF', icono: '📊', ruta: '/reportes', claves: 'pdf informes estadisticas', permiso: PERMISOS.REPORTES_VER },
-  { id: 'empleados', label: 'Empleados', hint: 'Equipo de la clínica', icono: '🧑‍⚕️', ruta: '/empleados', claves: 'personal usuarios roles staff', permiso: PERMISOS.PERSONAL },
+  { id: 'agendar', label: 'Agendar cita', hint: 'Consulta, vacunación, cirugía…', icono: '', accion: 'agendar', claves: 'nueva cita agendar consulta vacunacion cirugia hospitalizacion turno', permiso: PERMISOS.AGENDA_EDITAR },
+  { id: 'nuevo-paciente', label: 'Nuevo paciente', hint: 'Dar de alta un animal', icono: '', ruta: '/pacientes?action=new', claves: 'alta crear registrar mascota animal', permiso: PERMISOS.PACIENTES_EDITAR },
+  { id: 'nuevo-tutor', label: 'Nuevo tutor', hint: 'Dar de alta un propietario', icono: '', ruta: '/tutores?action=new', claves: 'alta crear registrar propietario dueño cliente', permiso: PERMISOS.TUTORES_EDITAR },
+  { id: 'agenda', label: 'Agenda', hint: 'Citas del día y de la semana', icono: '', ruta: '/agenda', claves: 'citas calendario horario', permiso: PERMISOS.AGENDA_VER },
+  { id: 'flujo', label: 'Flujo del día', hint: 'Sala de espera y atención', icono: '', ruta: '/flujo', claves: 'sala espera tablero kanban hoy', permiso: PERMISOS.AGENDA_VER },
+  { id: 'pacientes', label: 'Pacientes', hint: 'Listado de animales', icono: '', ruta: '/pacientes', claves: 'animales mascotas listado', permiso: PERMISOS.PACIENTES_VER },
+  { id: 'tutores', label: 'Tutores', hint: 'Listado de propietarios', icono: '', ruta: '/tutores', claves: 'propietarios dueños clientes listado', permiso: PERMISOS.TUTORES_VER },
+  { id: 'consultas', label: 'Consultas', hint: 'Registro de consultas', icono: '', ruta: '/consultas', claves: 'clinica revision', permiso: PERMISOS.CLINICO_EDITAR },
+  { id: 'internamiento', label: 'Internamiento', hint: 'Hospitalizaciones y cirugías', icono: '', ruta: '/internamiento', claves: 'internados hospitalizacion cirugia quirofano operacion anestesia recuperacion', permiso: PERMISOS.CLINICO_VER },
+  { id: 'vacunas', label: 'Vacunas', hint: 'Registro de vacunación', icono: '', ruta: '/vacunas', claves: 'vacunacion carnet inmunizacion', permiso: PERMISOS.VACUNAS_VER },
+  { id: 'recordatorios', label: 'Recordatorios', hint: 'Avisos por WhatsApp', icono: '', ruta: '/recordatorios', claves: 'whatsapp avisos seguimiento', permiso: PERMISOS.AGENDA_VER },
+  { id: 'inventario', label: 'Inventario', hint: 'Productos y stock', icono: '', ruta: '/inventario', claves: 'stock productos almacen farmacia', permiso: PERMISOS.INVENTARIO_VER },
+  { id: 'calculadora', label: 'Calculadoras', hint: 'Dosis, fluidos, anestesia…', icono: '', ruta: '/calculadora', claves: 'dosis fluidos toxicologia farmacia', permiso: PERMISOS.CLINICO_EDITAR },
+  { id: 'reportes', label: 'Reportes', hint: 'Informes en PDF', icono: '', ruta: '/reportes', claves: 'pdf informes estadisticas', permiso: PERMISOS.REPORTES_VER },
+  { id: 'empleados', label: 'Empleados', hint: 'Equipo de la clínica', icono: '', ruta: '/empleados', claves: 'personal usuarios roles staff', permiso: PERMISOS.PERSONAL },
 ];
 
 /** Cuántas acciones se sugieren cuando el palette se abre en blanco. */
 const SUGERENCIAS = 5;
 
-const ICONO_TIPO = { paciente: '🐾', tutor: '🧑' };
+const ICONO_TIPO = { paciente: '', tutor: '' };
 const GRUPO_TIPO = { paciente: 'Pacientes', tutor: 'Tutores' };
 
 /**
@@ -156,7 +156,7 @@ export default function CommandPalette({ open, onClose, onAgendar = null }) {
       seccion.map((r) => ({
         clave: `${r.tipo}-${r.id}`,
         grupo: GRUPO_TIPO[r.tipo] ?? 'Resultados',
-        icono: ICONO_TIPO[r.tipo] ?? '🔎',
+        icono: ICONO_TIPO[r.tipo] ?? '',
         titulo: r.titulo,
         subtitulo: r.subtitulo,
         detalle: r.detalle,
@@ -218,11 +218,11 @@ export default function CommandPalette({ open, onClose, onAgendar = null }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[10vh] bg-black/50 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[10vh] bg-slate-950/50 animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 animate-slide-up"
+        className="w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl animate-slide-up"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -279,7 +279,7 @@ export default function CommandPalette({ open, onClose, onAgendar = null }) {
             return (
               <div key={item.clave}>
                 {nuevoGrupo && (
-                  <p className="px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+                  <p className="px-4 pb-1 pt-3 text-xs font-semibold text-slate-400 dark:text-slate-600">
                     {item.grupo}
                   </p>
                 )}
@@ -292,9 +292,6 @@ export default function CommandPalette({ open, onClose, onAgendar = null }) {
                     seleccionado ? 'bg-violet-50 dark:bg-violet-900/30' : ''
                   }`}
                 >
-                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 text-base dark:bg-slate-800">
-                    {item.icono}
-                  </span>
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-sm font-medium ${
                       seleccionado

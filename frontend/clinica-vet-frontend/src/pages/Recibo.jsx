@@ -387,7 +387,7 @@ export default function Recibo() {
         const conStock = (productos || []).filter((p) => Number(p.stock) > 0);
         if (conStock.length > 0) {
           agrupado.push({
-            categoria: '📦 Productos (inventario)',
+            categoria: 'Productos (inventario)',
             servicios: conStock.map((p) => ({
               id: `prod-${p.id}`,
               producto_id: p.id,
@@ -536,17 +536,8 @@ export default function Recibo() {
     );
   }
 
-  const especie = paciente?.especie || '';
-  const emoji =
-    especie === 'Perro' ? '🐕' :
-    especie === 'Gato' ? '🐈' :
-    especie === 'Conejo' ? '🐇' :
-    especie === 'Ave' ? '🦜' :
-    especie === 'Reptil' ? '🦎' :
-    especie === 'Caballo' ? '🐴' : '🐾';
-
   return (
-    <div className="animate-fade-in">
+    <div>
       {/* ── Back ── */}
       <button
         onClick={() => navigate(`/expediente/${pacienteId}`)}
@@ -555,14 +546,14 @@ export default function Recibo() {
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
         </svg>
-        Volver al Expediente
+        Volver al expediente
       </button>
 
       {/* ── Título ── */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            🧾 Recibo de Servicios
+            Recibo de servicios
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Expediente #{expedienteId} · {paciente?.nombre}
@@ -574,7 +565,7 @@ export default function Recibo() {
           onClick={exportarPDF}
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold transition-colors shadow-sm shadow-emerald-200 dark:shadow-emerald-900/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
         >
-          📄 Exportar PDF
+          Exportar PDF
         </button>
       </div>
 
@@ -587,7 +578,7 @@ export default function Recibo() {
               : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800'
           }`}
         >
-          {mensaje.tipo === 'ok' ? '✅' : '❌'} {mensaje.texto}
+          {mensaje.tipo === 'ok' ? '' : ''} {mensaje.texto}
         </div>
       )}
 
@@ -608,7 +599,7 @@ export default function Recibo() {
             </div>
           ) : errorCatalogo ? (
             <div className="px-4 py-3 rounded-xl text-sm font-medium bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800">
-              ❌ {errorCatalogo}
+              {errorCatalogo}
             </div>
           ) : catalogo.length === 0 ? (
             <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-6">
@@ -623,7 +614,7 @@ export default function Recibo() {
             >
               {/* Cabecera de categoría */}
               <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
-                <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300">
                   {cat.categoria}
                 </h3>
               </div>
@@ -671,9 +662,6 @@ export default function Recibo() {
             {/* ── Datos del paciente ── */}
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-xl flex-shrink-0">
-                  {emoji}
-                </div>
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white text-sm">
                     {paciente?.nombre || '—'}
@@ -686,31 +674,31 @@ export default function Recibo() {
 
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 uppercase tracking-wide font-semibold">Especie</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-semibold">Especie</span>
                   <p className="text-slate-700 dark:text-slate-300 font-medium">{paciente?.especie || '—'}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 uppercase tracking-wide font-semibold">Raza</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-semibold">Raza</span>
                   <p className="text-slate-700 dark:text-slate-300 font-medium">{paciente?.raza || '—'}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 uppercase tracking-wide font-semibold">Peso</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-semibold">Peso</span>
                   <p className="text-slate-700 dark:text-slate-300 font-medium">
                     {paciente?.peso ? `${paciente.peso} kg` : '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 uppercase tracking-wide font-semibold">Edad</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-semibold">Edad</span>
                   <p className="text-slate-700 dark:text-slate-300 font-medium">
                     {paciente?.edad ? `${paciente.edad}` : '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 uppercase tracking-wide font-semibold">Fecha</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-semibold">Fecha</span>
                   <p className="text-slate-700 dark:text-slate-300 font-medium">{hoy()}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 uppercase tracking-wide font-semibold">Expediente</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-semibold">Expediente</span>
                   <p className="text-slate-700 dark:text-slate-300 font-medium">#{expedienteId}</p>
                 </div>
               </div>
@@ -718,7 +706,7 @@ export default function Recibo() {
               {/* Motivo de consulta */}
               {consulta?.motivo_consulta && (
                 <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
-                  <span className="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-wide font-semibold">
+                  <span className="text-xs text-slate-400 dark:text-slate-500 font-semibold">
                     Motivo de consulta
                   </span>
                   <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">
@@ -763,7 +751,7 @@ export default function Recibo() {
             {/* ── TOTAL A COBRAR ── */}
             <div className="px-5 py-5 bg-violet-50 dark:bg-violet-900/20">
               <div className="flex items-center justify-between">
-                <span className="text-base font-bold text-violet-700 dark:text-violet-300 uppercase tracking-wide">
+                <span className="text-base font-bold text-violet-700 dark:text-violet-300">
                   Total a cobrar
                 </span>
                 <span className="text-3xl font-extrabold text-violet-700 dark:text-violet-300 tabular-nums">
@@ -785,7 +773,7 @@ export default function Recibo() {
                     Guardando...
                   </>
                 ) : (
-                  <>💾 Guardar borrador</>
+                  <>Guardar borrador</>
                 )}
               </button>
 
@@ -800,7 +788,7 @@ export default function Recibo() {
                     Finalizando...
                   </>
                 ) : (
-                  <>✅ Finalizar recibo</>
+                  <>Finalizar recibo</>
                 )}
               </button>
             </div>

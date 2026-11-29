@@ -8,17 +8,17 @@ import { useNotificaciones } from '../hooks/useDashboard';
 
 const TIPO_CONFIG = {
   vacuna: {
-    icon: '💉',
+    icon: '',
     color: 'bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300',
     badge: 'Vacuna',
   },
   consulta: {
-    icon: '📋',
+    icon: '',
     color: 'bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300',
     badge: 'Consulta',
   },
   cita: {
-    icon: '📅',
+    icon: '',
     color: 'bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300',
     badge: 'Cita',
   },
@@ -74,23 +74,23 @@ export default function NotificacionesBell() {
       <button
         onClick={() => setOpen((prev) => !prev)}
         title="Notificaciones y recordatorios"
+        aria-expanded={open}
         className={`
-          w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
-          transition-all duration-150
+          w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-sm
+          transition-colors duration-75
           ${open
-            ? 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
-            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
           }
         `}
       >
-        {/* Ícono campana con badge */}
-        <span className="relative flex-shrink-0">
+        <span className="flex-shrink-0">
           <svg
-            className={`w-4 h-4 ${open ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500'}`}
+            className="w-4 h-4 text-slate-400 dark:text-slate-500"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
-            strokeWidth={2}
+            strokeWidth={1.75}
           >
             <path
               strokeLinecap="round"
@@ -98,18 +98,13 @@ export default function NotificacionesBell() {
               d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
             />
           </svg>
-          {count > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-0.5 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none shadow-sm">
-              {count > 99 ? '99+' : count}
-            </span>
-          )}
         </span>
 
-        <span>Notificaciones</span>
+        <span>Avisos</span>
 
         {count > 0 && (
-          <span className="ml-auto text-xs font-semibold text-red-500 dark:text-red-400">
-            {count}
+          <span className="ml-auto min-w-[20px] rounded bg-red-600 px-1 text-center text-xs font-semibold leading-5 text-white">
+            {count > 99 ? '99+' : count}
           </span>
         )}
       </button>
@@ -120,7 +115,7 @@ export default function NotificacionesBell() {
           absolute bottom-full left-0 mb-2 w-80
           bg-white dark:bg-slate-800
           border border-slate-200 dark:border-slate-700
-          rounded-2xl shadow-xl z-50
+          rounded-xl shadow-xl z-50
           overflow-hidden
           animate-fade-in
         ">
@@ -170,7 +165,7 @@ export default function NotificacionesBell() {
 
             {!loading && !error && notificaciones.length === 0 && (
               <div className="px-4 py-8 text-center">
-                <div className="text-3xl mb-2">✅</div>
+                <div className="text-3xl mb-2"></div>
                 <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
                   Sin recordatorios próximos
                 </p>
@@ -187,17 +182,13 @@ export default function NotificacionesBell() {
                   return (
                     <li key={n.id} className="px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                       <div className="flex items-start gap-3">
-                        {/* Ícono tipo */}
-                        <span className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-base ${cfg.color}`}>
-                          {cfg.icon}
-                        </span>
                         {/* Contenido */}
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium text-slate-800 dark:text-slate-100 leading-snug line-clamp-2">
                             {n.mensaje}
                           </p>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${cfg.color}`}>
+                            <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${cfg.color}`}>
                               {cfg.badge}
                             </span>
                             <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">

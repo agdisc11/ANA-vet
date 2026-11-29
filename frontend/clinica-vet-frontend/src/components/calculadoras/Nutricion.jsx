@@ -36,13 +36,13 @@ function ResultadoCard({ titulo, valor, unidad, formula, color = 'blue' }) {
   };
   return (
     <div className={`rounded-2xl border p-5 ${colores[color]}`}>
-      <p className="text-xs font-semibold uppercase tracking-widest opacity-70 mb-1">{titulo}</p>
+      <p className="text-xs font-semibold opacity-70 mb-1">{titulo}</p>
       <p className="text-5xl font-extrabold leading-none">
         {typeof valor === 'number' ? valor.toFixed(1) : valor}
         <span className="text-xl font-semibold ml-2 opacity-70">{unidad}</span>
       </p>
       {formula && (
-        <p className="text-xs font-mono opacity-60 mt-3">{formula}</p>
+        <p className="text-xs tabular-nums opacity-60 mt-3">{formula}</p>
       )}
     </div>
   );
@@ -80,12 +80,12 @@ export default function Nutricion({ pesoKg }) {
       {/* Peso heredado */}
       {pesoKg ? (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm text-blue-700 dark:text-blue-300 font-medium w-fit">
-          <span>🐾</span>
+          <span></span>
           <span>Peso del paciente: <strong>{pesoKg} kg</strong></span>
         </div>
       ) : (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 dark:bg-amber-900/30 rounded-lg text-sm text-amber-700 dark:text-amber-300 font-medium w-fit">
-          <span>⚠️</span>
+          <span></span>
           <span>Ingresa el peso del paciente en la barra superior para calcular.</span>
         </div>
       )}
@@ -93,8 +93,8 @@ export default function Nutricion({ pesoKg }) {
       {/* ── Sección 1: RER ─────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-          <span className="text-lg">🔥</span>
-          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+          <span className="text-lg"></span>
+          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
             RER — Requerimiento Energético en Reposo
           </h3>
         </div>
@@ -116,15 +116,15 @@ export default function Nutricion({ pesoKg }) {
         )}
 
         <p className="text-xs text-slate-400 dark:text-slate-500">
-          Fórmula: <span className="font-mono">RER = 70 × (Peso kg)^0.75</span> · Válida para perros y gatos.
+          Fórmula: <span className="tabular-nums">RER = 70 × (Peso kg)^0.75</span> · Válida para perros y gatos.
         </p>
       </div>
 
       {/* ── Sección 2: DER ─────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-          <span className="text-lg">📊</span>
-          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+          <span className="text-lg"></span>
+          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
             DER — Energía Diaria Requerida
           </h3>
         </div>
@@ -168,15 +168,15 @@ export default function Nutricion({ pesoKg }) {
         ) : null}
 
         <p className="text-xs text-slate-400 dark:text-slate-500">
-          Fórmula: <span className="font-mono">DER = RER × Factor de vida</span>
+          Fórmula: <span className="tabular-nums">DER = RER × Factor de vida</span>
         </p>
       </div>
 
       {/* ── Sección 3: Cantidad a alimentar ────────────────────────────────── */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-          <span className="text-lg">🥩</span>
-          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+          <span className="text-lg"></span>
+          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
             Cantidad a Alimentar
           </h3>
         </div>
@@ -236,7 +236,7 @@ export default function Nutricion({ pesoKg }) {
 
       {/* Nota clínica */}
       <div className="flex gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700">
-        <span className="text-amber-500 text-lg flex-shrink-0">⚠️</span>
+        <span className="text-amber-500 text-lg flex-shrink-0"></span>
         <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
           Estos valores son estimaciones de referencia. La cantidad real puede variar según la condición corporal,
           actividad, metabolismo individual y la composición exacta del alimento. Ajustar según la respuesta

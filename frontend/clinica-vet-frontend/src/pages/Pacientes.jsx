@@ -10,12 +10,12 @@ import { mensajeError } from '../lib/queryClient';
 
 const especieOptions = [
   { value: '', label: 'Seleccionar especie' },
-  { value: 'Perro', label: '🐕 Perro' },
-  { value: 'Gato', label: '🐈 Gato' },
-  { value: 'Conejo', label: '🐇 Conejo' },
-  { value: 'Ave', label: '🦜 Ave' },
-  { value: 'Reptil', label: '🦎 Reptil' },
-  { value: 'Caballo', label: '🐴 Caballo' },
+  { value: 'Perro', label: 'Perro' },
+  { value: 'Gato', label: 'Gato' },
+  { value: 'Conejo', label: 'Conejo' },
+  { value: 'Ave', label: 'Ave' },
+  { value: 'Reptil', label: 'Reptil' },
+  { value: 'Caballo', label: 'Caballo' },
 ];
 
 const razaOptions = {
@@ -136,7 +136,7 @@ export default function Pacientes() {
       header: 'Sexo',
       cell: (p) => (
         <span className={p.sexo === 'Macho' ? 'badge-blue' : 'badge-purple'}>
-          {p.sexo === 'Macho' ? '♂' : '♀'} {p.sexo}
+          {p.sexo === 'Macho' ? '' : ''} {p.sexo}
         </span>
       ),
     },
@@ -147,7 +147,7 @@ export default function Pacientes() {
       stopPropagation: true,
       cell: (p) => (
         <div className="flex items-center gap-2">
-          <span onClick={() => navigate(`/expediente/${p.id}`)} className="text-violet-600 dark:text-violet-400 font-medium text-xs cursor-pointer">Ver →</span>
+          <span onClick={() => navigate(`/expediente/${p.id}`)} className="text-violet-600 dark:text-violet-400 font-medium text-xs cursor-pointer hover:underline">Expediente</span>
           <button
             onClick={() => abrirModalReasignar(p)}
             title="Reasignar tutor"
@@ -164,7 +164,7 @@ export default function Pacientes() {
   ];
 
   return (
-    <div className="animate-fade-in">
+    <div>
       {/* Error banner */}
       {errorMsg && (
         <div className="mb-4 flex items-start gap-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3">
@@ -248,8 +248,8 @@ export default function Pacientes() {
           <FormField label="Sexo *">
             <select value={form.sexo} onChange={e => setForm({ ...form, sexo: e.target.value })} className="input">
               <option value="">Seleccionar</option>
-              <option value="Macho">♂ Macho</option>
-              <option value="Hembra">♀ Hembra</option>
+              <option value="Macho">Macho</option>
+              <option value="Hembra">Hembra</option>
             </select>
           </FormField>
 

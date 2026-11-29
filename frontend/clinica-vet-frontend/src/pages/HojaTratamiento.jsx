@@ -20,11 +20,11 @@ const hoyISO = () => {
 };
 
 const CATEGORIAS = [
-  { valor: 'medicacion', etiqueta: '💊 Medicación' },
-  { valor: 'fluidos', etiqueta: '💧 Fluidos' },
-  { valor: 'constantes', etiqueta: '🌡️ Constantes' },
-  { valor: 'alimentacion', etiqueta: '🍽️ Alimentación' },
-  { valor: 'otro', etiqueta: '📋 Otro' },
+  { valor: 'medicacion', etiqueta: 'Medicación' },
+  { valor: 'fluidos', etiqueta: 'Fluidos' },
+  { valor: 'constantes', etiqueta: 'Constantes' },
+  { valor: 'alimentacion', etiqueta: 'Alimentación' },
+  { valor: 'otro', etiqueta: 'Otro' },
 ];
 
 const ESTILO_ESTADO = {
@@ -170,7 +170,7 @@ export default function HojaTratamiento() {
   };
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <button onClick={() => (pacienteId ? navigate(`/expediente/${pacienteId}`) : navigate(-1))} className="back-link">
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -217,7 +217,7 @@ export default function HojaTratamiento() {
         <div className="space-y-3">{[...Array(3)].map((_, i) => <div key={i} className="card h-24 animate-pulse" />)}</div>
       ) : bloques.length === 0 ? (
         <div className="card p-12 text-center">
-          <div className="text-4xl mb-3">🗓️</div>
+          <div className="text-4xl mb-3"></div>
           <p className="font-medium text-slate-600 dark:text-slate-300">Sin tareas para este día</p>
           <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
             Agrega la medicación, fluidos o constantes que deben aplicarse.

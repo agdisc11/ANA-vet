@@ -38,12 +38,12 @@ export default function DataTable({
   if (loading) return <TableSkeleton rows={skeletonRows} cols={columns.length} />;
 
   return (
-    <div className="table-wrapper">
+    <div className="table-wrapper overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="table-head">
           <tr>
             {columns.map((col, i) => (
-              <th key={i} className={`px-4 py-3 ${alignClass[col.align] || 'text-left'} ${col.headerClassName || ''}`}>
+              <th key={i} className={`whitespace-nowrap px-4 py-2.5 ${alignClass[col.align] || 'text-left'} ${col.headerClassName || ''}`}>
                 {col.header}
               </th>
             ))}

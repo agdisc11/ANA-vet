@@ -15,7 +15,6 @@ const CATEGORIAS = [
   {
     id: 'anestesia',
     label: 'Anestesia',
-    emoji: '💉',
     descripcion: 'Flow rates, ASA, agente volátil',
     disponible: true,
     componente: Anestesia,
@@ -23,7 +22,6 @@ const CATEGORIAS = [
   {
     id: 'blood-gas',
     label: 'Blood Gas',
-    emoji: '🩸',
     descripcion: 'Acid-base, Anion gap, A-a gradient, Bicarbonate deficit',
     disponible: true,
     componente: BloodGas,
@@ -31,7 +29,6 @@ const CATEGORIAS = [
   {
     id: 'cardiac',
     label: 'Cardiac',
-    emoji: '❤️',
     descripcion: 'MAP, Pulse pressure variation',
     disponible: true,
     componente: Cardiac,
@@ -39,7 +36,6 @@ const CATEGORIAS = [
   {
     id: 'conversiones',
     label: 'Conversiones',
-    emoji: '🔄',
     descripcion: 'Peso, temperatura, líquidos, presiones, suturas',
     disponible: true,
     componente: Conversiones,
@@ -47,7 +43,6 @@ const CATEGORIAS = [
   {
     id: 'fluidos',
     label: 'Fluidos',
-    emoji: '💧',
     descripcion: 'Fluid rate, CRI, Osmolalidad',
     disponible: true,
     componente: Fluidos,
@@ -55,7 +50,6 @@ const CATEGORIAS = [
   {
     id: 'hematologia',
     label: 'Hematología',
-    emoji: '🔬',
     descripcion: 'Transfusión, flebotomía, volumen sanguíneo',
     disponible: true,
     componente: Hematologia,
@@ -63,7 +57,6 @@ const CATEGORIAS = [
   {
     id: 'nutricion',
     label: 'Nutrición',
-    emoji: '🥩',
     descripcion: 'RER, peso ideal, cantidad a alimentar, dry matter',
     disponible: true,
     componente: Nutricion,
@@ -71,7 +64,6 @@ const CATEGORIAS = [
   {
     id: 'farmacia',
     label: 'Farmacia',
-    emoji: '💊',
     descripcion: 'BSA, dosis/drug calculator, diluciones',
     disponible: true,
     componente: Farmacia,
@@ -79,7 +71,6 @@ const CATEGORIAS = [
   {
     id: 'toxicologia',
     label: 'Toxicología',
-    emoji: '☠️',
     descripcion: 'Evaluación de exposición a toxinas, nivel de riesgo',
     disponible: true,
     componente: Toxicologia,
@@ -87,65 +78,47 @@ const CATEGORIAS = [
   {
     id: 'scores',
     label: 'Scores',
-    emoji: '📊',
     descripcion: 'Pain score, Glasgow, APGAR, SIRS',
     disponible: true,
     componente: Scores,
   },
 ];
 
-// ─── Panel de bienvenida cuando no hay categoría seleccionada ─────────────────
-function PanelBienvenida() {
+
+// ─── Portada: lista de categorías con lo que resuelve cada una ────────────────
+function PanelBienvenida({ onElegir }) {
   return (
-    <div className="flex flex-col items-center justify-center h-full gap-6 py-20 text-center">
-      <span className="text-7xl">🧮</span>
-      <div>
-        <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-          Calculadoras Clínicas
-        </h2>
-        <p className="text-slate-500 dark:text-slate-400 mt-2 max-w-sm mx-auto text-sm">
-          Selecciona una categoría del panel izquierdo para comenzar a usar las
-          herramientas de cálculo clínico veterinario.
-        </p>
-      </div>
-      <div className="grid grid-cols-3 gap-3 mt-2">
+    <div className="mx-auto max-w-3xl">
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+        Calculadoras clínicas
+      </h1>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Escribe el peso del paciente arriba y elige una categoría. El peso se usa en todas las calculadoras.
+      </p>
+      <ul className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-slate-800 dark:bg-slate-800 sm:grid-cols-2">
         {CATEGORIAS.map((cat) => (
-          <div
-            key={cat.id}
-            className={`flex flex-col items-center gap-1 px-4 py-3 rounded-xl text-xs ${
-              cat.disponible
-                ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            <span className="text-2xl">{cat.emoji}</span>
-            <span className="font-medium">{cat.label}</span>
-            {cat.disponible && (
-              <span className="text-xs text-blue-500 dark:text-blue-400 font-semibold">Activo</span>
-            )}
-          </div>
+          <li key={cat.id}>
+            <button
+              onClick={() => onElegir(cat.id)}
+              className="flex h-full w-full flex-col items-start bg-white px-4 py-3.5 text-left transition-colors hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800"
+            >
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{cat.label}</span>
+              <span className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{cat.descripcion}</span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
 
-// ─── Panel "Próximamente" para categorías no implementadas ────────────────────
+// ─── Panel para categorías aún no implementadas ──────────────────────────────
 function PanelProximamente({ categoria }) {
   return (
-    <div className="flex flex-col items-center justify-center h-full gap-5 py-20 text-center">
-      <span className="text-6xl">{categoria.emoji}</span>
-      <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
-          {categoria.label}
-        </h2>
-        <p className="text-slate-500 dark:text-slate-400 mt-1 text-sm max-w-xs mx-auto">
-          {categoria.descripcion}
-        </p>
-      </div>
-      <span className="px-4 py-1.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs rounded-full font-semibold">
-        Próximamente — Fase 2+
-      </span>
+    <div className="mx-auto max-w-md py-16 text-center">
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white">{categoria.label}</h2>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{categoria.descripcion}</p>
+      <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">Esta calculadora todavía no está disponible.</p>
     </div>
   );
 }
@@ -168,9 +141,8 @@ export default function Calculadora() {
 
   const categoriaObj = CATEGORIAS.find((c) => c.id === categoriaActiva);
 
-  // Renderiza el componente activo o el panel correspondiente
   function renderPanel() {
-    if (!categoriaObj) return <PanelBienvenida />;
+    if (!categoriaObj) return <PanelBienvenida onElegir={setCategoriaActiva} />;
     if (!categoriaObj.disponible) return <PanelProximamente categoria={categoriaObj} />;
     const Comp = categoriaObj.componente;
     return <Comp pesoKg={pesoKgFinal} />;
@@ -180,94 +152,66 @@ export default function Calculadora() {
     // Ocupa todo el espacio disponible del <main> — flex-1 heredado del padre
     <div className="flex h-full overflow-hidden bg-slate-50 dark:bg-slate-950">
 
-      {/* ── Sidebar interno de categorías ─────────────────────────────────── */}
-      <aside className="w-56 flex-shrink-0 min-h-0 flex flex-col bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800">
-        {/* Título del sidebar interno */}
-        <div className="px-4 py-4 border-b border-slate-100 dark:border-slate-800">
-          <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-            Categorías
-          </h3>
-        </div>
-
-        {/* Lista de categorías */}
-        <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
+      {/* ── Índice de categorías ── */}
+      <aside className="hidden w-52 flex-shrink-0 min-h-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:flex">
+        <button
+          onClick={() => setCategoriaActiva(null)}
+          className="px-4 pb-2 pt-4 text-left text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+        >
+          Todas las calculadoras
+        </button>
+        <nav className="flex-1 space-y-px overflow-y-auto px-2 pb-3" aria-label="Categorías">
           {CATEGORIAS.map((cat) => {
             const isActive = categoriaActiva === cat.id;
             return (
               <button
                 key={cat.id}
                 onClick={() => setCategoriaActiva(cat.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition-all duration-150 ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`w-full rounded-lg px-2.5 py-[7px] text-left text-sm transition-colors duration-75 ${
                   isActive
-                    ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
+                    ? 'bg-slate-100 font-semibold text-slate-900 dark:bg-slate-800 dark:text-white'
+                    : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
+                } ${!cat.disponible ? 'opacity-60' : ''}`}
               >
-                <span className="text-base leading-none flex-shrink-0">{cat.emoji}</span>
-                <span className="truncate">{cat.label}</span>
-                {!cat.disponible && (
-                  <span
-                    className="ml-auto flex-shrink-0 w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"
-                    title="Próximamente"
-                  />
-                )}
-                {cat.disponible && !isActive && (
-                  <span
-                    className="ml-auto flex-shrink-0 w-1.5 h-1.5 rounded-full bg-blue-400 dark:bg-blue-500"
-                    title="Disponible"
-                  />
-                )}
-                {cat.disponible && isActive && (
-                  <span className="ml-auto flex-shrink-0 w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
-                )}
+                {cat.label}
               </button>
             );
           })}
         </nav>
-
-        {/* Leyenda */}
-        <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
-          <p className="text-xs text-slate-400 dark:text-slate-600 leading-relaxed flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 dark:bg-blue-500" />
-            Disponible
-          </p>
-          <p className="text-xs text-slate-400 dark:text-slate-600 leading-relaxed flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-            Próximamente
-          </p>
-        </div>
       </aside>
 
-      {/* ── Panel derecho ─────────────────────────────────────────────────── */}
+      {/* ── Panel derecho ── */}
       <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
 
-        {/* ── Barra superior: Peso global del paciente ───────────────────── */}
-        <div className="flex-shrink-0 flex items-center gap-4 px-6 py-3 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
-          <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
-            🐾 Peso del paciente
+        {/* Peso global del paciente: el dato que comparten todas las calculadoras */}
+        <div className="flex flex-shrink-0 flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-6 py-3 dark:border-slate-800 dark:bg-slate-900">
+          <label htmlFor="peso-paciente" className="whitespace-nowrap text-sm font-semibold text-slate-900 dark:text-white">
+            Peso del paciente
           </label>
 
           <div className="flex items-center gap-2">
             <input
+              id="peso-paciente"
               type="number"
               min="0"
               step="0.1"
               value={pesoInput}
               onChange={(e) => setPesoInput(e.target.value)}
-              placeholder="Ej. 25"
-              className="w-28 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition"
+              placeholder="25"
+              className="input w-28 py-1.5 tabular"
             />
 
-            {/* Toggle kg ↔ lb */}
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 gap-0.5">
+            <div className="flex items-center gap-0.5 rounded-lg border border-slate-300 p-0.5 dark:border-slate-700" role="group" aria-label="Unidad de peso">
               {['kg', 'lb'].map((u) => (
                 <button
                   key={u}
                   onClick={() => setUnidadPeso(u)}
-                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all duration-150 ${
+                  aria-pressed={unidadPeso === u}
+                  className={`rounded-md px-2.5 py-0.5 text-xs font-semibold transition-colors duration-75 ${
                     unidadPeso === u
-                      ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   {u}
@@ -276,32 +220,32 @@ export default function Calculadora() {
             </div>
           </div>
 
-          {/* Conversión en tiempo real */}
           {pesoInput !== '' && (
-            <span className="text-xs text-slate-400 dark:text-slate-500">
+            <span className="text-sm tabular-nums text-slate-500 dark:text-slate-400">
               {unidadPeso === 'kg'
                 ? `= ${(parseFloat(pesoInput) * 2.20462).toFixed(2)} lb`
                 : `= ${(parseFloat(pesoInput) / 2.20462).toFixed(3)} kg`}
             </span>
           )}
 
-          {/* Título de la categoría activa */}
+          {/* Selector compacto en pantallas sin índice lateral */}
+          <select
+            value={categoriaActiva || ''}
+            onChange={(e) => setCategoriaActiva(e.target.value || null)}
+            className="input ml-auto w-auto py-1.5 md:hidden"
+            aria-label="Categoría"
+          >
+            <option value="">Todas</option>
+            {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+
           {categoriaObj && (
-            <div className="ml-auto flex items-center gap-2">
-              <span className="text-lg">{categoriaObj.emoji}</span>
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                {categoriaObj.label}
-              </span>
-              {categoriaObj.disponible && (
-                <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full font-semibold">
-                  Activo
-                </span>
-              )}
-            </div>
+            <span className="ml-auto hidden text-sm font-semibold text-slate-900 dark:text-white md:inline">
+              {categoriaObj.label}
+            </span>
           )}
         </div>
 
-        {/* ── Área de contenido de la calculadora ───────────────────────── */}
         <div className="flex-1 overflow-y-auto p-6">
           {renderPanel()}
         </div>

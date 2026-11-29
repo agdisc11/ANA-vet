@@ -51,7 +51,7 @@ export default function AgendarRapidoModal({ abierta, onCerrar, inicial = null }
     setGuardando(true);
     try {
       await citasService.crear(datos);
-      toast.success('Cita agendada 🎉');
+      toast.success('Cita agendada ');
       // La Agenda y el Flujo del día leen de esta clave
       qc.invalidateQueries({ queryKey: ['citas'] });
       onCerrar();

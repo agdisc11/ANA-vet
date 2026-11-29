@@ -40,9 +40,9 @@ const VARIANTS = {
     ),
   },
   info: {
-    ring: 'border-violet-200 dark:border-violet-800/60',
-    bar: 'bg-violet-500',
-    iconBg: 'bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400',
+    ring: 'border-blue-200 dark:border-blue-800/60',
+    bar: 'bg-blue-500',
+    iconBg: 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400',
     icon: (
       <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
     ),
@@ -54,7 +54,7 @@ function ToastItem({ toast, onClose }) {
   return (
     <div
       role="status"
-      className={`pointer-events-auto relative w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border bg-white dark:bg-slate-900 shadow-lg shadow-slate-900/5 dark:shadow-black/30 animate-slide-up ${v.ring}`}
+      className={`pointer-events-auto relative w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border bg-white dark:bg-slate-900 shadow-lg animate-slide-up ${v.ring}`}
     >
       <span className={`absolute left-0 top-0 h-full w-1 ${v.bar}`} />
       <div className="flex items-start gap-3 px-4 py-3 pl-5">

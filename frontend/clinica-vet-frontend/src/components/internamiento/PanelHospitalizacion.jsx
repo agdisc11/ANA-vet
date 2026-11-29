@@ -34,7 +34,7 @@ function Field({ label, value }) {
   if (!value) return null;
   return (
     <div className="border-b border-slate-50 py-2 last:border-0 dark:border-slate-800">
-      <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</p>
+      <p className="mb-0.5 text-xs font-semibold text-slate-400 dark:text-slate-500">{label}</p>
       <p className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">{value}</p>
     </div>
   );

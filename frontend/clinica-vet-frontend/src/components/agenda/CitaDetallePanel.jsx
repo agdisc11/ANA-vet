@@ -41,7 +41,7 @@ export default function CitaDetallePanel({
 
   const telefono = telefonoWa(cita.tutor_whatsapp || cita.tutor_telefono);
   const mensajeWa = encodeURIComponent(
-    `Hola${cita.tutor_nombre ? ` ${cita.tutor_nombre}` : ''} 🐾 Te recordamos la cita de ` +
+    `Hola${cita.tutor_nombre ? ` ${cita.tutor_nombre}` : ''} Te recordamos la cita de ` +
     `${cita.paciente_nombre} el ${fechaLegible(cita.fecha)} a las ${hora} hrs` +
     `${nombreClinica ? ` en ${nombreClinica}` : ''}.` +
     `${cita.motivo ? ` Motivo: ${cita.motivo}.` : ''} ¡Te esperamos!`
@@ -49,17 +49,17 @@ export default function CitaDetallePanel({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" onClick={onCerrar} />
+      <div className="absolute inset-0 bg-slate-950/40 animate-fade-in" onClick={onCerrar} />
 
       <div className="relative card w-full max-w-md max-h-[90vh] overflow-y-auto animate-slide-up">
         {/* Encabezado con color del estado */}
         <div className={`rounded-t-2xl px-6 py-4 ${cfg.bloque.split(' ')[0]} text-white`}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider opacity-80">
-                {cfgTipo.icono} {cfgTipo.label} · {cfg.label}
+              <p className="text-xs opacity-80">
+                {cfgTipo.label} · {cfg.label}
               </p>
-              <h2 className="text-xl font-bold truncate">🐾 {cita.paciente_nombre}</h2>
+              <h2 className="text-xl font-bold truncate">{cita.paciente_nombre}</h2>
               <p className="text-sm opacity-90 truncate">
                 {cita.paciente_especie}
                 {cita.paciente_raza ? ` · ${cita.paciente_raza}` : ''}
@@ -97,20 +97,20 @@ export default function CitaDetallePanel({
           {/* Datos de la cita */}
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2 flex items-center gap-2 text-slate-700 dark:text-slate-200">
-              <span className="text-base">📅</span>
+              <span className="text-base"></span>
               <span className="font-medium capitalize">{fechaLegible(cita.fecha, { year: 'numeric' })}</span>
             </div>
             <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
-              <span className="text-base">🕐</span>
+              <span className="text-base"></span>
               <span>{hora} – {horaFin} <span className="text-slate-400">({cita.duracion_min} min)</span></span>
             </div>
             <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
-              <span className="text-base">🩺</span>
+              <span className="text-base"></span>
               <span className="truncate">{cita.empleado_nombre || 'Sin asignar'}</span>
             </div>
             {cita.tutor_nombre && (
               <div className="col-span-2 flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                <span className="text-base">👤</span>
+                <span className="text-base"></span>
                 <span className="truncate">
                   {cita.tutor_nombre}
                   {(cita.tutor_whatsapp || cita.tutor_telefono) && (
@@ -171,7 +171,7 @@ export default function CitaDetallePanel({
           <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-4">
             {editable ? (
               <button onClick={onEditar} className="btn-secondary text-xs">
-                ✏️ Reagendar
+                Reagendar
               </button>
             ) : <span />}
             {eliminable && (

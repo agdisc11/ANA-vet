@@ -14,7 +14,7 @@ function calcularNivel(mgKgIngeridos, toxina) {
     return {
       nivel: 'indeterminado',
       color: 'amber',
-      icono: '⚠️',
+      icono: '',
       titulo: 'Toxicidad indeterminada',
       descripcion:
         'No existe un umbral de dosis establecido para esta toxina. Cualquier exposición debe considerarse potencialmente peligrosa. Consulta con un toxicólogo veterinario.',
@@ -25,7 +25,7 @@ function calcularNivel(mgKgIngeridos, toxina) {
     return {
       nivel: 'letal',
       color: 'red',
-      icono: '☠️',
+      icono: '',
       titulo: 'ZONA LETAL — Emergencia crítica',
       descripcion: `La dosis ingerida (${mgKgIngeridos.toFixed(3)} mg/kg) supera o iguala la dosis letal de referencia (${letal} mg/kg). Iniciar tratamiento de emergencia de inmediato.`,
     };
@@ -35,7 +35,7 @@ function calcularNivel(mgKgIngeridos, toxina) {
     return {
       nivel: 'moderado',
       color: 'orange',
-      icono: '🔴',
+      icono: '',
       titulo: 'Toxicidad moderada — Atención urgente',
       descripcion: `La dosis ingerida (${mgKgIngeridos.toFixed(3)} mg/kg) supera la dosis de toxicidad moderada (${moderada} mg/kg). Se esperan signos sistémicos. Iniciar protocolo de descontaminación.`,
     };
@@ -45,7 +45,7 @@ function calcularNivel(mgKgIngeridos, toxina) {
     return {
       nivel: 'leve',
       color: 'amber',
-      icono: '🟡',
+      icono: '',
       titulo: 'Toxicidad leve — Monitoreo recomendado',
       descripcion: `La dosis ingerida (${mgKgIngeridos.toFixed(3)} mg/kg) supera el umbral de toxicidad leve (${leve} mg/kg). Pueden aparecer signos gastrointestinales. Evaluar descontaminación.`,
     };
@@ -54,7 +54,7 @@ function calcularNivel(mgKgIngeridos, toxina) {
   return {
     nivel: 'seguro',
     color: 'green',
-    icono: '✅',
+    icono: '',
     titulo: 'Por debajo del umbral tóxico',
     descripcion: `La dosis ingerida (${mgKgIngeridos.toFixed(3)} mg/kg) está por debajo del umbral de toxicidad leve (${leve} mg/kg). Monitorear al paciente y mantener en observación.`,
   };
@@ -87,14 +87,14 @@ function AlertaNivel({ resultado }) {
 function ResultadoNumerico({ mgKgIngeridos, cantidadMg, pesoKg }) {
   return (
     <div className="rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5">
-      <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
+      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
         Dosis ingerida calculada
       </p>
       <p className="text-5xl font-extrabold text-slate-800 dark:text-slate-100 leading-none">
         {mgKgIngeridos.toFixed(3)}
         <span className="text-xl font-semibold ml-2 text-slate-500 dark:text-slate-400">mg/kg</span>
       </p>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 font-mono">
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 tabular-nums">
         Fórmula: {cantidadMg} mg ÷ {pesoKg} kg = {mgKgIngeridos.toFixed(4)} mg/kg
       </p>
     </div>
@@ -112,7 +112,7 @@ function TablaUmbrales({ toxina }) {
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
       <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-        <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           Umbrales de referencia — {toxina.toxina}
         </p>
       </div>
@@ -139,7 +139,7 @@ function ProtocoloTratamiento({ toxina }) {
     <div className="flex flex-col gap-3">
       {toxina.signos_clinicos && (
         <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mb-1">
             Signos clínicos esperados
           </p>
           <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{toxina.signos_clinicos}</p>
@@ -147,7 +147,7 @@ function ProtocoloTratamiento({ toxina }) {
       )}
       {toxina.tratamiento_base && (
         <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-500 dark:text-blue-400 mb-1">
+          <p className="text-xs font-semibold text-blue-500 dark:text-blue-400 mb-1">
             Protocolo de tratamiento base
           </p>
           <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed whitespace-pre-line">
@@ -157,7 +157,7 @@ function ProtocoloTratamiento({ toxina }) {
       )}
       {toxina.notas && (
         <div className="flex gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700">
-          <span className="text-amber-500 text-lg flex-shrink-0">📚</span>
+          <span className="text-amber-500 text-lg flex-shrink-0"></span>
           <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">{toxina.notas}</p>
         </div>
       )}
@@ -216,12 +216,12 @@ export default function Toxicologia({ pesoKg }) {
       {/* Peso heredado */}
       {pesoKg ? (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm text-blue-700 dark:text-blue-300 font-medium w-fit">
-          <span>🐾</span>
+          <span></span>
           <span>Peso del paciente: <strong>{pesoKg} kg</strong></span>
         </div>
       ) : (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 dark:bg-amber-900/30 rounded-lg text-sm text-amber-700 dark:text-amber-300 font-medium w-fit">
-          <span>⚠️</span>
+          <span></span>
           <span>Ingresa el peso del paciente en la barra superior para calcular.</span>
         </div>
       )}
@@ -239,7 +239,7 @@ export default function Toxicologia({ pesoKg }) {
 
       {errorApi && (
         <div className="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-sm text-red-700 dark:text-red-300">
-          ❌ {errorApi}
+          {errorApi}
         </div>
       )}
 
@@ -327,13 +327,13 @@ export default function Toxicologia({ pesoKg }) {
 
           {/* Fórmula de referencia */}
           <p className="text-xs text-slate-400 dark:text-slate-500 text-center">
-            Fórmula: <span className="font-mono">Cantidad ingerida (mg) ÷ Peso (kg) = Dosis mg/kg</span>
+            Fórmula: <span className="tabular-nums">Cantidad ingerida (mg) ÷ Peso (kg) = Dosis mg/kg</span>
           </p>
 
           {/* Disclaimer */}
           <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <p className="text-xs text-slate-500 dark:text-slate-400 text-center leading-relaxed">
-              ⚕️ Esta herramienta es de apoyo clínico. Los umbrales son valores de referencia bibliográfica.
+              Esta herramienta es de apoyo clínico. Los umbrales son valores de referencia bibliográfica.
               Siempre consulta con un toxicólogo veterinario ante casos de intoxicación.
             </p>
           </div>

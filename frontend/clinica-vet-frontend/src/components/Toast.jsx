@@ -12,7 +12,7 @@ export default function Toast({ message, type = 'success', onClose, duration = 3
   const isSuccess = type === 'success';
 
   return (
-    <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium animate-slide-up ${isSuccess ? 'bg-emerald-600' : 'bg-red-600'}`}>
+    <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium animate-slide-up ${isSuccess ? 'bg-emerald-600' : 'bg-red-600'}`}>
       <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${isSuccess ? 'bg-white/20' : 'bg-white/20'}`}>
         {isSuccess ? (
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>

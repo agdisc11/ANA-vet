@@ -27,7 +27,7 @@ function Field({ label, value }) {
   if (!value) return null;
   return (
     <div className="py-2 border-b border-slate-50 dark:border-slate-800 last:border-0">
-      <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-0.5">{label}</p>
+      <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mb-0.5">{label}</p>
       <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">{value}</p>
     </div>
   );
@@ -58,7 +58,7 @@ export default function Consulta() {
   };
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <button onClick={() => navigate(`/expediente/${pacienteId}`)} className="back-link">
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />

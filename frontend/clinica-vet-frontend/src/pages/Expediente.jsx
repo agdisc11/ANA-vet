@@ -12,18 +12,16 @@ function InfoItem({ label, value }) {
   if (!value) return null;
   return (
     <div>
-      <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-0.5">{label}</p>
-      <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{value}</p>
+      <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="mt-0.5 text-sm font-medium text-slate-900 dark:text-slate-100">{value}</dd>
     </div>
   );
 }
 
-const EMOJI = { Perro: '🐕', Gato: '🐈', Conejo: '🐇', Ave: '🦜', Reptil: '🦎', Caballo: '🐴' };
-
 export default function Expediente() {
   const { pacienteId } = useParams();
   const navigate = useNavigate();
-  const { setSelectedAnimal } = useSelectedAnimal();
+  const { setSelectedAnimal, selectedAnimalColor } = useSelectedAnimal();
   const toast = useToast();
 
   const { data: paciente, isError: errorPaciente, error: errPac } = usePaciente(pacienteId);
@@ -64,7 +62,7 @@ export default function Expediente() {
   };
 
   return (
-    <div className="animate-fade-in">
+    <div>
       {error && (
         <div className="mb-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           {error}
@@ -75,49 +73,47 @@ export default function Expediente() {
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
         </svg>
-        Volver a Pacientes
+        Volver a pacientes
       </button>
 
       {paciente && (
-        <div className="card p-5 mb-6">
-          <div className="flex flex-wrap items-start gap-6">
-            <div className="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-2xl flex-shrink-0">
-              {EMOJI[paciente.especie] || '🐾'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white">{paciente.nombre}</h1>
-                <span className={paciente.sexo === 'Macho' ? 'badge-blue' : 'badge-purple'}>
-                  {paciente.sexo === 'Macho' ? '♂' : '♀'} {paciente.sexo}
-                </span>
+        // Ficha del paciente: la franja lateral lleva el color de su especie/raza,
+        // el mismo que identifica al animal en el menú mientras se trabaja en él.
+        <section className="card mb-8 flex overflow-hidden">
+          <span className="w-1.5 flex-shrink-0" style={{ backgroundColor: selectedAnimalColor }} aria-hidden="true" />
+          <div className="flex-1 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-[2rem] font-bold leading-none tracking-tight text-slate-900 dark:text-white">{paciente.nombre}</h1>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                  {[paciente.especie, paciente.raza, paciente.sexo].filter(Boolean).join(', ')}
+                  <span className="mx-2 text-slate-300 dark:text-slate-600">|</span>
+                  Tutor: <span className="font-medium text-slate-900 dark:text-slate-200">{paciente.tutor}</span>
+                </p>
               </div>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Tutor: <span className="font-medium text-slate-700 dark:text-slate-300">{paciente.tutor}</span></p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <InfoItem label="Especie" value={paciente.especie} />
-                <InfoItem label="Raza" value={paciente.raza} />
-                <InfoItem label="Función zootécnica" value={paciente.funcion_zootecnica} />
-                <InfoItem label="Esquemas preventivos" value={paciente.esquemas_preventivos} />
-                <InfoItem label="Tatuaje" value={paciente.tatuaje} />
-                <InfoItem label="Microchip" value={paciente.microchip} />
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => navigate(`/vacunas/${pacienteId}`)} className="btn-secondary py-1.5">Vacunas</button>
+                <button onClick={descargarExpedientePDF} disabled={descargandoPDF} className="btn-secondary py-1.5">
+                  {descargandoPDF ? 'Generando PDF…' : 'Descargar PDF'}
+                </button>
               </div>
             </div>
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-slate-200 pt-4 dark:border-slate-800 sm:grid-cols-4">
+              <InfoItem label="Especie" value={paciente.especie} />
+              <InfoItem label="Raza" value={paciente.raza} />
+              <InfoItem label="Función zootécnica" value={paciente.funcion_zootecnica} />
+              <InfoItem label="Esquemas preventivos" value={paciente.esquemas_preventivos} />
+              <InfoItem label="Tatuaje" value={paciente.tatuaje} />
+              <InfoItem label="Microchip" value={paciente.microchip} />
+            </dl>
           </div>
-
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
-            <button onClick={() => navigate(`/vacunas/${pacienteId}`)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 text-xs font-semibold hover:bg-teal-100 dark:hover:bg-teal-900/40 transition-colors">
-              💉 Ver vacunas
-            </button>
-            <button onClick={descargarExpedientePDF} disabled={descargandoPDF} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-400 text-xs font-semibold hover:bg-violet-100 dark:hover:bg-violet-900/40 transition-colors disabled:opacity-50">
-              {descargandoPDF ? 'Generando…' : '📄 Descargar expediente PDF'}
-            </button>
-          </div>
-        </div>
+        </section>
       )}
 
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Expedientes clínicos</h2>
-          <p className="text-xs text-slate-400 dark:text-slate-500">{expedientes.length} expediente{expedientes.length !== 1 ? 's' : ''}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{expedientes.length} expediente{expedientes.length !== 1 ? 's' : ''}</p>
         </div>
         <button onClick={() => setMostrarForm(!mostrarForm)} className="btn-primary">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -147,23 +143,21 @@ export default function Expediente() {
 
       <div className="space-y-3">
         {expedientes.map((e) => (
-          <div key={e.id} className="card p-5">
-            <div className="mb-4">
-              <span className="badge-purple">Expediente #{e.id}</span>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Apertura: {e.fecha_apertura}</p>
+          <div key={e.id} className="card flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">Expediente {e.id}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Abierto el {e.fecha_apertura ? new Date(e.fecha_apertura).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => navigate(`/consulta/${pacienteId}/${e.id}`)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 text-xs font-semibold hover:bg-violet-100 dark:hover:bg-violet-900/40 transition-colors">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+              <button onClick={() => navigate(`/consulta/${pacienteId}/${e.id}`)} className="btn-secondary py-1.5">
                 Consultas
               </button>
               {/* Hospitalización y cirugía viven juntas: un solo destino */}
-              <button onClick={() => navigate(`/internamiento/${pacienteId}/${e.id}`)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+              <button onClick={() => navigate(`/internamiento/${pacienteId}/${e.id}`)} className="btn-secondary py-1.5">
                 Internamiento
               </button>
-              <button onClick={() => navigate(`/recibo/${pacienteId}/${e.id}`)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors">
-                🧾 Recibo
+              <button onClick={() => navigate(`/recibo/${pacienteId}/${e.id}`)} className="btn-secondary py-1.5">
+                Recibo
               </button>
             </div>
           </div>

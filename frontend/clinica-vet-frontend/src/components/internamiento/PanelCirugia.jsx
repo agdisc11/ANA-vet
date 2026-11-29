@@ -38,7 +38,7 @@ function Field({ label, value }) {
   if (!value) return null;
   return (
     <div className="border-b border-slate-50 py-2 last:border-0 dark:border-slate-800">
-      <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</p>
+      <p className="mb-0.5 text-xs font-semibold text-slate-400 dark:text-slate-500">{label}</p>
       <p className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">{value}</p>
     </div>
   );
@@ -168,7 +168,7 @@ export default function PanelCirugia({ expedienteId }) {
           acento="red"
         />
 
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Datos de la cirugía</p>
+        <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">Datos de la cirugía</p>
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {CAMPOS_CX.map((f) => (
             <FormField key={f.key} label={f.label}>
@@ -183,7 +183,7 @@ export default function PanelCirugia({ expedienteId }) {
           ))}
         </div>
 
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Protocolo anestésico</p>
+        <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">Protocolo anestésico</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {CAMPOS_ANEST.map((f) => (
             <FormField key={f.key} label={f.label}>
@@ -239,7 +239,7 @@ export default function PanelCirugia({ expedienteId }) {
 
               {(c.protocolo || c.farmacos || c.dosis || c.observaciones) && (
                 <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
+                  <p className="mb-2 text-xs font-semibold text-indigo-500 dark:text-indigo-400">
                     Protocolo anestésico
                   </p>
                   <div className="divide-y divide-slate-50 dark:divide-slate-800">

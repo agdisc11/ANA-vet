@@ -8,7 +8,7 @@ import { carnetService } from '../services/carnetService';
 // Solo lectura, sin datos sensibles, pensada para el móvil.
 // ─────────────────────────────────────────────────────────────
 
-const EMOJI = { Perro: '🐕', Gato: '🐈', Conejo: '🐇', Ave: '🦜', Reptil: '🦎', Caballo: '🐴' };
+const EMOJI = { Perro: '', Gato: '', Conejo: '', Ave: '', Reptil: '', Caballo: '' };
 
 const fmt = (d) => {
   if (!d) return '—';
@@ -54,8 +54,7 @@ export default function CarnetPublico() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
         <div className="text-center max-w-sm">
-          <div className="text-5xl mb-3">🔒</div>
-          <h1 className="text-lg font-bold text-slate-800 mb-1">Carnet no disponible</h1>
+                    <h1 className="text-lg font-bold text-slate-800 mb-1">Carnet no disponible</h1>
           <p className="text-sm text-slate-500">
             Este enlace no es válido o fue revocado por la clínica. Pide uno nuevo a tu veterinaria.
           </p>
@@ -70,33 +69,30 @@ export default function CarnetPublico() {
     <div className="min-h-screen bg-slate-50 py-6 px-4">
       <div className="mx-auto max-w-lg space-y-4">
         {/* Encabezado con la mascota */}
-        <header className="rounded-2xl bg-gradient-to-br from-violet-600 to-violet-700 text-white p-6 shadow-lg">
-          <p className="text-xs font-semibold uppercase tracking-widest text-violet-200 mb-2">
+        <header className="rounded-xl border border-slate-200 bg-white p-6">
+          <p className="text-sm font-medium text-slate-500 mb-3">
             Carnet de vacunación
           </p>
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl flex-shrink-0">
-              {EMOJI[paciente.especie] || '🐾'}
-            </div>
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold truncate">{paciente.nombre}</h1>
-              <p className="text-violet-100 text-sm">
-                {[paciente.especie, paciente.raza].filter(Boolean).join(' · ')}
+              <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-slate-900 truncate">{paciente.nombre}</h1>
+              <p className="text-slate-700 text-sm">
+                {[paciente.especie, paciente.raza].filter(Boolean).join(', ')}
               </p>
-              <p className="text-violet-200 text-xs mt-0.5">
-                {[paciente.sexo, paciente.edad != null ? `${paciente.edad} años` : null].filter(Boolean).join(' · ')}
+              <p className="text-slate-500 text-sm mt-0.5">
+                {[paciente.sexo, paciente.edad != null ? `${paciente.edad} años` : null].filter(Boolean).join(', ')}
               </p>
             </div>
           </div>
           {paciente.microchip && (
-            <p className="mt-4 pt-3 border-t border-white/20 text-xs text-violet-100">
-              Microchip: <span className="font-mono">{paciente.microchip}</span>
+            <p className="mt-4 pt-3 border-t border-slate-200 text-sm text-slate-600">
+              Microchip: <span className="font-semibold tabular-nums text-slate-900">{paciente.microchip}</span>
             </p>
           )}
         </header>
 
         {/* Vacunas */}
-        <section className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+        <section className="rounded-xl bg-white border border-slate-200 overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
             <h2 className="font-semibold text-slate-800">Vacunas aplicadas</h2>
             <span className="text-xs text-slate-400">{vacunas.length}</span>
@@ -125,7 +121,7 @@ export default function CarnetPublico() {
                         )}
                         {(v.lote || v.fabricante) && (
                           <p className="text-[11px] text-slate-400 mt-1">
-                            {[v.fabricante, v.lote && `Lote ${v.lote}`].filter(Boolean).join(' · ')}
+                            {[v.fabricante, v.lote && `Lote ${v.lote}`].filter(Boolean).join(', ')}
                           </p>
                         )}
                       </div>
@@ -144,14 +140,14 @@ export default function CarnetPublico() {
 
         {/* Clínica */}
         <section className="rounded-2xl bg-white border border-slate-200 shadow-sm p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+          <p className="text-xs font-semibold text-slate-400 mb-2">
             Atendido en
           </p>
           <p className="font-semibold text-slate-800">{clinica.nombre}</p>
           {clinica.direccion && <p className="text-sm text-slate-500 mt-0.5">{clinica.direccion}</p>}
           {clinica.telefono && (
             <a href={`tel:${clinica.telefono}`} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-violet-600">
-              📞 {clinica.telefono}
+              {clinica.telefono}
             </a>
           )}
         </section>

@@ -26,7 +26,7 @@ function Seccion({ titulo, emoji, children }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
         <span className="text-lg">{emoji}</span>
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">{titulo}</h3>
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">{titulo}</h3>
       </div>
       {children}
     </div>
@@ -42,12 +42,12 @@ function ResultCard({ titulo, valor, unidad, formula, color = 'blue' }) {
   };
   return (
     <div className={`rounded-2xl border p-5 ${cols[color]}`}>
-      <p className="text-xs font-semibold uppercase tracking-widest opacity-70 mb-1">{titulo}</p>
+      <p className="text-xs font-semibold opacity-70 mb-1">{titulo}</p>
       <p className="text-4xl font-extrabold leading-none">
         {typeof valor === 'number' ? valor.toFixed(2) : valor}
         <span className="text-lg font-semibold ml-2 opacity-70">{unidad}</span>
       </p>
-      {formula && <p className="text-xs font-mono opacity-60 mt-2">{formula}</p>}
+      {formula && <p className="text-xs tabular-nums opacity-60 mt-2">{formula}</p>}
     </div>
   );
 }
@@ -61,7 +61,7 @@ function ModalKCritico({ tasa, onClose }) {
       {/* Card de advertencia */}
       <div className="relative z-10 max-w-md w-full rounded-2xl bg-white dark:bg-slate-900 border-4 border-red-500 shadow-2xl p-6 flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <span className="text-4xl animate-pulse">🚨</span>
+          <span className="text-4xl animate-pulse"></span>
           <div>
             <h3 className="text-lg font-extrabold text-red-700 dark:text-red-400">
               ¡ALERTA DE SEGURIDAD CRÍTICA!
@@ -75,7 +75,7 @@ function ModalKCritico({ tasa, onClose }) {
           <p className="text-sm font-bold text-red-800 dark:text-red-200 mb-2">
             La tasa de infusión de K⁺ calculada supera el límite seguro:
           </p>
-          <p className="text-3xl font-extrabold text-red-700 dark:text-red-300 font-mono">
+          <p className="text-3xl font-extrabold text-red-700 dark:text-red-300 tabular-nums">
             {tasa.toFixed(3)} <span className="text-base font-semibold">mEq/kg/h</span>
           </p>
           <p className="text-xs text-red-600 dark:text-red-400 mt-1">
@@ -83,7 +83,7 @@ function ModalKCritico({ tasa, onClose }) {
           </p>
         </div>
         <div className="text-sm text-slate-700 dark:text-slate-300 space-y-1">
-          <p>⚠️ Tasas &gt; 0.5 mEq/kg/h pueden causar:</p>
+          <p>Tasas &gt; 0.5 mEq/kg/h pueden causar:</p>
           <ul className="list-disc list-inside text-xs text-slate-600 dark:text-slate-400 space-y-0.5 ml-2">
             <li>Arritmias ventriculares graves</li>
             <li>Fibrilación ventricular</li>
@@ -139,8 +139,8 @@ function FluidoterapiaDeficit({ pesoKg }) {
       {/* Selector de especie */}
       <div className="flex gap-2">
         {[
-          { v: 'perro', l: '🐕 Perro', sub: `${CLINICAL_CONSTANTS.mantenimiento.perro} mL/kg/día` },
-          { v: 'gato',  l: '🐈 Gato',  sub: `${CLINICAL_CONSTANTS.mantenimiento.gato} mL/kg/día` },
+          { v: 'perro', l: 'Perro', sub: `${CLINICAL_CONSTANTS.mantenimiento.perro} mL/kg/día` },
+          { v: 'gato',  l: 'Gato',  sub: `${CLINICAL_CONSTANTS.mantenimiento.gato} mL/kg/día` },
         ].map((e) => (
           <button key={e.v} onClick={() => { setEspecie(e.v); setCalcular(false); }}
             className={`flex-1 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all flex flex-col items-center gap-0.5 ${especie === e.v ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-400 dark:border-blue-600 text-blue-700 dark:text-blue-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
@@ -212,7 +212,7 @@ function FluidoterapiaDeficit({ pesoKg }) {
         </div>
       )}
 
-      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
+      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
       <p className="text-xs text-slate-400 dark:text-slate-500">
         Mantenimiento: Perro {CLINICAL_CONSTANTS.mantenimiento.perro} mL/kg/día · Gato {CLINICAL_CONSTANTS.mantenimiento.gato} mL/kg/día · Déficit: %desh × peso × 10
       </p>
@@ -293,9 +293,9 @@ function SuplementacionPotasio({ pesoKg }) {
           <table className="w-full text-xs">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">K⁺ sérico</th>
-                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Suplementación</th>
-                <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Clasificación</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400">K⁺ sérico</th>
+                <th className="px-3 py-2 text-center font-semibold text-slate-500 dark:text-slate-400">Suplementación</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400">Clasificación</th>
               </tr>
             </thead>
             <tbody>
@@ -308,10 +308,10 @@ function SuplementacionPotasio({ pesoKg }) {
                         ? f.supl >= 40 ? 'bg-red-50 dark:bg-red-900/20' : f.supl >= 14 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-green-50 dark:bg-green-900/20'
                         : ''
                     }`}>
-                    <td className={`px-3 py-2 font-mono font-semibold ${isActive ? (f.supl >= 40 ? 'text-red-700 dark:text-red-300' : f.supl >= 14 ? 'text-amber-700 dark:text-amber-300' : 'text-green-700 dark:text-green-300') : 'text-slate-700 dark:text-slate-300'}`}>
+                    <td className={`px-3 py-2 tabular-nums font-semibold ${isActive ? (f.supl >= 40 ? 'text-red-700 dark:text-red-300' : f.supl >= 14 ? 'text-amber-700 dark:text-amber-300' : 'text-green-700 dark:text-green-300') : 'text-slate-700 dark:text-slate-300'}`}>
                       {f.label} mEq/L
                     </td>
-                    <td className={`px-3 py-2 text-center font-bold font-mono ${isActive ? (f.supl >= 40 ? 'text-red-700 dark:text-red-300' : f.supl >= 14 ? 'text-amber-700 dark:text-amber-300' : 'text-green-700 dark:text-green-300') : 'text-slate-600 dark:text-slate-400'}`}>
+                    <td className={`px-3 py-2 text-center font-bold tabular-nums ${isActive ? (f.supl >= 40 ? 'text-red-700 dark:text-red-300' : f.supl >= 14 ? 'text-amber-700 dark:text-amber-300' : 'text-green-700 dark:text-green-300') : 'text-slate-600 dark:text-slate-400'}`}>
                       {f.supl} mEq/L
                     </td>
                     <td className={`px-3 py-2 ${isActive ? (f.supl >= 40 ? 'text-red-600 dark:text-red-400' : f.supl >= 14 ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400') : 'text-slate-500 dark:text-slate-400'}`}>
@@ -331,7 +331,7 @@ function SuplementacionPotasio({ pesoKg }) {
             filaK.supl >= 40 ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700' :
             'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700'
           }`}>
-            <p className={`text-xs font-semibold uppercase tracking-widest mb-1 ${
+            <p className={`text-xs font-semibold mb-1 ${
               filaK.supl === 0 ? 'text-green-600 dark:text-green-400' :
               filaK.supl >= 40 ? 'text-red-600 dark:text-red-400' :
               'text-amber-600 dark:text-amber-400'
@@ -363,32 +363,32 @@ function SuplementacionPotasio({ pesoKg }) {
               ? 'bg-red-50 dark:bg-red-900/20 border-red-400 dark:border-red-600 animate-pulse'
               : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
           }`}>
-            <p className={`text-xs font-semibold uppercase tracking-widest mb-1 ${esCritico ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
+            <p className={`text-xs font-semibold mb-1 ${esCritico ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
               Tasa de infusión de K⁺
             </p>
             <p className={`text-4xl font-extrabold leading-none ${esCritico ? 'text-red-700 dark:text-red-300' : 'text-slate-800 dark:text-slate-100'}`}>
               {tasaKgH.toFixed(4)}
               <span className="text-lg font-semibold ml-2 opacity-70">mEq/kg/h</span>
             </p>
-            <p className="text-xs font-mono opacity-60 mt-1">
+            <p className="text-xs tabular-nums opacity-60 mt-1">
               ({mEqPerL} mEq/L × {rateMlH} mL/h) ÷ (1000 × {pesoKg} kg)
             </p>
             {esCritico ? (
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-red-500 text-lg">🚨</span>
+                <span className="text-red-500 text-lg"></span>
                 <p className="text-sm font-bold text-red-700 dark:text-red-300">
                   SUPERA EL LÍMITE SEGURO (0.5 mEq/kg/h) — Riesgo de paro cardíaco
                 </p>
               </div>
             ) : (
               <p className="text-xs text-green-700 dark:text-green-300 font-semibold mt-1">
-                ✅ Dentro del límite seguro (&lt; 0.5 mEq/kg/h)
+                Dentro del límite seguro (&lt; 0.5 mEq/kg/h)
               </p>
             )}
           </div>
         )}
 
-        {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
+        {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
         <p className="text-xs text-slate-400 dark:text-slate-500">
           Tasa máxima segura de K⁺: 0.5 mEq/kg/h · Fuente: v3.0 Clinical Fluid Therapy Reference
         </p>
@@ -434,8 +434,8 @@ function CRIBasico({ pesoKg }) {
         <ResultCard titulo="Velocidad de infusión CRI" valor={velocidad} unidad="mL/h"
           formula={`${dosis} ${unidadDosis}/kg/min × ${pesoKg} kg × 60 ÷ ${conc} ${unidadDosis}/mL`} color="violet" />
       )}
-      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">Fórmula: Dosis × Peso × 60 ÷ Concentración = mL/h</p>
+      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
+      <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">Fórmula: Dosis × Peso × 60 ÷ Concentración = mL/h</p>
     </div>
   );
 }
@@ -478,15 +478,15 @@ function Osmolalidad() {
       </div>
       {osm !== null && (
         <div className="rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">Osmolalidad sérica calculada</p>
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Osmolalidad sérica calculada</p>
           <p className={`text-4xl font-extrabold ${colText[interpretacion.color]}`}>
             {osm.toFixed(1)} <span className="text-lg font-semibold opacity-70">mOsm/kg</span>
           </p>
           <p className={`text-sm font-semibold mt-2 ${colText[interpretacion.color]}`}>{interpretacion.label}</p>
-          <p className="text-xs font-mono text-slate-400 dark:text-slate-500 mt-1">2×{na} + {glu}/18 + {bun}/2.8</p>
+          <p className="text-xs tabular-nums text-slate-400 dark:text-slate-500 mt-1">2×{na} + {glu}/18 + {bun}/2.8</p>
         </div>
       )}
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">Fórmula: 2×Na + Glucosa/18 + BUN/2.8 · Normal: 280–310 mOsm/kg</p>
+      <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">Fórmula: 2×Na + Glucosa/18 + BUN/2.8 · Normal: 280–310 mOsm/kg</p>
     </div>
   );
 }
@@ -514,8 +514,8 @@ function DeficitAguaLibre({ pesoKg }) {
           formula={`0.6 × ${pesoKg} kg × (${naActual} ÷ ${NA_NORMAL} − 1) = ${deficit.toFixed(3)} L`}
           color={deficit > 0 ? 'amber' : 'green'} />
       )}
-      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">Fórmula: 0.6 × Peso × (Na actual ÷ Na normal − 1)</p>
+      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
+      <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">Fórmula: 0.6 × Peso × (Na actual ÷ Na normal − 1)</p>
     </div>
   );
 }
@@ -530,22 +530,22 @@ export default function Fluidos({ pesoKg }) {
       </div>
       {pesoKg && (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm text-blue-700 dark:text-blue-300 font-medium w-fit">
-          <span>🐾</span><span>Peso: <strong>{pesoKg} kg</strong></span>
+          <span></span><span>Peso: <strong>{pesoKg} kg</strong></span>
         </div>
       )}
-      <Seccion titulo="Fluidoterapia con Déficit (por Especie)" emoji="💧">
+      <Seccion titulo="Fluidoterapia con Déficit (por Especie)" emoji="">
         <FluidoterapiaDeficit pesoKg={pesoKg} />
       </Seccion>
-      <Seccion titulo="Suplementación de Potasio (K⁺) e Infusión Crítica" emoji="⚡">
+      <Seccion titulo="Suplementación de Potasio (K⁺) e Infusión Crítica" emoji="">
         <SuplementacionPotasio pesoKg={pesoKg} />
       </Seccion>
       <Seccion titulo="CRI — Constant Rate Infusion" emoji="⏱️">
         <CRIBasico pesoKg={pesoKg} />
       </Seccion>
-      <Seccion titulo="Osmolalidad Sérica" emoji="🧪">
+      <Seccion titulo="Osmolalidad Sérica" emoji="">
         <Osmolalidad />
       </Seccion>
-      <Seccion titulo="Déficit de Agua Libre" emoji="🫗">
+      <Seccion titulo="Déficit de Agua Libre" emoji="">
         <DeficitAguaLibre pesoKg={pesoKg} />
       </Seccion>
     </div>

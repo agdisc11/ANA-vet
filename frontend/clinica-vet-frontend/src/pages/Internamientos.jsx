@@ -56,7 +56,7 @@ export default function Internamientos() {
     setMenuAbierto(null);
     try {
       await cambiarEstado.mutateAsync({ tipo: episodio.tipo, id: episodio.id, estado });
-      toast.success(`${episodio.paciente_nombre} → ${ESTADO_CONFIG[estado].label}`);
+      toast.success(`${episodio.paciente_nombre}: ${ESTADO_CONFIG[estado].label.toLowerCase()}`);
     } catch (e) {
       toast.error(mensajeError(e, 'No se pudo cambiar el estado'));
     }
@@ -68,7 +68,6 @@ export default function Internamientos() {
       className: 'font-semibold text-slate-800 dark:text-slate-200',
       cell: (e) => (
         <span className="flex items-center gap-2">
-          <span className="text-base">{EMOJI_ESPECIE[e.paciente_especie] || '🐾'}</span>
           <span className="min-w-0">
             <span className="block truncate">{e.paciente_nombre}</span>
             <span className="block truncate text-xs font-normal text-slate-400 dark:text-slate-500">
@@ -84,8 +83,8 @@ export default function Internamientos() {
         const cfg = TIPO_CONFIG[e.tipo] || TIPO_CONFIG.hospitalizacion;
         return (
           <span className="block min-w-0">
-            <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold ${cfg.badge}`}>
-              {cfg.icono} {cfg.corto}
+            <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold ${cfg.badge}`}>
+              {cfg.corto}
             </span>
             <span className="mt-0.5 block max-w-[200px] truncate text-xs text-slate-500 dark:text-slate-400" title={e.titulo}>
               {e.titulo}
@@ -127,7 +126,7 @@ export default function Internamientos() {
                   disabled={cambiarEstado.isPending}
                   className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 transition-colors hover:border-violet-300 hover:text-violet-700 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-violet-700"
                 >
-                  Estado ▾
+                  Cambiar estado
                 </button>
                 {menuAbierto === clave && (
                   <>
@@ -152,7 +151,7 @@ export default function Internamientos() {
               onClick={() => navigate(`/internamiento/${e.paciente_id}/${e.expediente_id}`)}
               className="text-xs font-semibold text-violet-600 hover:underline dark:text-violet-400"
             >
-              Abrir →
+              Abrir
             </button>
           </span>
         );
@@ -161,7 +160,7 @@ export default function Internamientos() {
   ];
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <PageHeader
         title="Internamiento"
         subtitle="Hospitalizaciones y cirugías en un solo tablero"

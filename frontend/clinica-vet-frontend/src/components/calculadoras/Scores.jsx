@@ -9,7 +9,7 @@ const PAIN_LEVELS = [
     descripcion: 'Comportamiento normal. Alerta, activo, interactúa con el entorno.',
     postura: 'Normal, cómodo.',
     palpacion: 'Sin respuesta a la palpación de la zona afectada.',
-    emoji: '😊',
+    emoji: '',
   },
   {
     nivel: 1,
@@ -18,7 +18,7 @@ const PAIN_LEVELS = [
     descripcion: 'Levemente deprimido. Puede vocalizar ocasionalmente.',
     postura: 'Puede proteger la zona afectada.',
     palpacion: 'Respuesta leve a la palpación directa.',
-    emoji: '😐',
+    emoji: '',
   },
   {
     nivel: 2,
@@ -27,7 +27,7 @@ const PAIN_LEVELS = [
     descripcion: 'Deprimido, puede vocalizar. Reducción del apetito.',
     postura: 'Postura antiálgica. Puede estar en decúbito.',
     palpacion: 'Respuesta clara a la palpación. Puede intentar morder.',
-    emoji: '😟',
+    emoji: '',
   },
   {
     nivel: 3,
@@ -36,7 +36,7 @@ const PAIN_LEVELS = [
     descripcion: 'Muy deprimido, vocalización frecuente. Anorexia.',
     postura: 'Postura anormal, rígida. Taquicardia, taquipnea.',
     palpacion: 'Respuesta intensa. Agresividad defensiva.',
-    emoji: '😣',
+    emoji: '',
   },
   {
     nivel: 4,
@@ -45,7 +45,7 @@ const PAIN_LEVELS = [
     descripcion: 'Postrado, inconsciente del entorno. Vocalización continua o silencio total.',
     postura: 'Incapaz de moverse. Signos de shock.',
     palpacion: 'No tolera ningún contacto.',
-    emoji: '😭',
+    emoji: '',
   },
 ];
 
@@ -89,25 +89,25 @@ const SIRS_CRITERIOS = [
     id: 'fc',
     label: 'Frecuencia Cardíaca',
     descripcion: 'Perro: >120 lpm o <60 lpm · Gato: >250 lpm o <100 lpm',
-    emoji: '❤️',
+    emoji: '',
   },
   {
     id: 'fr',
     label: 'Frecuencia Respiratoria',
     descripcion: 'Perro: >20 rpm · Gato: >40 rpm',
-    emoji: '🫁',
+    emoji: '',
   },
   {
     id: 'temp',
     label: 'Temperatura',
     descripcion: 'Perro/Gato: >39.5 °C o <37.8 °C',
-    emoji: '🌡️',
+    emoji: '',
   },
   {
     id: 'leuco',
     label: 'Leucocitos',
     descripcion: '>12,000/μL o <4,000/μL o >10% bandas',
-    emoji: '🔬',
+    emoji: '',
   },
 ];
 
@@ -120,7 +120,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
       {
         id: 'vocalizacion',
         label: 'A. Vocalización',
-        emoji: '🔊',
+        emoji: '',
         opciones: [
           { valor: 0, texto: 'No vocaliza' },
           { valor: 1, texto: 'Vocaliza solo al tacto/movimiento' },
@@ -131,7 +131,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
       {
         id: 'atencion_herida',
         label: 'B. Atención a la herida',
-        emoji: '🩹',
+        emoji: '',
         opciones: [
           { valor: 0, texto: 'No presta atención a la herida' },
           { valor: 1, texto: 'Mira/lame la herida ocasionalmente' },
@@ -142,7 +142,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
       {
         id: 'locomocion',
         label: 'C. Locomoción / Postura (con o sin fractura)',
-        emoji: '🦮',
+        emoji: '',
         opciones: [
           { valor: 0, texto: 'Normal' },
           { valor: 1, texto: 'Cojea levemente / postura levemente anormal' },
@@ -154,7 +154,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
       {
         id: 'palpacion',
         label: 'D. Respuesta a la palpación',
-        emoji: '🤚',
+        emoji: '',
         opciones: [
           { valor: 0, texto: 'Sin respuesta' },
           { valor: 1, texto: 'Respuesta leve (gira la cabeza)' },
@@ -165,7 +165,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
       {
         id: 'animo',
         label: 'E. Ánimo / Estado mental',
-        emoji: '🧠',
+        emoji: '',
         opciones: [
           { valor: 0, texto: 'Feliz e interesado en el entorno' },
           { valor: 1, texto: 'Quieto, indiferente al entorno' },
@@ -176,7 +176,7 @@ const CLINICAL_CONSTANTS = Object.freeze({
       {
         id: 'postura',
         label: 'F. Postura corporal',
-        emoji: '🐕',
+        emoji: '',
         opciones: [
           { valor: 0, texto: 'Postura normal, relajado' },
           { valor: 1, texto: 'Postura levemente tensa' },
@@ -199,7 +199,7 @@ function Seccion({ titulo, emoji, children }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
         <span className="text-lg">{emoji}</span>
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
           {titulo}
         </h3>
       </div>
@@ -261,11 +261,11 @@ function PainScore() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className={`rounded-xl p-3 ${c.badge}`}>
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-70 mb-1">Postura</p>
+              <p className="text-xs font-semibold opacity-70 mb-1">Postura</p>
               <p className="text-xs leading-relaxed">{nivel.postura}</p>
             </div>
             <div className={`rounded-xl p-3 ${c.badge}`}>
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-70 mb-1">Palpación</p>
+              <p className="text-xs font-semibold opacity-70 mb-1">Palpación</p>
               <p className="text-xs leading-relaxed">{nivel.palpacion}</p>
             </div>
           </div>
@@ -406,7 +406,7 @@ function SIRSScore() {
       }`}>
         <div>
           <p className={`font-bold text-base ${sirsPositivo ? 'text-red-800 dark:text-red-200' : positivos > 0 ? 'text-amber-800 dark:text-amber-200' : 'text-slate-600 dark:text-slate-400'}`}>
-            {sirsPositivo ? '🚨 SIRS POSITIVO' : positivos > 0 ? '⚠️ Criterios insuficientes' : '✅ Sin criterios SIRS'}
+            {sirsPositivo ? 'SIRS POSITIVO' : positivos > 0 ? 'Criterios insuficientes' : 'Sin criterios SIRS'}
           </p>
           <p className={`text-sm mt-0.5 ${sirsPositivo ? 'text-red-700 dark:text-red-300' : positivos > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'}`}>
             {sirsPositivo
@@ -500,7 +500,7 @@ function CMPSScore() {
         </button>
         <div>
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-            {hayFractura ? '🦴 Con fractura' : 'Sin fractura'}
+            {hayFractura ? 'Con fractura' : 'Sin fractura'}
           </p>
           <p className="text-xs text-slate-400 dark:text-slate-500">
             {hayFractura
@@ -549,7 +549,7 @@ function CMPSScore() {
                       }`}>
                         {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                       </div>
-                      <span className={`text-xs font-mono font-semibold flex-shrink-0 w-4 ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-slate-400 dark:text-slate-500'}`}>
+                      <span className={`text-xs tabular-nums font-semibold flex-shrink-0 w-4 ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-slate-400 dark:text-slate-500'}`}>
                         {opcion.valor}
                       </span>
                       <span className={`text-xs ${isSelected ? 'text-blue-800 dark:text-blue-200 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
@@ -588,7 +588,7 @@ function CMPSScore() {
         }`}>
           <div className="flex items-center justify-between">
             <div>
-              <p className={`text-xs font-semibold uppercase tracking-widest mb-1 ${requiereRescate ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+              <p className={`text-xs font-semibold mb-1 ${requiereRescate ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
                 CMPS-SF — Score Total
               </p>
               <p className={`text-5xl font-extrabold leading-none ${requiereRescate ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'}`}>
@@ -597,14 +597,14 @@ function CMPSScore() {
               </p>
             </div>
             <div className={`text-5xl ${requiereRescate ? 'animate-pulse' : ''}`}>
-              {requiereRescate ? '🚨' : '✅'}
+              {requiereRescate ? '' : ''}
             </div>
           </div>
 
           {requiereRescate ? (
             <div className="rounded-xl bg-red-100 dark:bg-red-900/40 border border-red-300 dark:border-red-700 p-4">
               <p className="text-sm font-extrabold text-red-800 dark:text-red-200">
-                ⚠️ RESCATE ANALGÉSICO INMEDIATO REQUERIDO
+                RESCATE ANALGÉSICO INMEDIATO REQUERIDO
               </p>
               <p className="text-xs text-red-700 dark:text-red-300 mt-1">
                 Score {scoreTotal} ≥ umbral {umbral} ({hayFractura ? 'con fractura' : 'sin fractura'}).
@@ -617,7 +617,7 @@ function CMPSScore() {
             </p>
           )}
 
-          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+          <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
             Umbral de rescate: ≥{umbral} pts ({hayFractura ? 'con fractura' : 'sin fractura'}) · Máximo: {maxScore} pts
           </p>
         </div>
@@ -630,7 +630,7 @@ function CMPSScore() {
           onClick={resetear}
           className="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
         >
-          🔄 Reiniciar evaluación
+          Reiniciar evaluación
         </button>
       )}
 
@@ -653,19 +653,19 @@ export default function Scores() {
         </p>
       </div>
 
-      <Seccion titulo="Pain Score — Escala Colorado (0–4)" emoji="😣">
+      <Seccion titulo="Pain Score — Escala Colorado (0–4)" emoji="">
         <PainScore />
       </Seccion>
 
-      <Seccion titulo="Escala de Dolor de Glasgow Corta (CMPS-SF)" emoji="🏥">
+      <Seccion titulo="Escala de Dolor de Glasgow Corta (CMPS-SF)" emoji="">
         <CMPSScore />
       </Seccion>
 
-      <Seccion titulo="Glasgow Coma Score Modificado (Veterinario)" emoji="🧠">
+      <Seccion titulo="Glasgow Coma Score Modificado (Veterinario)" emoji="">
         <GlasgowScore />
       </Seccion>
 
-      <Seccion titulo="SIRS — Síndrome de Respuesta Inflamatoria Sistémica" emoji="🚨">
+      <Seccion titulo="SIRS — Síndrome de Respuesta Inflamatoria Sistémica" emoji="">
         <SIRSScore />
       </Seccion>
     </div>

@@ -26,7 +26,7 @@ function Seccion({ titulo, emoji, children }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
         <span className="text-lg">{emoji}</span>
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">{titulo}</h3>
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">{titulo}</h3>
       </div>
       {children}
     </div>
@@ -39,8 +39,8 @@ function SelectorEspecie({ especie, onChange, factorKey }) {
   return (
     <div className="flex gap-2">
       {[
-        { v: 'perro', l: '🐕 Perro', f: factores.perro },
-        { v: 'gato',  l: '🐈 Gato',  f: factores.gato  },
+        { v: 'perro', l: 'Perro', f: factores.perro },
+        { v: 'gato',  l: 'Gato',  f: factores.gato  },
       ].map((e) => (
         <button key={e.v} onClick={() => onChange(e.v)}
           className={`flex-1 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all flex flex-col items-center gap-0.5 ${especie === e.v ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-400 dark:border-blue-600 text-blue-700 dark:text-blue-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
@@ -96,12 +96,12 @@ function Transfusion({ pesoKg }) {
 
       {volumen !== null && (
         <div className="rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 p-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-red-500 dark:text-red-400 mb-1">Volumen de sangre a transfundir</p>
+          <p className="text-xs font-semibold text-red-500 dark:text-red-400 mb-1">Volumen de sangre a transfundir</p>
           <p className="text-5xl font-extrabold text-red-700 dark:text-red-300 leading-none">
             {volumen.toFixed(1)}
             <span className="text-2xl font-semibold ml-2">mL</span>
           </p>
-          <p className="text-xs font-mono text-red-600 dark:text-red-400 mt-3 opacity-70">
+          <p className="text-xs tabular-nums text-red-600 dark:text-red-400 mt-3 opacity-70">
             {pesoKg} kg × ({hctDeseado} − {hctActual}) × {factor} ÷ {hctDonador} = {volumen.toFixed(1)} mL
           </p>
           <p className="text-xs text-red-700 dark:text-red-300 mt-1 opacity-80">
@@ -110,8 +110,8 @@ function Transfusion({ pesoKg }) {
         </div>
       )}
 
-      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">
+      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
+      <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
         Fórmula: Peso × (Hct deseado − Hct actual) × Factor ÷ Hct donador
       </p>
     </div>
@@ -167,7 +167,7 @@ function Flebotomia({ pesoKg }) {
             className={`${inputCls} ${pcvError ? 'border-red-400 dark:border-red-600 focus:ring-red-500' : ''}`}
             disabled={!pcvActual} />
           {pcvError && (
-            <p className="text-xs text-red-600 dark:text-red-400 font-semibold">⚠️ {pcvError}</p>
+            <p className="text-xs text-red-600 dark:text-red-400 font-semibold">{pcvError}</p>
           )}
         </div>
       </div>
@@ -175,19 +175,19 @@ function Flebotomia({ pesoKg }) {
       {/* Resultado */}
       {volumen !== null && !pcvError && (
         <div className="rounded-2xl bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 p-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-violet-500 dark:text-violet-400 mb-1">
+          <p className="text-xs font-semibold text-violet-500 dark:text-violet-400 mb-1">
             Volumen a extraer (Flebotomía)
           </p>
           <p className="text-5xl font-extrabold text-violet-700 dark:text-violet-300 leading-none">
             {volumen.toFixed(1)}
             <span className="text-2xl font-semibold ml-2">mL</span>
           </p>
-          <p className="text-xs font-mono text-violet-600 dark:text-violet-400 mt-3 opacity-70">
+          <p className="text-xs tabular-nums text-violet-600 dark:text-violet-400 mt-3 opacity-70">
             {pesoKg} kg × {K} × (({pcvActual} − {pcvDeseado}) ÷ {pcvActual}) = {volumen.toFixed(1)} mL
           </p>
           <div className="mt-3 p-3 rounded-xl bg-violet-100 dark:bg-violet-900/40 border border-violet-200 dark:border-violet-700">
             <p className="text-xs text-violet-700 dark:text-violet-300 font-semibold">
-              📋 Recomendaciones clínicas:
+              Recomendaciones clínicas:
             </p>
             <ul className="text-xs text-violet-600 dark:text-violet-400 mt-1 space-y-0.5 list-disc list-inside">
               <li>Extraer en sesiones de máx. 10–15 mL/kg por evento</li>
@@ -202,13 +202,13 @@ function Flebotomia({ pesoKg }) {
       {/* Indicador de validación en tiempo real */}
       {pcvA > 0 && pcvD > 0 && !pcvError && pcvD < pcvA && (
         <div className="flex items-center gap-2 text-xs text-green-700 dark:text-green-300">
-          <span>✅</span>
+          <span></span>
           <span>PCV deseado válido: {pcvD}% &lt; PCV actual: {pcvA}%</span>
         </div>
       )}
 
-      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">
+      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
+      <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
         Fórmula: Peso × K × ((PCV actual − PCV deseado) ÷ PCV actual) · K: Perro={CLINICAL_CONSTANTS.flebotomia.perro}, Gato={CLINICAL_CONSTANTS.flebotomia.gato}
       </p>
     </div>
@@ -227,8 +227,8 @@ function VolumenSanguineo({ pesoKg }) {
     <div className="flex flex-col gap-4">
       <div className="flex gap-2">
         {[
-          { v: 'perro', l: `🐕 Perro (${CLINICAL_CONSTANTS.volumenSanguineo.perro} mL/kg)` },
-          { v: 'gato',  l: `🐈 Gato (${CLINICAL_CONSTANTS.volumenSanguineo.gato} mL/kg)` },
+          { v: 'perro', l: `Perro (${CLINICAL_CONSTANTS.volumenSanguineo.perro} mL/kg)` },
+          { v: 'gato',  l: `Gato (${CLINICAL_CONSTANTS.volumenSanguineo.gato} mL/kg)` },
         ].map((e) => (
           <button key={e.v} onClick={() => setEspecie(e.v)}
             className={`flex-1 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all ${especie === e.v ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-400 dark:border-blue-600 text-blue-700 dark:text-blue-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
@@ -240,12 +240,12 @@ function VolumenSanguineo({ pesoKg }) {
       {volTotal !== null ? (
         <div className="flex flex-col gap-3">
           <div className="rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 p-5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-blue-500 dark:text-blue-400 mb-1">Volumen sanguíneo total estimado</p>
+            <p className="text-xs font-semibold text-blue-500 dark:text-blue-400 mb-1">Volumen sanguíneo total estimado</p>
             <p className="text-5xl font-extrabold text-blue-700 dark:text-blue-300 leading-none">
               {volTotal.toFixed(0)}
               <span className="text-2xl font-semibold ml-2">mL</span>
             </p>
-            <p className="text-xs font-mono text-blue-600 dark:text-blue-400 mt-3 opacity-70">
+            <p className="text-xs tabular-nums text-blue-600 dark:text-blue-400 mt-3 opacity-70">
               {pesoKg} kg × {factor} mL/kg = {volTotal.toFixed(0)} mL
             </p>
           </div>
@@ -265,7 +265,7 @@ function VolumenSanguineo({ pesoKg }) {
           </div>
         </div>
       ) : (
-        <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>
+        <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>
       )}
 
       <p className="text-xs text-slate-400 dark:text-slate-500">
@@ -287,15 +287,15 @@ export default function Hematologia({ pesoKg }) {
       </div>
       {pesoKg && (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm text-blue-700 dark:text-blue-300 font-medium w-fit">
-          <span>🐾</span><span>Peso: <strong>{pesoKg} kg</strong></span>
+          <span></span><span>Peso: <strong>{pesoKg} kg</strong></span>
         </div>
       )}
 
       {/* ── Selector de sub-pantalla: Transfusión / Flebotomía ─────────────── */}
       <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
         {[
-          { id: 'transfusion', label: '🩸 Transfusión Sanguínea' },
-          { id: 'flebotomia',  label: '💉 Flebotomía Terapéutica' },
+          { id: 'transfusion', label: 'Transfusión Sanguínea' },
+          { id: 'flebotomia',  label: 'Flebotomía Terapéutica' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -313,19 +313,19 @@ export default function Hematologia({ pesoKg }) {
 
       {/* ── Contenido de la sub-pantalla activa ─────────────────────────────── */}
       {subPantalla === 'transfusion' && (
-        <Seccion titulo="Cálculo de Transfusión Sanguínea" emoji="🩸">
+        <Seccion titulo="Cálculo de Transfusión Sanguínea" emoji="">
           <Transfusion pesoKg={pesoKg} />
         </Seccion>
       )}
 
       {subPantalla === 'flebotomia' && (
-        <Seccion titulo="Flebotomía Terapéutica" emoji="💉">
+        <Seccion titulo="Flebotomía Terapéutica" emoji="">
           <Flebotomia pesoKg={pesoKg} />
         </Seccion>
       )}
 
       {/* ── Volumen sanguíneo siempre visible ───────────────────────────────── */}
-      <Seccion titulo="Volumen Sanguíneo Estimado" emoji="🔬">
+      <Seccion titulo="Volumen Sanguíneo Estimado" emoji="">
         <VolumenSanguineo pesoKg={pesoKg} />
       </Seccion>
     </div>

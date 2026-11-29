@@ -34,19 +34,19 @@ export default function VacunasRegistro() {
       header: '', stopPropagation: true,
       cell: (v) => (
         <button onClick={() => navigate(`/expediente/${v.paciente_id}`)} className="text-violet-600 dark:text-violet-400 text-xs font-semibold hover:underline">
-          Ver expediente →
+          Ver expediente
         </button>
       ),
     },
   ];
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <PageHeader
         title="Vacunas"
         subtitle="Registro completo del plan de vacunación"
         action={
-          <button onClick={() => navigate('/pacientes?new=true')} className="btn-primary">
+          <button onClick={() => navigate('/pacientes?action=new')} className="btn-primary">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>

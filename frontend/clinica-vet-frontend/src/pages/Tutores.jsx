@@ -127,7 +127,7 @@ export default function Tutores() {
   };
 
   const columns = [
-    { header: 'Código', cell: (t) => <span className="badge-blue">{t.codigo || '—'}</span> },
+    { header: 'Código', cell: (t) => <span className="whitespace-nowrap text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">{t.codigo || '—'}</span> },
     {
       header: 'Nombre',
       className: 'font-semibold text-slate-800 dark:text-slate-200',
@@ -146,25 +146,19 @@ export default function Tutores() {
             <button
               onClick={() => darDeBaja(t)}
               disabled={t.estatus === 'inactivo' || t.estatus === 'vetado'}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 rounded-md border border-amber-200 dark:border-amber-800 hover:bg-amber-500/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed dark:text-slate-300 dark:hover:bg-slate-800"
               title="Dar de baja al tutor"
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-              </svg>
-              Dar de Baja
+              Dar de baja
             </button>
           )}
           {puedeGestionar && (
             <button
               onClick={() => vetar(t)}
               disabled={t.estatus === 'vetado'}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 rounded-md border border-red-200 dark:border-red-800 hover:bg-red-500/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed dark:text-red-300 dark:hover:bg-red-950"
               title="Vetar tutor"
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-              </svg>
               Vetar
             </button>
           )}
@@ -175,7 +169,7 @@ export default function Tutores() {
   ];
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <PageHeader
         title="Tutores"
         subtitle={`${tutores.length} propietario${tutores.length !== 1 ? 's' : ''} registrado${tutores.length !== 1 ? 's' : ''}`}

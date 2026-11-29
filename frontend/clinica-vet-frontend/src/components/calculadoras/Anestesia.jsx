@@ -70,7 +70,7 @@ function Seccion({ titulo, emoji, children }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
         <span className="text-lg">{emoji}</span>
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">{titulo}</h3>
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">{titulo}</h3>
       </div>
       {children}
     </div>
@@ -101,17 +101,17 @@ function FlowRates({ pesoKg }) {
 
       {flowMin && flowMax && (
         <div className="rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 p-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-500 dark:text-blue-400 mb-1">Flujo de O₂ requerido</p>
+          <p className="text-xs font-semibold text-blue-500 dark:text-blue-400 mb-1">Flujo de O₂ requerido</p>
           <p className="text-4xl font-extrabold text-blue-700 dark:text-blue-300">
             {flowMin} – {flowMax}
             <span className="text-xl font-semibold ml-2">mL/min</span>
           </p>
-          <p className="text-xs font-mono text-blue-600 dark:text-blue-400 mt-2 opacity-70">
+          <p className="text-xs tabular-nums text-blue-600 dark:text-blue-400 mt-2 opacity-70">
             {pesoKg} kg × {sys.factorMin}–{sys.factorMax} mL/kg/min
           </p>
         </div>
       )}
-      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
+      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
     </div>
   );
 }
@@ -150,11 +150,11 @@ function ClasificacionASA() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className={`rounded-xl p-3 ${c.badge}`}>
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-70 mb-1">Riesgo</p>
+              <p className="text-xs font-semibold opacity-70 mb-1">Riesgo</p>
               <p className="text-sm font-bold">{asa.riesgo}</p>
             </div>
             <div className={`rounded-xl p-3 ${c.badge}`}>
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-70 mb-1">Recomendación</p>
+              <p className="text-xs font-semibold opacity-70 mb-1">Recomendación</p>
               <p className="text-xs leading-relaxed">{asa.recomendacion}</p>
             </div>
           </div>
@@ -203,12 +203,12 @@ function AgenteVolatil({ pesoKg }) {
 
       {consumoMlH !== null && (
         <div className="rounded-2xl bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 p-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-violet-500 dark:text-violet-400 mb-1">Consumo estimado de {ag.label}</p>
+          <p className="text-xs font-semibold text-violet-500 dark:text-violet-400 mb-1">Consumo estimado de {ag.label}</p>
           <p className="text-4xl font-extrabold text-violet-700 dark:text-violet-300">
             {consumoMlH.toFixed(2)}
             <span className="text-xl font-semibold ml-2">mL líquido/h</span>
           </p>
-          <p className="text-xs text-violet-600 dark:text-violet-400 mt-2 opacity-70 font-mono">
+          <p className="text-xs text-violet-600 dark:text-violet-400 mt-2 opacity-70 tabular-nums">
             MAC referencia: {ag.mac}% · Densidad: {ag.densidad} g/mL
           </p>
         </div>
@@ -228,16 +228,16 @@ export default function Anestesia({ pesoKg }) {
       </div>
       {pesoKg && (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm text-blue-700 dark:text-blue-300 font-medium w-fit">
-          <span>🐾</span><span>Peso: <strong>{pesoKg} kg</strong></span>
+          <span></span><span>Peso: <strong>{pesoKg} kg</strong></span>
         </div>
       )}
-      <Seccion titulo="Flow Rates — Flujo de Oxígeno" emoji="💨">
+      <Seccion titulo="Flow Rates — Flujo de Oxígeno" emoji="">
         <FlowRates pesoKg={pesoKg} />
       </Seccion>
-      <Seccion titulo="Clasificación ASA" emoji="📋">
+      <Seccion titulo="Clasificación ASA" emoji="">
         <ClasificacionASA />
       </Seccion>
-      <Seccion titulo="Consumo de Agente Volátil" emoji="🫧">
+      <Seccion titulo="Consumo de Agente Volátil" emoji="">
         <AgenteVolatil pesoKg={pesoKg} />
       </Seccion>
     </div>

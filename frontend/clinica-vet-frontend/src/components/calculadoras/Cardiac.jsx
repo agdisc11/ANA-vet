@@ -35,8 +35,8 @@ export default function Cardiac() {
       {/* MAP */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-          <span className="text-lg">❤️</span>
-          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+          <span className="text-lg"></span>
+          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
             Presión Arterial Media (MAP)
           </h3>
         </div>
@@ -60,34 +60,34 @@ export default function Cardiac() {
           <div className="flex flex-col gap-3">
             {/* MAP resultado */}
             <div className={`rounded-2xl border p-6 ${colores[dx.color]}`}>
-              <p className="text-xs font-semibold uppercase tracking-widest opacity-70 mb-1">MAP — Presión Arterial Media</p>
+              <p className="text-xs font-semibold opacity-70 mb-1">MAP — Presión Arterial Media</p>
               <p className="text-6xl font-extrabold leading-none">
                 {map.toFixed(1)}
                 <span className="text-2xl font-semibold ml-2 opacity-70">mmHg</span>
               </p>
               <p className="font-semibold text-sm mt-3">{dx.label}</p>
-              <p className="text-xs font-mono opacity-60 mt-1">({pas} + 2 × {pad}) ÷ 3 = {map.toFixed(1)} mmHg</p>
+              <p className="text-xs tabular-nums opacity-60 mt-1">({pas} + 2 × {pad}) ÷ 3 = {map.toFixed(1)} mmHg</p>
             </div>
 
             {/* Presión de pulso */}
             <div className="rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5">
-              <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
                 Presión de Pulso (PP)
               </p>
               <p className="text-4xl font-extrabold text-slate-800 dark:text-slate-100 leading-none">
                 {pp.toFixed(0)}
                 <span className="text-xl font-semibold ml-2 text-slate-500 dark:text-slate-400">mmHg</span>
               </p>
-              <p className="text-xs font-mono text-slate-400 dark:text-slate-500 mt-2">{pas} − {pad} = {pp.toFixed(0)} mmHg</p>
+              <p className="text-xs tabular-nums text-slate-400 dark:text-slate-500 mt-2">{pas} − {pad} = {pp.toFixed(0)} mmHg</p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-                {pp < 25 ? '⚠️ PP estrecha — posible bajo gasto cardíaco' : pp > 60 ? '⚠️ PP amplia — evaluar regurgitación aórtica' : '✅ PP normal (25–60 mmHg)'}
+                {pp < 25 ? 'PP estrecha — posible bajo gasto cardíaco' : pp > 60 ? 'PP amplia — evaluar regurgitación aórtica' : 'PP normal (25–60 mmHg)'}
               </p>
             </div>
 
             {/* Tabla de referencia */}
             <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
               <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Rangos de referencia MAP</p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Rangos de referencia MAP</p>
               </div>
               <table className="w-full text-sm">
                 <tbody>
@@ -98,7 +98,7 @@ export default function Cardiac() {
                     { rango: '> 100 mmHg', estado: 'Hipertensión', color: 'text-orange-600 dark:text-orange-400' },
                   ].map((r) => (
                     <tr key={r.rango} className="border-b border-slate-100 dark:border-slate-800 last:border-0">
-                      <td className="px-4 py-2.5 font-mono text-xs text-slate-600 dark:text-slate-400">{r.rango}</td>
+                      <td className="px-4 py-2.5 tabular-nums text-xs text-slate-600 dark:text-slate-400">{r.rango}</td>
                       <td className={`px-4 py-2.5 font-semibold text-sm ${r.color}`}>{r.estado}</td>
                     </tr>
                   ))}
@@ -115,7 +115,7 @@ export default function Cardiac() {
         )}
 
         <p className="text-xs text-slate-400 dark:text-slate-500">
-          Fórmula: <span className="font-mono">(PAS + 2 × PAD) ÷ 3</span> · Meta anestésica: MAP ≥ 60 mmHg
+          Fórmula: <span className="tabular-nums">(PAS + 2 × PAD) ÷ 3</span> · Meta anestésica: MAP ≥ 60 mmHg
         </p>
       </div>
     </div>

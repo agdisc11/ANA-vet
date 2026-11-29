@@ -23,11 +23,11 @@ export default function Modal({ open, onClose, title, icon, children, footer, ma
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50"
       onClick={onClose}
     >
       <div
-        className={`bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full ${maxWidth} p-6 animate-slide-up`}
+        className={`bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full ${maxWidth} p-6 animate-slide-up`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -36,7 +36,7 @@ export default function Modal({ open, onClose, title, icon, children, footer, ma
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               {icon}
-              <h2 className="font-semibold text-slate-800 dark:text-slate-200">{title}</h2>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h2>
             </div>
             <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" aria-label="Cerrar">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

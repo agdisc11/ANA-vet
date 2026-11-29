@@ -20,8 +20,8 @@ const URGENCIA = {
 };
 
 const TIPO = {
-  vacuna: { icono: '💉', etiqueta: 'Vacuna', clase: 'badge-purple' },
-  cita: { icono: '📅', etiqueta: 'Cita', clase: 'badge-blue' },
+  vacuna: { icono: '', etiqueta: 'Vacuna', clase: 'badge-purple' },
+  cita: { icono: '', etiqueta: 'Cita', clase: 'badge-blue' },
 };
 
 const fmt = (d) => {
@@ -96,7 +96,7 @@ export default function Recordatorios() {
       header: 'Tipo',
       cell: (r) => {
         const t = TIPO[r.tipo] || {};
-        return <span className={t.clase}>{t.icono} {t.etiqueta}</span>;
+        return <span className={t.clase}>{t.etiqueta}</span>;
       },
     },
     {
@@ -159,7 +159,7 @@ export default function Recordatorios() {
   ];
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <PageHeader
         title="Recordatorios"
         subtitle={`${pendientes} pendiente${pendientes !== 1 ? 's' : ''}${vencidos > 0 ? ` · ${vencidos} vencido${vencidos !== 1 ? 's' : ''}` : ''}`}
@@ -175,7 +175,7 @@ export default function Recordatorios() {
 
       <div className="mb-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 px-4 py-3">
         <p className="text-sm text-emerald-800 dark:text-emerald-200">
-          <strong>💬 Cómo funciona:</strong> al pulsar <em>WhatsApp</em> se abre la conversación con el tutor y el mensaje ya escrito; solo revisas y envías. El recordatorio queda marcado como enviado.
+          <strong>Cómo funciona:</strong> al pulsar <em>WhatsApp</em> se abre la conversación con el tutor y el mensaje ya escrito; solo revisas y envías. El recordatorio queda marcado como enviado.
         </p>
       </div>
 

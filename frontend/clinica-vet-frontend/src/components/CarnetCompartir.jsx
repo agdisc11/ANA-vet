@@ -120,7 +120,7 @@ export default function CarnetCompartir({ open, onClose, pacienteId, pacienteNom
 
       <div className="mt-4 flex items-center justify-center gap-4 text-xs">
         <button onClick={imprimir} disabled={!qr} className="text-violet-600 dark:text-violet-400 font-semibold hover:underline disabled:opacity-40">
-          🖨️ Imprimir QR
+          Imprimir QR
         </button>
         <button onClick={regenerar} disabled={!token} className="text-slate-400 hover:text-red-500 font-medium disabled:opacity-40">
           Revocar y generar nuevo

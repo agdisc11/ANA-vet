@@ -49,14 +49,14 @@ export default function ConsultasRegistro() {
       header: '', stopPropagation: true,
       cell: (c) => (
         <button onClick={() => navigate(`/expediente/${c.paciente_id}`)} className="text-violet-600 dark:text-violet-400 text-xs font-semibold hover:underline">
-          Ver expediente →
+          Ver expediente
         </button>
       ),
     },
   ];
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <PageHeader
         title="Consultas"
         subtitle="Registro completo de consultas veterinarias"

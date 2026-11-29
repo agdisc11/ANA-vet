@@ -34,14 +34,14 @@ function esCompatible(unidadDosis, unidadFormulacion) {
 function ResultadoCard({ volumen, medicamento, pesoKg, dosis, concentracion, unidadDosis }) {
   return (
     <div className="rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 p-6">
-      <p className="text-xs font-semibold uppercase tracking-widest text-blue-500 dark:text-blue-400 mb-1">
+      <p className="text-xs font-semibold text-blue-500 dark:text-blue-400 mb-1">
         Volumen a administrar
       </p>
       <p className="text-5xl font-extrabold text-blue-700 dark:text-blue-300 leading-none">
         {volumen.toFixed(2)}
         <span className="text-2xl font-semibold ml-2">mL</span>
       </p>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 font-mono">
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 tabular-nums">
         Fórmula: ({pesoKg} kg × {dosis} {unidadDosis}) ÷ {concentracion} mg/mL = {volumen.toFixed(4)} mL
       </p>
       {medicamento?.via_administracion && (
@@ -57,20 +57,20 @@ function ResultadoCard({ volumen, medicamento, pesoKg, dosis, concentracion, uni
 function BadgeIncompatibilidad({ unidadDosis, unidadFormulacion }) {
   return (
     <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border-2 border-red-400 dark:border-red-600">
-      <span className="text-red-500 text-xl flex-shrink-0 mt-0.5">🚫</span>
+      <span className="text-red-500 text-xl flex-shrink-0 mt-0.5"></span>
       <div>
         <p className="text-sm font-bold text-red-800 dark:text-red-200">
           Incompatibilidad de unidades detectada
         </p>
         <p className="text-xs text-red-700 dark:text-red-300 mt-1">
-          La unidad de dosis <strong className="font-mono bg-red-100 dark:bg-red-900/40 px-1 rounded">{unidadDosis}</strong> no es compatible con la formulación en <strong className="font-mono bg-red-100 dark:bg-red-900/40 px-1 rounded">{unidadFormulacion}</strong>.
+          La unidad de dosis <strong className="tabular-nums bg-red-100 dark:bg-red-900/40 px-1 rounded">{unidadDosis}</strong> no es compatible con la formulación en <strong className="tabular-nums bg-red-100 dark:bg-red-900/40 px-1 rounded">{unidadFormulacion}</strong>.
         </p>
         <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">
           Verifica las unidades antes de calcular para evitar errores de dosificación.
         </p>
         <div className="mt-2 text-xs text-red-700 dark:text-red-300">
           <span className="font-semibold">Unidades compatibles con {unidadFormulacion}:</span>{' '}
-          <span className="font-mono">
+          <span className="tabular-nums">
             {(CLINICAL_CONSTANTS.compatibilidad[unidadFormulacion] || []).join(', ') || 'No definidas'}
           </span>
         </div>
@@ -84,7 +84,7 @@ function NotaClinica({ texto }) {
   if (!texto) return null;
   return (
     <div className="flex gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700">
-      <span className="text-amber-500 text-lg flex-shrink-0">⚠️</span>
+      <span className="text-amber-500 text-lg flex-shrink-0"></span>
       <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">{texto}</p>
     </div>
   );
@@ -172,12 +172,12 @@ export default function Farmacia({ pesoKg }) {
       {/* Peso heredado */}
       {pesoKg ? (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm text-blue-700 dark:text-blue-300 font-medium w-fit">
-          <span>🐾</span>
+          <span></span>
           <span>Peso del paciente: <strong>{pesoKg} kg</strong></span>
         </div>
       ) : (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 dark:bg-amber-900/30 rounded-lg text-sm text-amber-700 dark:text-amber-300 font-medium w-fit">
-          <span>⚠️</span>
+          <span></span>
           <span>Ingresa el peso del paciente en la barra superior para calcular.</span>
         </div>
       )}
@@ -195,7 +195,7 @@ export default function Farmacia({ pesoKg }) {
 
       {errorApi && (
         <div className="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-sm text-red-700 dark:text-red-300">
-          ❌ {errorApi}
+          {errorApi}
         </div>
       )}
 
@@ -300,8 +300,8 @@ export default function Farmacia({ pesoKg }) {
           {/* Indicador de compatibilidad OK */}
           {compatibilidadStatus === true && dosis && concentracion && (
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 text-xs text-green-700 dark:text-green-300 font-semibold">
-              <span>✅</span>
-              <span>Unidades compatibles: <span className="font-mono">{unidadDosis}</span> con formulación <span className="font-mono">{unidadFormulacion}</span></span>
+              <span></span>
+              <span>Unidades compatibles: <span className="tabular-nums">{unidadDosis}</span> con formulación <span className="tabular-nums">{unidadFormulacion}</span></span>
             </div>
           )}
 
@@ -316,7 +316,7 @@ export default function Farmacia({ pesoKg }) {
                 : 'bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed text-white'
             }`}
           >
-            {hayIncompatibilidad ? '🚫 Incompatibilidad de unidades — Corrige antes de calcular' : 'Calcular volumen'}
+            {hayIncompatibilidad ? 'Incompatibilidad de unidades — Corrige antes de calcular' : 'Calcular volumen'}
           </button>
 
           {/* Resultado */}
@@ -336,7 +336,7 @@ export default function Farmacia({ pesoKg }) {
 
           {/* Fórmula de referencia */}
           <p className="text-xs text-slate-400 dark:text-slate-500 text-center">
-            Fórmula: <span className="font-mono">(Peso kg × Dosis) ÷ Concentración = Volumen mL</span>
+            Fórmula: <span className="tabular-nums">(Peso kg × Dosis) ÷ Concentración = Volumen mL</span>
           </p>
         </div>
       )}

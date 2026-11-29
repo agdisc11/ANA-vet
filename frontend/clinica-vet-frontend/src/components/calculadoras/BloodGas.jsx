@@ -7,7 +7,7 @@ function Seccion({ titulo, emoji, children }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
         <span className="text-lg">{emoji}</span>
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">{titulo}</h3>
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">{titulo}</h3>
       </div>
       {children}
     </div>
@@ -95,7 +95,7 @@ function AcidBase() {
         ].map((r) => (
           <div key={r.label} className="rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5">
             <p className="text-xs text-slate-400 dark:text-slate-500">{r.label}</p>
-            <p className="text-xs font-bold text-slate-600 dark:text-slate-300 font-mono">{r.rango}</p>
+            <p className="text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">{r.rango}</p>
           </div>
         ))}
       </div>
@@ -118,7 +118,7 @@ function AcidBase() {
               <div key={p.label} className="text-center">
                 <p className="text-xs opacity-70">{p.label}</p>
                 <p className={`text-base font-bold ${p.normal ? 'opacity-100' : 'underline decoration-2'}`}>{p.val}</p>
-                <p className="text-xs opacity-60">{p.normal ? '✓ Normal' : '⚠ Alterado'}</p>
+                <p className="text-xs opacity-60">{p.normal ? '✓ Normal' : 'Alterado'}</p>
               </div>
             ))}
           </div>
@@ -157,17 +157,17 @@ function AnionGap() {
       </div>
       {ag !== null && (
         <div className={`rounded-2xl border p-5 ${elevado ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700' : 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700'}`}>
-          <p className="text-xs font-semibold uppercase tracking-widest opacity-70 mb-1">Anion Gap</p>
+          <p className="text-xs font-semibold opacity-70 mb-1">Anion Gap</p>
           <p className={`text-4xl font-extrabold ${elevado ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'}`}>
             {ag.toFixed(1)} <span className="text-lg font-semibold opacity-70">mEq/L</span>
           </p>
           <p className={`text-sm font-semibold mt-1 ${elevado ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'}`}>
-            {elevado ? '⚠️ Elevado — Acidosis metabólica con AG alto' : '✅ Normal (8–16 mEq/L)'}
+            {elevado ? 'Elevado — Acidosis metabólica con AG alto' : 'Normal (8–16 mEq/L)'}
           </p>
-          <p className="text-xs font-mono opacity-60 mt-1">{na} − ({cl} + {hco3}) = {ag.toFixed(1)}</p>
+          <p className="text-xs tabular-nums opacity-60 mt-1">{na} − ({cl} + {hco3}) = {ag.toFixed(1)}</p>
         </div>
       )}
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">Fórmula: Na − (Cl + HCO₃) · Normal: 8–16 mEq/L</p>
+      <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">Fórmula: Na − (Cl + HCO₃) · Normal: 8–16 mEq/L</p>
     </div>
   );
 }
@@ -191,14 +191,14 @@ function DeficitBicarbonato({ pesoKg }) {
       </div>
       {deficit !== null && (
         <div className={`rounded-2xl border p-5 ${deficit > 0 ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200' : 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700 text-green-800 dark:text-green-200'}`}>
-          <p className="text-xs font-semibold uppercase tracking-widest opacity-70 mb-1">Déficit de bicarbonato</p>
+          <p className="text-xs font-semibold opacity-70 mb-1">Déficit de bicarbonato</p>
           <p className="text-4xl font-extrabold">{deficit.toFixed(2)} <span className="text-lg font-semibold opacity-70">mEq</span></p>
-          <p className="text-xs font-mono opacity-60 mt-2">0.3 × {pesoKg} kg × ({HCO3_NORMAL} − {hco3Actual})</p>
+          <p className="text-xs tabular-nums opacity-60 mt-2">0.3 × {pesoKg} kg × ({HCO3_NORMAL} − {hco3Actual})</p>
           {deficit > 0 && <p className="text-xs mt-1 opacity-80">Administrar como NaHCO₃ IV lento. Corregir 50% en las primeras 4–6h.</p>}
         </div>
       )}
-      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">⚠️ Ingresa el peso del paciente en la barra superior.</p>}
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">Fórmula: 0.3 × Peso × (HCO₃ normal − HCO₃ actual)</p>
+      {!pesoKg && <p className="text-xs text-amber-600 dark:text-amber-400">Ingresa el peso del paciente en la barra superior.</p>}
+      <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">Fórmula: 0.3 × Peso × (HCO₃ normal − HCO₃ actual)</p>
     </div>
   );
 }
@@ -213,16 +213,16 @@ export default function BloodGas({ pesoKg }) {
       </div>
       {pesoKg && (
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm text-blue-700 dark:text-blue-300 font-medium w-fit">
-          <span>🐾</span><span>Peso: <strong>{pesoKg} kg</strong></span>
+          <span></span><span>Peso: <strong>{pesoKg} kg</strong></span>
         </div>
       )}
-      <Seccion titulo="Interpretador Ácido-Base" emoji="🔬">
+      <Seccion titulo="Interpretador Ácido-Base" emoji="">
         <AcidBase />
       </Seccion>
-      <Seccion titulo="Anion Gap" emoji="⚡">
+      <Seccion titulo="Anion Gap" emoji="">
         <AnionGap />
       </Seccion>
-      <Seccion titulo="Déficit de Bicarbonato" emoji="🧪">
+      <Seccion titulo="Déficit de Bicarbonato" emoji="">
         <DeficitBicarbonato pesoKg={pesoKg} />
       </Seccion>
     </div>

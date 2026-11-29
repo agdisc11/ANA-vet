@@ -64,17 +64,17 @@ export function ConfirmProvider({ children }) {
       {children}
       {state && (
         <div
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/50 p-4 animate-fade-in"
           onClick={() => close(false)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 animate-slide-up"
+            className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-4">
-              <span className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl ${tone.iconBg}`}>
+              <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${tone.iconBg}`}>
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                 </svg>
