@@ -17,7 +17,7 @@ export default function AuthLayout({ children }) {
             La agenda, los expedientes y el internamiento de tu clínica en un mismo lugar.
           </p>
           <p className="mt-4 max-w-sm text-base leading-relaxed text-slate-500 dark:text-slate-400">
-            Para veterinarios, recepción y auxiliares. Cada quien ve lo que necesita para su turno.
+            Para veterinarios, recepción, auxiliares y estética. Cada quien ve lo que necesita para su turno.
           </p>
         </div>
         <img

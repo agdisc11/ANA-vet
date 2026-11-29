@@ -1,5 +1,6 @@
 const asyncHandler = require('../middleware/asyncHandler');
 const { NotFoundError } = require('../errors/ApiError');
+const Estetica = require('../domain/Estetica');
 const {
   DocumentoPdf, nombreArchivo, fmtDate, fmtEdad, fmtFechaLarga, nombreCompleto, estado, C,
 } = require('../pdf/ReportePdf');
@@ -150,11 +151,12 @@ function crearReportsController({ reporteRepository }) {
       const p = await reporteRepository.fichaPaciente(pacienteId, clinicaId);
       if (!p) throw new NotFoundError('Paciente no encontrado en esta clínica');
 
-      const [clinica, consultas, internamientos, vacunas] = await Promise.all([
+      const [clinica, consultas, internamientos, vacunas, estetica] = await Promise.all([
         reporteRepository.clinica(clinicaId),
         reporteRepository.historialConsultas(pacienteId, clinicaId),
         reporteRepository.historialInternamientos(pacienteId, clinicaId),
         reporteRepository.historialVacunas(pacienteId, clinicaId),
+        reporteRepository.historialEstetica(pacienteId, clinicaId),
       ]);
 
       const doc = new DocumentoPdf(res, {
@@ -205,6 +207,19 @@ function crearReportsController({ reporteRepository }) {
             : '',
           v.lote, v.fabricante,
         ]), { vacio: 'Sin vacunas registradas.' });
+
+        // Estética: solo si hubo visitas; los hallazgos del estilista van en rojo
+        if (estetica.length) {
+          doc.seccion('Estética', plural(estetica.length, 'visita', 'visitas'));
+          doc.tabla([
+            { h: 'Fecha', w: 0.14 }, { h: 'Servicios', w: 0.3 }, { h: 'Estilista', w: 0.2 }, { h: 'Hallazgos', w: 0.36 },
+          ], estetica.map((e) => [
+            fmtDate(e.fecha),
+            Estetica.leerServicios(e.servicios).map((s) => Estetica.SERVICIOS[s] || s).join(', '),
+            e.estilista,
+            e.hallazgos ? { text: e.hallazgos, color: C.alerta } : '',
+          ]));
+        }
       } finally {
         doc.terminar();
       }

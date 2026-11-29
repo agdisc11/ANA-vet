@@ -6,7 +6,7 @@ import AuthLayout, { AvisoAcceso } from '../components/AuthLayout';
 // ─────────────────────────────────────────────────────────────
 // Login — inicio de sesión doble (Vai-Vet)
 //   Clínica:  la cuenta administradora
-//   Personal: veterinarios, recepción y auxiliares
+//   Personal: veterinarios, recepción, auxiliares y estilistas
 // ─────────────────────────────────────────────────────────────
 
 const TAB_CLINICA  = 'clinica';
@@ -23,7 +23,7 @@ const tabMeta = {
     label:       'Personal',
     placeholder: 'nombre@miclinica.com',
     btnText:     'Entrar',
-    hint:        'Veterinarios, recepción y auxiliares. Verás las secciones de tu rol.',
+    hint:        'Veterinarios, recepción, auxiliares y estilistas. Verás las secciones de tu rol.',
   },
 };
 

@@ -196,6 +196,34 @@ CREATE TABLE IF NOT EXISTS `empleados` (
   CONSTRAINT `empleados_ibfk_rol` FOREIGN KEY (`rol_id`) REFERENCES `roles` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Empleados/usuarios internos de cada clínica';
 
+-- ── estetica ────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS estetica (
+  id             INT PRIMARY KEY AUTO_INCREMENT,
+  clinica_id     INT           NOT NULL,
+  paciente_id    INT           NOT NULL,
+  cita_id        INT           NULL COMMENT 'Cita de tipo estetica de la que viene (opcional)',
+  empleado_id    INT           NULL COMMENT 'Estilista que atiende',
+  fecha          DATE          NOT NULL,
+  hora_ingreso   TIME          NULL,
+  servicios      TEXT          NOT NULL COMMENT 'JSON: lista de claves de servicio',
+  indicaciones   TEXT          NULL COMMENT 'Lo que pidió el tutor: estilo de corte, largo, perfume…',
+  comportamiento VARCHAR(20)   NULL COMMENT 'tranquilo | nervioso | agresivo',
+  hallazgos      TEXT          NULL COMMENT 'Lo que el veterinario debe revisar: pulgas, heridas, otitis…',
+  notas          TEXT          NULL,
+  precio         DECIMAL(10,2) NULL,
+  estado         VARCHAR(20)   NOT NULL DEFAULT 'recibido',
+  created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  KEY idx_estetica_clinica_fecha (clinica_id, fecha),
+  KEY idx_estetica_paciente      (paciente_id),
+
+  CONSTRAINT fk_estetica_clinica  FOREIGN KEY (clinica_id)  REFERENCES clinicas  (id) ON DELETE CASCADE,
+  CONSTRAINT fk_estetica_paciente FOREIGN KEY (paciente_id) REFERENCES paciente  (id) ON DELETE CASCADE,
+  CONSTRAINT fk_estetica_cita     FOREIGN KEY (cita_id)     REFERENCES cita      (id) ON DELETE SET NULL,
+  CONSTRAINT fk_estetica_empleado FOREIGN KEY (empleado_id) REFERENCES empleados (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Visitas de estética (grooming)';
+
 -- ── expediente ──────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS `expediente` (
   `id` int NOT NULL AUTO_INCREMENT,

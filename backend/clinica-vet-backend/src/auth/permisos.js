@@ -18,6 +18,13 @@ const { ForbiddenError } = require('../errors/ApiError');
  *                    estado del internamiento pero no edita historia clínica.
  *   - Auxiliar     → apoya en piso (hoja de tratamiento, vacunas, estado
  *                    del internamiento); sin reportes ni cobro.
+ *   - Estilista    → estética/grooming: registra, trabaja y entrega a los
+ *                    animales; ve la agenda y contacta al tutor. Sin
+ *                    expediente clínico, cobro ni reportes.
+ *
+ * Estética: la mueven el estilista, recepción (recibe y entrega al animal)
+ * y auxiliar (en muchas clínicas es quien baña). El veterinario la consulta
+ * para revisar los hallazgos que anota el estilista, pero no la edita.
  *
  * Este mapa tiene un ESPEJO en el frontend
  * (frontend/clinica-vet-frontend/src/auth/permisos.js): si cambias uno,
@@ -44,6 +51,8 @@ const PERMISOS = Object.freeze({
   INVENTARIO_EDITAR: 'inventario.editar',
   REPORTES_VER: 'reportes.ver',
   PERSONAL: 'personal',
+  ESTETICA_VER: 'estetica.ver',
+  ESTETICA_EDITAR: 'estetica.editar',
 });
 
 const PERMISOS_POR_ROL = {
@@ -60,6 +69,7 @@ const PERMISOS_POR_ROL = {
     PERMISOS.FACTURACION,
     PERMISOS.INVENTARIO_VER,
     PERMISOS.REPORTES_VER,
+    PERMISOS.ESTETICA_VER,
   ],
 
   Recepcionista: [
@@ -73,6 +83,7 @@ const PERMISOS_POR_ROL = {
     PERMISOS.VACUNAS_VER,
     PERMISOS.FACTURACION,
     PERMISOS.INVENTARIO_VER,
+    PERMISOS.ESTETICA_VER, PERMISOS.ESTETICA_EDITAR,
   ],
 
   Auxiliar: [
@@ -84,6 +95,14 @@ const PERMISOS_POR_ROL = {
     PERMISOS.VACUNAS_VER, PERMISOS.VACUNAS_EDITAR,
     PERMISOS.TRATAMIENTO_EDITAR,
     PERMISOS.INVENTARIO_VER,
+    PERMISOS.ESTETICA_VER, PERMISOS.ESTETICA_EDITAR,
+  ],
+
+  Estilista: [
+    PERMISOS.AGENDA_VER,
+    PERMISOS.PACIENTES_VER,
+    PERMISOS.TUTORES_VER,
+    PERMISOS.ESTETICA_VER, PERMISOS.ESTETICA_EDITAR,
   ],
 };
 

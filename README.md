@@ -2,11 +2,12 @@
 
 SaaS **multi-tenant** para clínicas veterinarias: gestión de tutores, pacientes,
 expedientes, consultas, internamiento (hospitalización + cirugía), vacunas,
-inventario, recibos, reportes en PDF y un módulo avanzado de
-**calculadoras clínicas**.
+estética (baño, corte y entrega), inventario, recibos, reportes en PDF y un
+módulo avanzado de **calculadoras clínicas**.
 
 Cada clínica (tenant) opera con sus propios datos, aislados por `clinica_id`, y
-con control de acceso por rol (Administrador / Veterinario / Recepcionista).
+con control de acceso por rol (Administrador / Veterinario / Recepcionista /
+Auxiliar / Estilista).
 
 ---
 
@@ -56,6 +57,7 @@ cd backend/clinica-vet-backend
 mysql -u root -p < scripts/bootstrap-db.sql          # crea la base y el usuario `anavet`
 node scripts/run-migration.js src/db/schema.sql      # esquema
 node scripts/run-migration.js src/db/migrations/2026-08-09_internamiento_estados_y_tipo_cita.sql
+node scripts/run-migration.js src/db/migrations/2026-11-29_create_estetica.sql   # Estética y rol Estilista
 ```
 
 `bootstrap-db.sql` es lo único que necesita root. La app corre siempre

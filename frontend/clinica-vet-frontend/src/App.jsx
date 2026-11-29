@@ -46,6 +46,7 @@ const Calculadora = lazy(() => import('./pages/Calculadora'));
 const Empleados = lazy(() => import('./pages/Empleados'));
 const Recibo = lazy(() => import('./pages/Recibo'));
 const Inventario = lazy(() => import('./pages/Inventario'));
+const Estetica = lazy(() => import('./pages/Estetica'));
 
 // ─────────────────────────────────────────────────────────────
 // ProtectedRoute — Redirige al Login si no hay sesión activa
@@ -112,7 +113,7 @@ function RedirigirAInternamiento({ tab }) {
 const TITULOS = [
   ['/agenda', 'Agenda'], ['/flujo', 'Flujo del día'], ['/recordatorios', 'Recordatorios'],
   ['/pacientes', 'Pacientes'], ['/tutores', 'Tutores'], ['/expediente', 'Expediente'],
-  ['/consultas', 'Consultas'], ['/consulta', 'Consultas'], ['/internamiento', 'Internamiento'],
+  ['/consultas', 'Consultas'], ['/consulta', 'Consultas'], ['/internamiento', 'Internamiento'], ['/estetica', 'Estética'],
   ['/tratamiento', 'Hoja de tratamiento'], ['/vacunas', 'Vacunas'], ['/calculadora', 'Calculadoras'],
   ['/recibo', 'Recibo'], ['/reportes', 'Reportes'], ['/inventario', 'Inventario'],
   ['/empleados', 'Empleados'], ['/', 'Inicio'],
@@ -218,6 +219,7 @@ function AppShell() {
           <Route path="/recordatorios" element={protegida(PERMISOS.AGENDA_VER, <Recordatorios />)} />
           <Route path="/inventario" element={protegida(PERMISOS.INVENTARIO_VER, <Inventario />)} />
           <Route path="/empleados" element={protegida(PERMISOS.PERSONAL, <Empleados />)} />
+          <Route path="/estetica" element={protegida(PERMISOS.ESTETICA_VER, <Estetica />)} />
 
           {/* Módulo Internamiento: hospitalización + cirugía unificadas */}
           <Route path="/internamiento" element={protegida(PERMISOS.CLINICO_VER, <Internamientos />)} />

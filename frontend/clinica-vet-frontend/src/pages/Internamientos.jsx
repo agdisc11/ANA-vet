@@ -148,7 +148,7 @@ export default function Internamientos() {
               </>
             )}
             <button
-              onClick={() => navigate(`/internamiento/${e.paciente_id}/${e.expediente_id}`)}
+              onClick={() => navigate(`/internamiento/${e.paciente_id}/${e.expediente_id}?tab=${e.tipo}`)}
               className="text-xs font-semibold text-violet-600 hover:underline dark:text-violet-400"
             >
               Abrir

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useAtender } from '../../hooks/useAtender';
 import { PERMISOS } from '../../auth/permisos';
@@ -29,11 +30,23 @@ export default function CitaDetallePanel({
   const { puede } = useAuth();
   const { atender, atendiendo } = useAtender();
 
+  // Escape cierra, como el resto de los diálogos
+  useEffect(() => {
+    if (!cita) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onCerrar(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cita, onCerrar]);
+
   if (!cita) return null;
 
   const cfg = ESTADO_CONFIG[cita.estado] || ESTADO_CONFIG.programada;
   const cfgTipo = TIPO_CITA_CONFIG[cita.tipo] || TIPO_CITA_CONFIG.consulta;
   const transiciones = TRANSICIONES[cita.estado] || [];
+  // El encabezado toma el tinte del estado (fondo claro + texto oscuro del mismo tono)
+  const encabezado = cfg.bloque.split(' ')
+    .filter((c) => /^(dark:)?(bg|text)-/.test(c))
+    .join(' ');
   const hora = String(cita.hora_inicio).slice(0, 5);
   const horaFin = aHHMM(aMinutos(hora) + Number(cita.duracion_min));
   const editable = ['programada', 'confirmada', 'en_sala'].includes(cita.estado);
@@ -53,7 +66,7 @@ export default function CitaDetallePanel({
 
       <div className="relative card w-full max-w-md max-h-[90vh] overflow-y-auto animate-slide-up">
         {/* Encabezado con color del estado */}
-        <div className={`rounded-t-2xl px-6 py-4 ${cfg.bloque.split(' ')[0]} text-white`}>
+        <div className={`rounded-t-2xl border-b border-black/5 px-6 py-4 dark:border-white/10 ${encabezado}`}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs opacity-80">
@@ -68,7 +81,7 @@ export default function CitaDetallePanel({
             <button
               onClick={onCerrar}
               aria-label="Cerrar"
-              className="rounded-lg p-1.5 text-white/80 hover:bg-white/20"
+              className="rounded-lg p-1.5 opacity-70 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -81,9 +94,10 @@ export default function CitaDetallePanel({
           {/* Atender: del calendario al formulario correcto en un clic.
               El expediente se resuelve solo (useAtender). No mueve el
               estado de la cita — eso son las acciones de abajo. */}
-          {puede(cita.tipo === 'vacunacion' ? PERMISOS.VACUNAS_EDITAR : PERMISOS.CLINICO_EDITAR) && (
+          {puede(cita.tipo === 'vacunacion' ? PERMISOS.VACUNAS_EDITAR
+            : cita.tipo === 'estetica' ? PERMISOS.ESTETICA_EDITAR : PERMISOS.CLINICO_EDITAR) && (
             <button
-              onClick={() => atender({ pacienteId: cita.paciente_id, tipo: cita.tipo })}
+              onClick={() => atender({ pacienteId: cita.paciente_id, tipo: cita.tipo, citaId: cita.id, empleadoId: cita.empleado_id, motivo: cita.motivo })}
               disabled={atendiendo}
               className="btn-primary w-full"
             >
@@ -98,7 +112,7 @@ export default function CitaDetallePanel({
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2 flex items-center gap-2 text-slate-700 dark:text-slate-200">
               <span className="text-base"></span>
-              <span className="font-medium capitalize">{fechaLegible(cita.fecha, { year: 'numeric' })}</span>
+              <span className="inline-block font-medium first-letter:uppercase">{fechaLegible(cita.fecha, { year: 'numeric' })}</span>
             </div>
             <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
               <span className="text-base"></span>

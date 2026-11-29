@@ -26,6 +26,7 @@ const I = {
   reportes: 'M4 20h16M7 16V10m5 6V6m5 10v-4',
   calculadoras: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 3h8v3H8zM9 13h.01M12 13h.01M15 13h.01M9 16h.01M12 16h.01M15 16h.01M9 19h.01M12 19h.01M15 19h.01',
   inventario: 'M21 8 12 3 3 8m18 0v8l-9 5m9-13-9 5m0 8-9-5V8m9 13v-8M3 8l9 5',
+  estetica: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12',
   empleados: 'M17 20h5v-2a3 3 0 0 0-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.9M7 20H2v-2a3 3 0 0 1 5.4-1.8M7 20v-2c0-.7.1-1.3.4-1.9m0 0a5 5 0 0 1 9.2 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
 };
 
@@ -50,6 +51,7 @@ const grupos = [
       { to: '/consultas', label: 'Consultas', permiso: PERMISOS.CLINICO_EDITAR, icon: I.consultas },
       // Hospitalización y cirugía son el mismo episodio del animal: un solo módulo.
       { to: '/internamiento', label: 'Internamiento', permiso: PERMISOS.CLINICO_VER, icon: I.internamiento },
+      { to: '/estetica', label: 'Estética', permiso: PERMISOS.ESTETICA_VER, icon: I.estetica },
       { to: '/vacunas', label: 'Vacunas', permiso: PERMISOS.VACUNAS_VER, icon: I.vacunas },
       { to: '/calculadora', label: 'Calculadoras', permiso: PERMISOS.CLINICO_EDITAR, icon: I.calculadoras },
     ],

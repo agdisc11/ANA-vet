@@ -42,8 +42,18 @@ export function useAtender() {
   const qc = useQueryClient();
   const [atendiendo, setAtendiendo] = useState(false);
 
-  const atender = useCallback(async ({ pacienteId, tipo = 'consulta' }) => {
+  const atender = useCallback(async ({ pacienteId, tipo = 'consulta', citaId = null, empleadoId = null, motivo = '' }) => {
     if (!pacienteId) return;
+
+    // Estética no usa expediente: abre el ingreso en su tablero, ya llenado
+    if (tipo === 'estetica') {
+      const q = new URLSearchParams({ nuevo: pacienteId });
+      if (citaId) q.set('cita', citaId);
+      if (empleadoId) q.set('empleado', empleadoId);
+      if (motivo) q.set('motivo', motivo);
+      navigate(`/estetica?${q}`);
+      return;
+    }
 
     // La vacunación no necesita expediente: se evita el viaje al servidor
     if (tipo === 'vacunacion') {

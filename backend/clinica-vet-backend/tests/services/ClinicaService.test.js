@@ -40,7 +40,7 @@ function crearFakes({ emailExiste = false, clinica = clinicaFila, hash = 'hash(s
 beforeEach(() => jest.clearAllMocks());
 
 describe('ClinicaService.registrar', () => {
-  test('crea el tenant con hash y los 4 roles por defecto', async () => {
+  test('crea el tenant con hash y los 5 roles por defecto', async () => {
     const { service, clinicaRepository } = crearFakes();
     const id = await service.registrar({ nombre: 'Vet X', email: 'X@Y.COM', password: 'abc' });
 
@@ -49,7 +49,7 @@ describe('ClinicaService.registrar', () => {
     expect(datos.email).toBe('x@y.com'); // normalizado por la entidad
     expect(hash).toBe('hash(abc)');
     expect(roles).toBe(Clinica.ROLES_DEFAULT);
-    expect(roles.map((r) => r.nombre)).toEqual(['Administrador', 'Veterinario', 'Recepcionista', 'Auxiliar']);
+    expect(roles.map((r) => r.nombre)).toEqual(['Administrador', 'Veterinario', 'Recepcionista', 'Auxiliar', 'Estilista']);
   });
 
   test('409 si el email ya está registrado (sin llegar a hashear)', async () => {

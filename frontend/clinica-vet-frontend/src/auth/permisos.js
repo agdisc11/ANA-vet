@@ -33,6 +33,8 @@ export const PERMISOS = Object.freeze({
   INVENTARIO_EDITAR: 'inventario.editar',
   REPORTES_VER: 'reportes.ver',
   PERSONAL: 'personal',
+  ESTETICA_VER: 'estetica.ver',
+  ESTETICA_EDITAR: 'estetica.editar',
 });
 
 export const PERMISOS_POR_ROL = Object.freeze({
@@ -49,6 +51,7 @@ export const PERMISOS_POR_ROL = Object.freeze({
     PERMISOS.FACTURACION,
     PERMISOS.INVENTARIO_VER,
     PERMISOS.REPORTES_VER,
+    PERMISOS.ESTETICA_VER,
   ],
 
   Recepcionista: [
@@ -59,6 +62,7 @@ export const PERMISOS_POR_ROL = Object.freeze({
     PERMISOS.VACUNAS_VER,
     PERMISOS.FACTURACION,
     PERMISOS.INVENTARIO_VER,
+    PERMISOS.ESTETICA_VER, PERMISOS.ESTETICA_EDITAR,
   ],
 
   Auxiliar: [
@@ -70,6 +74,16 @@ export const PERMISOS_POR_ROL = Object.freeze({
     PERMISOS.VACUNAS_VER, PERMISOS.VACUNAS_EDITAR,
     PERMISOS.TRATAMIENTO_EDITAR,
     PERMISOS.INVENTARIO_VER,
+    PERMISOS.ESTETICA_VER, PERMISOS.ESTETICA_EDITAR,
+  ],
+
+  // Estética/grooming: su trabajo vive en el tablero de Estética; ve la
+  // agenda y los datos del tutor para avisar que el animal está listo.
+  Estilista: [
+    PERMISOS.AGENDA_VER,
+    PERMISOS.PACIENTES_VER,
+    PERMISOS.TUTORES_VER,
+    PERMISOS.ESTETICA_VER, PERMISOS.ESTETICA_EDITAR,
   ],
 });
 
@@ -83,6 +97,7 @@ export const INICIO_POR_ROL = Object.freeze({
   Veterinario: '/',
   Recepcionista: '/flujo',
   Auxiliar: '/flujo',
+  Estilista: '/estetica',
 });
 
 export function permisosDeRol(rol) {

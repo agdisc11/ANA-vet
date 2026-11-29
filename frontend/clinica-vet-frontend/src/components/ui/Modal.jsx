@@ -27,7 +27,7 @@ export default function Modal({ open, onClose, title, icon, children, footer, ma
       onClick={onClose}
     >
       <div
-        className={`bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full ${maxWidth} p-6 animate-slide-up`}
+        className={`bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full ${maxWidth} max-h-[calc(100vh-2rem)] overflow-y-auto p-6 animate-slide-up`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

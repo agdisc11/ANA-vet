@@ -6,6 +6,7 @@ const tokens = require('./auth/tokens');
 const PacienteRepository = require('./repositories/PacienteRepository');
 const TutorRepository = require('./repositories/TutorRepository');
 const CitaRepository = require('./repositories/CitaRepository');
+const EsteticaRepository = require('./repositories/EsteticaRepository');
 const EmpleadoRepository = require('./repositories/EmpleadoRepository');
 const ReciboRepository = require('./repositories/ReciboRepository');
 const ClinicaRepository = require('./repositories/ClinicaRepository');
@@ -29,6 +30,7 @@ const TratamientoRepository = require('./repositories/TratamientoRepository');
 // ── Servicios ─────────────────────────────────────────────────
 const PacienteService = require('./services/PacienteService');
 const CitaService = require('./services/CitaService');
+const EsteticaService = require('./services/EsteticaService');
 const EmpleadoService = require('./services/EmpleadoService');
 const TutorService = require('./services/TutorService');
 const ReciboService = require('./services/ReciboService');
@@ -51,6 +53,7 @@ const BusquedaService = require('./services/BusquedaService');
 // ── Controladores ─────────────────────────────────────────────
 const { crearPacientesController } = require('./controllers/pacientesController');
 const { crearCitasController } = require('./controllers/citasController');
+const { crearEsteticaController } = require('./controllers/esteticaController');
 const { crearTutoresController } = require('./controllers/tutoresController');
 const { crearRecibosController } = require('./controllers/recibosController');
 const { crearClinicasController } = require('./controllers/clinicasController');
@@ -102,6 +105,7 @@ const reporteRepository = new ReporteRepository({ query });
 const recordatorioRepository = new RecordatorioRepository({ query });
 const carnetRepository = new CarnetRepository({ query });
 const tratamientoRepository = new TratamientoRepository({ query });
+const esteticaRepository = new EsteticaRepository({ query });
 
 // ── Instancias: servicios ─────────────────────────────────────
 const pacienteService = new PacienteService({ pacienteRepository, tutorRepository });
@@ -124,6 +128,7 @@ const recordatorioService = new RecordatorioService({ recordatorioRepository });
 const carnetService = new CarnetService({ carnetRepository, pacienteRepository });
 const tratamientoService = new TratamientoService({ tratamientoRepository });
 const busquedaService = new BusquedaService({ pacienteRepository, tutorRepository });
+const esteticaService = new EsteticaService({ esteticaRepository, pacienteRepository, empleadoRepository, citaRepository });
 
 // ── Instancias: controladores ─────────────────────────────────
 const pacientesController = crearPacientesController({ pacienteService });
@@ -148,6 +153,7 @@ const recordatoriosController = crearRecordatoriosController({ recordatorioServi
 const carnetController = crearCarnetController({ carnetService });
 const tratamientoController = crearTratamientoController({ tratamientoService });
 const buscarController = crearBuscarController({ busquedaService });
+const esteticaController = crearEsteticaController({ esteticaService });
 
 module.exports = {
   // Repositorios
@@ -157,13 +163,13 @@ module.exports = {
   internamientoRepository,
   vacunaRepository, inventarioRepository, servicioCatalogoRepository,
   dashboardRepository, statsRepository, catalogoClinicoRepository, reporteRepository,
-  recordatorioRepository, carnetRepository, tratamientoRepository,
+  recordatorioRepository, carnetRepository, tratamientoRepository, esteticaRepository,
   // Servicios
   pacienteService, citaService, empleadoService, clinicaService, tutorService,
   reciboService, expedienteService, consultaService, hospitalizacionService,
   cirugiaService, internamientoService, vacunaService, rolService, inventarioService,
   servicioCatalogoService, dashboardService, recordatorioService, carnetService,
-  tratamientoService, busquedaService,
+  tratamientoService, busquedaService, esteticaService,
   // Controladores
   pacientesController, citasController, tutoresController, recibosController,
   clinicasController, empleadosController, expedientesController,
@@ -172,5 +178,6 @@ module.exports = {
   vacunasController, rolesController, inventarioController,
   serviciosCatalogoController, dashboardController, calculadoraController,
   reportsController, recordatoriosController, carnetController, tratamientoController,
+  esteticaController,
   buscarController,
 };

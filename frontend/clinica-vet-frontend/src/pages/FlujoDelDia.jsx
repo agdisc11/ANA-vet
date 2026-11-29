@@ -200,9 +200,10 @@ export default function FlujoDelDia() {
                       acciones={col.acciones}
                       ocupado={cambiarEstado.isPending}
                       onAvanzar={avanzar}
-                      onAtender={(c) => atender({ pacienteId: c.paciente_id, tipo: c.tipo })}
+                      onAtender={(c) => atender({ pacienteId: c.paciente_id, tipo: c.tipo, citaId: c.id, empleadoId: c.empleado_id, motivo: c.motivo })}
                       puedeAtender={puede(
-                        cita.tipo === 'vacunacion' ? PERMISOS.VACUNAS_EDITAR : PERMISOS.CLINICO_EDITAR
+                        cita.tipo === 'vacunacion' ? PERMISOS.VACUNAS_EDITAR
+                          : cita.tipo === 'estetica' ? PERMISOS.ESTETICA_EDITAR : PERMISOS.CLINICO_EDITAR
                       )}
                       onCobrar={(c) => navigate(`/expediente/${c.paciente_id}`)}
                     />

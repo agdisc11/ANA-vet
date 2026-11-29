@@ -124,6 +124,11 @@ SQLEOF
 # recargarlos no destruye datos existentes.
 sudo mysql "$DB_NOMBRE" < "$BACKEND_DIR/src/db/schema.sql"
 sudo mysql "$DB_NOMBRE" < "$BACKEND_DIR/src/db/seed-catalogos.sql"
+# Migraciones idempotentes posteriores al esquema (p. ej. el rol Estilista
+# en clínicas que ya existían): se pueden correr en cada despliegue.
+for m in "$BACKEND_DIR"/src/db/migrations/2026-11-29_*.sql; do
+  [ -f "$m" ] && sudo mysql "$DB_NOMBRE" < "$m"
+done
 TABLAS=$(sudo mysql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NOMBRE'")
 echo "  $TABLAS tablas listas"
 

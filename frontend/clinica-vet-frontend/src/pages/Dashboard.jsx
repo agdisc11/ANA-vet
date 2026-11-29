@@ -268,6 +268,7 @@ const ACCESOS = [
   { label: 'Registrar consulta', desc: 'Nota clínica de una consulta', ruta: '/consultas?action=new', permiso: PERMISOS.CLINICO_EDITAR },
   { label: 'Internamiento', desc: 'Hospitalizados y cirugías en curso', ruta: '/internamiento', permiso: PERMISOS.CLINICO_VER },
   { label: 'Agenda', desc: 'Citas del día y de la semana', ruta: '/agenda', permiso: PERMISOS.AGENDA_VER },
+  { label: 'Estética', desc: 'Baños, cortes y entregas del día', ruta: '/estetica', permiso: PERMISOS.ESTETICA_VER },
   { label: 'Vacunas', desc: 'Aplicaciones y refuerzos', ruta: '/vacunas', permiso: PERMISOS.VACUNAS_VER },
   { label: 'Calculadoras', desc: 'Dosis, fluidos, anestesia y más', ruta: '/calculadora', permiso: PERMISOS.CLINICO_EDITAR },
 ];
@@ -289,7 +290,8 @@ function DashboardEmpleado({ user }) {
     <div className="space-y-6">
       <Saludo nombre={safeStr(user?.nombre, 'equipo')} detalle={detalle || null} />
 
-      {loading ? (
+      {/* Consultas y cirugías solo le dicen algo a quien atiende consultas */}
+      {!puede(PERMISOS.CLINICO_EDITAR) ? null : loading ? (
         <Esqueleto />
       ) : error ? (
         <ErrorCarga>{error}</ErrorCarga>
@@ -310,9 +312,11 @@ function DashboardEmpleado({ user }) {
       {accesos.length > 0 && (
         <section>
           <h2 className="mb-3 text-[15px] font-semibold text-slate-900 dark:text-white">Ir a</h2>
-          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-slate-800 dark:bg-slate-800 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Las líneas entre celdas son el ring de cada celda: si la última fila
+              queda incompleta, el hueco se ve blanco y no como un bloque gris */}
+          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-3">
             {accesos.map((a) => (
-              <li key={a.ruta}>
+              <li key={a.ruta} className="ring-1 ring-slate-200 dark:ring-slate-800">
                 <Link
                   to={a.ruta}
                   className="flex h-full flex-col bg-white px-5 py-4 transition-colors hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800"

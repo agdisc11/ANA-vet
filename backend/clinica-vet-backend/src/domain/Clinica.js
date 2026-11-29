@@ -12,6 +12,7 @@ const ROLES_DEFAULT = Object.freeze([
   Object.freeze({ nombre: 'Veterinario', descripcion: 'Acceso a expedientes, consultas, cirugías y hospitalizaciones' }),
   Object.freeze({ nombre: 'Recepcionista', descripcion: 'Registro de tutores, pacientes y citas' }),
   Object.freeze({ nombre: 'Auxiliar', descripcion: 'Apoyo en consultas y hospitalización, sin acceso a reportes' }),
+  Object.freeze({ nombre: 'Estilista', descripcion: 'Estética y grooming: baño, corte y entrega al tutor' }),
 ]);
 
 class Clinica {

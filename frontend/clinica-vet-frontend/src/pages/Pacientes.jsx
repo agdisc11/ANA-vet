@@ -147,7 +147,7 @@ export default function Pacientes() {
       stopPropagation: true,
       cell: (p) => (
         <div className="flex items-center gap-2">
-          <span onClick={() => navigate(`/expediente/${p.id}`)} className="text-violet-600 dark:text-violet-400 font-medium text-xs cursor-pointer hover:underline">Expediente</span>
+          <button type="button" onClick={() => navigate(`/expediente/${p.id}`)} className="text-violet-600 dark:text-violet-400 font-medium text-xs hover:underline">Expediente</button>
           <button
             onClick={() => abrirModalReasignar(p)}
             title="Reasignar tutor"

@@ -68,6 +68,7 @@ const EMPLEADOS = [
   { nombre: 'Roberto Carlos',  apellidos: 'Núñez Vega',      rol: 'Veterinario',   tel: '5544101022' },
   { nombre: 'Laura Patricia',  apellidos: 'Méndez Soto',     rol: 'Recepcionista', tel: '5544101023' },
   { nombre: 'Jorge Alberto',   apellidos: 'Ramírez Luna',    rol: 'Auxiliar',      tel: '5544101024' },
+  { nombre: 'Daniela',         apellidos: 'Ortiz Campos',    rol: 'Estilista',     tel: '5544101025' },
 ];
 
 const TUTORES = [
@@ -369,13 +370,18 @@ async function main() {
     log(`  · ${PACIENTES[idxPaciente].nombre}: ${c.tipo} el ${enDias(dias)} ${c.hora_inicio}`);
   }
 
-  // 13 · Resumen
+  // 13 · Estética (grooming): visitas de hoy en distintos estados
+  paso('Sembrando estética');
+  const { sembrarEstetica } = require('./seed-estetica');
+  const est = await sembrarEstetica({ api, log, dominio });
+
+  // 14 · Resumen
   log('\n═══════════════════════════════════════════════');
   log('  Siembra completada');
   log(`  Empleados: ${empleadosCreados.length}  ·  Tutores: ${tutorId.length}  ·  Pacientes: ${pacienteId.length}`);
   log(`  Consultas: ${CONSULTAS.length}  ·  Vacunas: ${VACUNAS.length}`);
   log(`  Internamiento: ${HOSPITALIZACIONES.length} hospitalizaciones + ${CIRUGIAS.length} cirugías`);
-  log(`  Citas: ${CITAS.length}`);
+  log(`  Citas: ${CITAS.length}  ·  Visitas de estética hoy: ${est.visitas}`);
   log('');
   log('  Accesos de la demo:');
   log(`    Admin (clínica):  ${CLINICA_EMAIL} / ${CLINICA_PASSWORD}`);

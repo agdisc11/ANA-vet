@@ -7,7 +7,57 @@ import { usePaciente } from '../hooks/usePacientes';
 import { useExpedientes, useCrearExpediente } from '../hooks/useClinico';
 import { reportsService } from '../services/reportsService';
 import { mensajeError } from '../lib/queryClient';
-import { fechaLarga } from '../lib/formato';
+import { fechaLarga, fechaCorta } from '../lib/formato';
+import { useAuth } from '../context/AuthContext';
+import { PERMISOS } from '../auth/permisos';
+import { useVisitasEstetica } from '../hooks/useEstetica';
+
+const ESTADO_VISITA = {
+  recibido: ['badge', 'Recibido'], en_proceso: ['badge-yellow', 'En proceso'], listo: ['badge-blue', 'Listo'],
+  entregado: ['badge-green', 'Entregado'], cancelado: ['badge', 'Cancelado'],
+};
+
+/**
+ * Visitas de estética del paciente. Los hallazgos que anota el estilista
+ * (pulgas, heridas, otitis…) se muestran primero: el expediente es donde
+ * el veterinario los va a buscar.
+ */
+function EsteticaDelPaciente({ pacienteId }) {
+  const { data: visitas = [], isLoading } = useVisitasEstetica({ paciente_id: pacienteId });
+  if (isLoading || visitas.length === 0) return null;
+  const conHallazgos = visitas.filter((v) => v.requiere_revision);
+  return (
+    <section className="mt-10">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Estética</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {visitas.length} {visitas.length === 1 ? 'visita' : 'visitas'}{conHallazgos.length ? `, ${conHallazgos.length} con hallazgos` : ''}
+        </p>
+      </div>
+      <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+        {visitas.slice(0, 8).map((v) => {
+          const [clase, texto] = ESTADO_VISITA[v.estado] || ['badge', v.estado];
+          return (
+            <li key={v.id} className="px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{fechaCorta(v.fecha)}</p>
+                <span className={clase === 'badge' ? 'badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' : clase}>{texto}</span>
+              </div>
+              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+                {v.servicios_nombres.join(', ')}{v.empleado_nombre ? `, con ${v.empleado_nombre}` : ''}
+              </p>
+              {v.requiere_revision && (
+                <p className="mt-1.5 border-l-[3px] border-red-600 pl-2 text-sm text-red-800 dark:border-red-400 dark:text-red-200">
+                  <span className="font-semibold">Hallazgo:</span> {v.hallazgos}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 function InfoItem({ label, value }) {
   if (!value) return null;
@@ -23,6 +73,7 @@ export default function Expediente() {
   const { pacienteId } = useParams();
   const navigate = useNavigate();
   const { setSelectedAnimal, selectedAnimalColor } = useSelectedAnimal();
+  const { puede } = useAuth();
   const toast = useToast();
 
   const { data: paciente, isError: errorPaciente, error: errPac } = usePaciente(pacienteId);
@@ -174,6 +225,8 @@ export default function Expediente() {
           </div>
         )}
       </div>
+
+      {puede(PERMISOS.ESTETICA_VER) && <EsteticaDelPaciente pacienteId={pacienteId} />}
     </div>
   );
 }

@@ -91,6 +91,18 @@ export default function CitaFormModal({
     [pacientes, form.paciente_id]
   );
 
+  // Escape: primero cierra la lista de pacientes; si no está abierta, el modal
+  useEffect(() => {
+    if (!abierta) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (mostrarLista) setMostrarLista(false);
+      else onCerrar();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [abierta, mostrarLista, onCerrar]);
+
   if (!abierta) return null;
 
   const guardar = (e) => {

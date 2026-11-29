@@ -168,6 +168,18 @@ class ReporteRepository {
     );
   }
 
+  historialEstetica(pacienteId, clinicaId) {
+    return this.#query(
+      `SELECT es.fecha, es.servicios, es.estado, es.hallazgos,
+              CONCAT_WS(' ', em.nombre, em.apellidos) AS estilista
+       FROM estetica es
+       LEFT JOIN empleados em ON es.empleado_id = em.id
+       WHERE es.paciente_id = ? AND es.clinica_id = ? AND es.estado <> 'cancelado'
+       ORDER BY es.fecha DESC, es.id DESC`,
+      [pacienteId, clinicaId]
+    );
+  }
+
   historialVacunas(pacienteId, clinicaId) {
     return this.#query(
       `SELECT v.nombre, v.fecha_aplicacion, v.proxima_dosis, v.lote, v.fabricante

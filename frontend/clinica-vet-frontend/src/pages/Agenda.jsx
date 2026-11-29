@@ -240,7 +240,7 @@ export default function Agenda() {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Agenda</h1>
-          <p className="text-sm text-slate-400 capitalize">{etiquetaRango}</p>
+          <p className="text-sm text-slate-400 first-letter:uppercase">{etiquetaRango}</p>
         </div>
         <button
           onClick={() => abrirNueva(fechaBase, 10 * 60)}
