@@ -47,6 +47,7 @@ const Empleados = lazy(() => import('./pages/Empleados'));
 const Recibo = lazy(() => import('./pages/Recibo'));
 const Inventario = lazy(() => import('./pages/Inventario'));
 const Estetica = lazy(() => import('./pages/Estetica'));
+const Suscripcion = lazy(() => import('./pages/Suscripcion'));
 
 // ─────────────────────────────────────────────────────────────
 // ProtectedRoute — Redirige al Login si no hay sesión activa
@@ -93,6 +94,13 @@ function RutaProtegida({ permiso, children }) {
   return children;
 }
 
+/** Vistas de la cuenta de la clínica (el dueño), no de un rol de empleado. */
+function SoloClinica({ children }) {
+  const { tipo, inicio } = useAuth();
+  if (tipo !== 'clinica') return <Navigate to={inicio} replace />;
+  return children;
+}
+
 /** Atajo: vista con layout estándar + permiso requerido. */
 const protegida = (permiso, elemento) => (
   <RutaProtegida permiso={permiso}>
@@ -116,7 +124,7 @@ const TITULOS = [
   ['/consultas', 'Consultas'], ['/consulta', 'Consultas'], ['/internamiento', 'Internamiento'], ['/estetica', 'Estética'],
   ['/tratamiento', 'Hoja de tratamiento'], ['/vacunas', 'Vacunas'], ['/calculadora', 'Calculadoras'],
   ['/recibo', 'Recibo'], ['/reportes', 'Reportes'], ['/inventario', 'Inventario'],
-  ['/empleados', 'Empleados'], ['/', 'Inicio'],
+  ['/empleados', 'Empleados'], ['/suscripcion', 'Plan y pagos'], ['/', 'Inicio'],
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -219,6 +227,7 @@ function AppShell() {
           <Route path="/recordatorios" element={protegida(PERMISOS.AGENDA_VER, <Recordatorios />)} />
           <Route path="/inventario" element={protegida(PERMISOS.INVENTARIO_VER, <Inventario />)} />
           <Route path="/empleados" element={protegida(PERMISOS.PERSONAL, <Empleados />)} />
+          <Route path="/suscripcion" element={<SoloClinica><PageLayout><Suscripcion /></PageLayout></SoloClinica>} />
           <Route path="/estetica" element={protegida(PERMISOS.ESTETICA_VER, <Estetica />)} />
 
           {/* Módulo Internamiento: hospitalización + cirugía unificadas */}

@@ -20,6 +20,9 @@ export const queryKeys = {
   roles: {
     all: () => ['roles'],
   },
+  suscripcion: {
+    estado: () => ['suscripcion'],
+  },
   inventario: {
     productos: () => ['inventario', 'productos'],
     solicitudes: () => ['inventario', 'solicitudes'],

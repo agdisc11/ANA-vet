@@ -8,3 +8,11 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+// App instalable (PWA). Solo en producción: en desarrollo el service
+// worker guardaría módulos de Vite y confundiría la recarga en caliente.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

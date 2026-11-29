@@ -1,6 +1,7 @@
 const { query, withTransaction } = require('./db/connection');
 const passwords = require('./auth/passwords');
 const tokens = require('./auth/tokens');
+const { crearClienteStripe, verificarWebhook } = require('./billing/stripe');
 
 // ── Repositorios ──────────────────────────────────────────────
 const PacienteRepository = require('./repositories/PacienteRepository');
@@ -49,6 +50,7 @@ const RecordatorioService = require('./services/RecordatorioService');
 const CarnetService = require('./services/CarnetService');
 const TratamientoService = require('./services/TratamientoService');
 const BusquedaService = require('./services/BusquedaService');
+const SuscripcionService = require('./services/SuscripcionService');
 
 // ── Controladores ─────────────────────────────────────────────
 const { crearPacientesController } = require('./controllers/pacientesController');
@@ -74,6 +76,7 @@ const { crearRecordatoriosController } = require('./controllers/recordatoriosCon
 const { crearCarnetController } = require('./controllers/carnetController');
 const { crearTratamientoController } = require('./controllers/tratamientoController');
 const { crearBuscarController } = require('./controllers/buscarController');
+const { crearSuscripcionController } = require('./controllers/suscripcionController');
 
 /**
  * Composition root: ÚNICO lugar donde se conectan las implementaciones
@@ -110,7 +113,20 @@ const esteticaRepository = new EsteticaRepository({ query });
 // ── Instancias: servicios ─────────────────────────────────────
 const pacienteService = new PacienteService({ pacienteRepository, tutorRepository });
 const citaService = new CitaService({ citaRepository, pacienteRepository, empleadoRepository });
-const empleadoService = new EmpleadoService({ empleadoRepository, rolRepository, passwords, tokens });
+// Cobro con Stripe solo si hay llave; sin ella el plan se activa a mano
+// (scripts/suscripcion.js) y los límites de usuarios se aplican igual.
+const suscripcionService = new SuscripcionService({
+  clinicaRepository,
+  empleadoRepository,
+  pagos: process.env.STRIPE_SECRET_KEY ? crearClienteStripe({ secretKey: process.env.STRIPE_SECRET_KEY }) : null,
+  config: {
+    precios: { clinica: process.env.STRIPE_PRICE_CLINICA, hospital: process.env.STRIPE_PRICE_HOSPITAL },
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+    verificarWebhook,
+    ventasWhatsapp: process.env.VENTAS_WHATSAPP,
+  },
+});
+const empleadoService = new EmpleadoService({ empleadoRepository, rolRepository, passwords, tokens, suscripcionService });
 const clinicaService = new ClinicaService({ clinicaRepository, passwords, tokens });
 const tutorService = new TutorService({ tutorRepository });
 const reciboService = new ReciboService({ reciboRepository, pacienteRepository, empleadoRepository });
@@ -154,6 +170,7 @@ const carnetController = crearCarnetController({ carnetService });
 const tratamientoController = crearTratamientoController({ tratamientoService });
 const buscarController = crearBuscarController({ busquedaService });
 const esteticaController = crearEsteticaController({ esteticaService });
+const suscripcionController = crearSuscripcionController({ suscripcionService, appUrl: process.env.APP_URL });
 
 module.exports = {
   // Repositorios
@@ -169,7 +186,7 @@ module.exports = {
   reciboService, expedienteService, consultaService, hospitalizacionService,
   cirugiaService, internamientoService, vacunaService, rolService, inventarioService,
   servicioCatalogoService, dashboardService, recordatorioService, carnetService,
-  tratamientoService, busquedaService, esteticaService,
+  tratamientoService, busquedaService, esteticaService, suscripcionService,
   // Controladores
   pacientesController, citasController, tutoresController, recibosController,
   clinicasController, empleadosController, expedientesController,
@@ -178,6 +195,6 @@ module.exports = {
   vacunasController, rolesController, inventarioController,
   serviciosCatalogoController, dashboardController, calculadoraController,
   reportsController, recordatoriosController, carnetController, tratamientoController,
-  esteticaController,
+  esteticaController, suscripcionController,
   buscarController,
 };

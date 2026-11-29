@@ -1,0 +1,11 @@
+[mysqld]
+# Accesible desde los otros servicios de la red privada de Render
+bind-address = 0.0.0.0
+character-set-server = utf8mb4
+collation-server = utf8mb4_general_ci
+
+# La instancia de 512 MB no aguanta los valores por defecto de MySQL 8
+# (performance_schema solo reserva cientos de MB).
+performance_schema = OFF
+innodb_buffer_pool_size = 128M
+max_connections = 40

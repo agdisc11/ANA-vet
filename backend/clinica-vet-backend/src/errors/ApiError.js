@@ -44,4 +44,21 @@ class ConflictError extends ApiError {
   }
 }
 
-module.exports = { ApiError, ValidationError, NotFoundError, UnauthorizedError, ForbiddenError, ConflictError };
+/** 402: la acción la permite un plan superior (p. ej. más usuarios). */
+class PagoRequeridoError extends ApiError {
+  constructor(message = 'Esta acción requiere un plan de pago') {
+    super(402, message);
+  }
+}
+
+/** 503: un servicio externo (p. ej. pagos) no está configurado. */
+class ServicioNoDisponibleError extends ApiError {
+  constructor(message = 'Servicio no disponible') {
+    super(503, message);
+  }
+}
+
+module.exports = {
+  ApiError, ValidationError, NotFoundError, UnauthorizedError, ForbiddenError, ConflictError,
+  PagoRequeridoError, ServicioNoDisponibleError,
+};

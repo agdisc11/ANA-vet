@@ -2,7 +2,9 @@ import axios from 'axios';
 
 const API = axios.create({
   // Vite expone las variables de entorno como import.meta.env.VITE_*
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api',
+  // En producción el backend sirve también el frontend: la API está en el
+  // mismo dominio. En desarrollo Vite corre aparte, en el puerto 3000.
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:4000/api'),
   headers: {
     'Content-Type': 'application/json',
   },

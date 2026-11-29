@@ -14,3 +14,6 @@
 
 # El esquema y los seeds se cargan con `mysql <` dentro de la instancia.
 *.sql       text eol=lf
+*.cnf       text eol=lf
+Dockerfile  text eol=lf
+render.yaml text eol=lf

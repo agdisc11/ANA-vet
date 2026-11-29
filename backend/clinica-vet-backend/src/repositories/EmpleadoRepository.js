@@ -65,6 +65,33 @@ class EmpleadoRepository extends BaseRepository {
     return rows[0] ?? null;
   }
 
+  /** Cuentas de personal activas (lo que cuenta contra el plan). */
+  async contarActivos(clinicaId) {
+    const rows = await this.query(
+      'SELECT COUNT(*) AS n FROM empleados WHERE clinica_id = ? AND activo = 1',
+      [clinicaId]
+    );
+    return Number(rows[0]?.n ?? 0);
+  }
+
+  /**
+   * Los `limite` empleados activos que conservan el acceso cuando la
+   * clínica tiene más usuarios de los que cubre su plan: primero los
+   * administradores, después por antigüedad.
+   */
+  async idsConAcceso(clinicaId, limite) {
+    const rows = await this.query(
+      `SELECT e.id
+       FROM empleados e
+       LEFT JOIN roles r ON e.rol_id = r.id
+       WHERE e.clinica_id = ? AND e.activo = 1
+       ORDER BY (r.nombre = 'Administrador') DESC, e.id ASC
+       LIMIT ?`,
+      [clinicaId, limite]
+    );
+    return rows.map((r) => r.id);
+  }
+
   async existeEmail(email) {
     const rows = await this.query('SELECT id FROM empleados WHERE email = ? LIMIT 1', [email]);
     return rows.length > 0;

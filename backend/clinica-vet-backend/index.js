@@ -1,4 +1,6 @@
 require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -6,7 +8,26 @@ const app = express();
 const errorHandler = require('./src/middleware/errorHandler');
 const { loginLimiter, registroLimiter, busquedaLimiter } = require('./src/middleware/rateLimiters');
 
-app.use(helmet());
+// Detrás de un proxy (Render, nginx) la IP real llega en X-Forwarded-For.
+// Sin esto todos los usuarios "comparten" la IP del proxy y el límite de
+// intentos de login bloquearía a la clínica entera. TRUST_PROXY = número
+// de proxies delante de la app (en Render: 1).
+if (process.env.TRUST_PROXY) {
+  const saltos = Number(process.env.TRUST_PROXY);
+  app.set('trust proxy', Number.isNaN(saltos) ? process.env.TRUST_PROXY : saltos);
+}
+
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      // La fuente Atkinson Hyperlegible viene de Google Fonts
+      'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
+      // QR del carnet (data:) y PDFs generados en el navegador (blob:)
+      'img-src': ["'self'", 'data:', 'blob:'],
+    },
+  },
+}));
 
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
@@ -54,6 +75,12 @@ const corsDelegate = (req, callback) => {
 };
 
 app.use(cors(corsDelegate));
+
+// Webhook de Stripe ANTES de express.json(): la firma se calcula sobre el
+// cuerpo crudo, y un JSON ya parseado no se puede volver a firmar igual.
+const rutasSuscripcion = require('./src/routes/suscripcion');
+app.use('/api/suscripcion/webhook', rutasSuscripcion.webhook);
+
 app.use(express.json({ limit: '1mb' }));
 
 // ── Health check (monitoreo / readiness) ──────────────────────
@@ -74,6 +101,7 @@ app.use('/api/publico', require('./src/routes/publico'));
 app.use('/api/clinicas',  require('./src/routes/clinicas'));
 app.use('/api/empleados', require('./src/routes/empleados'));
 app.use('/api/roles',     require('./src/routes/roles'));
+app.use('/api/suscripcion', rutasSuscripcion);
 
 // ── Rutas existentes ──────────────────────────────────────────
 app.use('/api/tutores', require('./src/routes/tutores'));
@@ -106,6 +134,30 @@ app.use('/api/buscar',             require('./src/routes/buscar'));
 app.use('/api', (req, res) => {
   res.status(404).json({ error: `Ruta no encontrada: ${req.method} ${req.originalUrl}` });
 });
+
+// ── Frontend compilado (un solo servicio en producción) ──────
+// Si existe el build de Vite se sirve desde aquí: la app y la API quedan
+// en el mismo dominio (sin CORS ni una segunda URL que configurar).
+// En desarrollo el front corre aparte con Vite y esta carpeta no existe.
+const FRONT_DIR = path.resolve(__dirname, process.env.FRONTEND_DIR || '../../frontend/clinica-vet-frontend/build');
+if (fs.existsSync(path.join(FRONT_DIR, 'index.html'))) {
+  app.use(express.static(FRONT_DIR, {
+    index: false,
+    setHeaders(res, archivo) {
+      // /assets/* lleva hash en el nombre: se puede cachear un año.
+      // index.html y sw.js siempre se revalidan para que llegue cada versión nueva.
+      if (archivo.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      else res.setHeader('Cache-Control', 'no-cache');
+    },
+  }));
+  // Rutas de React Router (/agenda, /expediente/3…) → index.html
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || !req.accepts('html')) return next();
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(FRONT_DIR, 'index.html'));
+  });
+  console.log(`Sirviendo el frontend desde ${FRONT_DIR}`);
+}
 
 // ── Middleware global de errores (debe ir al final) ──────────
 app.use(errorHandler);

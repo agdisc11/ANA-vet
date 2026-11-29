@@ -9,18 +9,24 @@ const { NotFoundError, ValidationError, UnauthorizedError, ForbiddenError, Confl
  *     globales; asignar un rol ajeno sería una fuga entre tenants).
  *   - Con generar_correo, el correo corporativo y la contraseña temporal
  *     se generan en el dominio/infraestructura, nunca en la ruta.
+ *   - El número de usuarios activos no pasa del que permite el plan de la
+ *     clínica (alta y reactivación), y si la clínica quedó con más de los
+ *     que cubre su plan, los sobrantes no pueden iniciar sesión.
  */
 class EmpleadoService {
   #empleados;
   #roles;
   #passwords;
   #tokens;
+  #suscripcion;
 
-  constructor({ empleadoRepository, rolRepository, passwords, tokens }) {
+  constructor({ empleadoRepository, rolRepository, passwords, tokens, suscripcionService }) {
+    if (!suscripcionService) throw new Error('EmpleadoService necesita suscripcionService (límite de usuarios)');
     this.#empleados = empleadoRepository;
     this.#roles = rolRepository;
     this.#passwords = passwords;
     this.#tokens = tokens;
+    this.#suscripcion = suscripcionService;
   }
 
   /** Empleados activos (selector de la Agenda). */
@@ -49,6 +55,8 @@ class EmpleadoService {
     }
     const passwordOk = await this.#passwords.verificarPassword(password, empleado.password_hash);
     if (!passwordOk) throw new UnauthorizedError('Credenciales incorrectas');
+    // Después de la contraseña: a quien no la sabe no se le dice nada del plan
+    await this.#suscripcion.verificarAcceso(empleado.clinica_id, empleado.id);
 
     return {
       token: this.#tokens.firmarTokenEmpleado(empleado),
@@ -73,6 +81,7 @@ class EmpleadoService {
    */
   async crear(dto, clinicaId) {
     await this.#verificarRol(dto.rol_id, clinicaId);
+    await this.#suscripcion.verificarCupo(clinicaId);
 
     let email = dto.email;
     let passwordPlano = dto.password;
@@ -108,6 +117,11 @@ class EmpleadoService {
     const existe = await this.#empleados.existeEnClinica(id, clinicaId);
     if (!existe) throw new NotFoundError('Empleado no encontrado');
     if (dto.rol_id) await this.#verificarRol(dto.rol_id, clinicaId);
+    if (dto.activo === true || dto.activo === 1) {
+      // Reactivar a alguien dado de baja ocupa un lugar del plan
+      const actual = await this.#empleados.obtenerPorId(id, clinicaId);
+      if (actual && !actual.activo) await this.#suscripcion.verificarCupo(clinicaId);
+    }
 
     const campos = {};
     for (const campo of ['nombre', 'apellidos', 'email', 'rol_id', 'telefono']) {

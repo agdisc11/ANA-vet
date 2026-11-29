@@ -1,0 +1,115 @@
+# ============================================================
+# Vai-Vet en Render (Blueprint). Guía: deploy/render/README.md
+#
+#   vaivet          web: API + frontend en la misma URL
+#   vaivet-mysql    servicio privado: MySQL 8.4 con disco de 10 GB
+#   vaivet-respaldo cron: respaldo diario de la base a un bucket
+#
+# Sin `plan`: Render usa la instancia de pago más chica (0.5 CPU,
+# 512 MB). El plan gratis no sirve aquí: se apaga sin uso y no admite
+# discos.
+# ============================================================
+
+envVarGroups:
+  # Credenciales de la base: las leen los tres servicios. La contraseña
+  # la genera Render una sola vez al crear el grupo.
+  - name: vaivet-db
+    envVars:
+      - key: DB_NAME
+        value: vaivet
+      - key: DB_USER
+        value: vaivet
+      - key: DB_PASS
+        generateValue: true
+      - key: DB_PORT
+        value: "3306"
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+
+services:
+  - type: web
+    name: vaivet
+    runtime: node
+    region: ohio
+    # El build del frontend necesita sus devDependencies (Vite), por eso
+    # --include=dev aunque NODE_ENV sea production.
+    buildCommand: >-
+      npm ci --include=dev --prefix frontend/clinica-vet-frontend &&
+      npm run build --prefix frontend/clinica-vet-frontend &&
+      npm ci --omit=dev --prefix backend/clinica-vet-backend
+    # Crea tablas y aplica migraciones pendientes antes de cada versión
+    preDeployCommand: cd backend/clinica-vet-backend && node scripts/preparar-db.js
+    startCommand: cd backend/clinica-vet-backend && node index.js
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: vaivet-db
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: vaivet-mysql
+          property: host
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Render pone un proxy delante: IP real para el límite de intentos de login
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      # Se llenan en el panel de Render (no se versionan)
+      - key: APP_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PRICE_CLINICA
+        sync: false
+      - key: STRIPE_PRICE_HOSPITAL
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: VENTAS_WHATSAPP
+        sync: false
+
+  - type: pserv
+    name: vaivet-mysql
+    runtime: docker
+    region: ohio
+    dockerfilePath: ./deploy/render/mysql/Dockerfile
+    dockerContext: ./deploy/render/mysql
+    autoDeploy: false
+    disk:
+      name: mysql
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - fromGroup: vaivet-db
+
+  - type: cron
+    name: vaivet-respaldo
+    runtime: node
+    region: ohio
+    # 09:00 UTC = 03:00 en el centro de México
+    schedule: "0 9 * * *"
+    buildCommand: npm ci --omit=dev --prefix backend/clinica-vet-backend
+    startCommand: cd backend/clinica-vet-backend && node scripts/respaldo.js
+    envVars:
+      - fromGroup: vaivet-db
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: vaivet-mysql
+          property: host
+      - key: NODE_VERSION
+        value: "22"
+      # Bucket compatible con S3 (Cloudflare R2: 10 GB gratis)
+      - key: RESPALDO_S3_ENDPOINT
+        sync: false
+      - key: RESPALDO_S3_BUCKET
+        sync: false
+      - key: RESPALDO_S3_KEY_ID
+        sync: false
+      - key: RESPALDO_S3_SECRET
+        sync: false
+      - key: RESPALDO_S3_REGION
+        value: auto

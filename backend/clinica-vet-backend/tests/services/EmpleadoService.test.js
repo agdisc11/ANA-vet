@@ -1,5 +1,5 @@
 const EmpleadoService = require('../../src/services/EmpleadoService');
-const { NotFoundError, ValidationError, ForbiddenError, ConflictError } = require('../../src/errors/ApiError');
+const { NotFoundError, ValidationError, ForbiddenError, ConflictError, PagoRequeridoError } = require('../../src/errors/ApiError');
 
 const CLINICA = 4;
 
@@ -35,6 +35,8 @@ function crearFakes({
   emailsExistentes = [],
   existeEnClinica = true,
   afectadas = 1,
+  sinCupo = false,
+  enPausa = false,
 } = {}) {
   const empleadoRepository = {
     listarActivos: jest.fn(async () => []),
@@ -49,10 +51,14 @@ function crearFakes({
     deleteById: jest.fn(async () => afectadas),
   };
   const rolRepository = { existeEnClinica: jest.fn(async () => rolValido) };
+  const suscripcionService = {
+    verificarCupo: jest.fn(async () => { if (sinCupo) throw new PagoRequeridoError('sin lugar'); }),
+    verificarAcceso: jest.fn(async () => { if (enPausa) throw new ForbiddenError('en pausa'); }),
+  };
   const service = new EmpleadoService({
-    empleadoRepository, rolRepository, passwords: passwordsFake, tokens: tokensFake,
+    empleadoRepository, rolRepository, passwords: passwordsFake, tokens: tokensFake, suscripcionService,
   });
-  return { service, empleadoRepository, rolRepository };
+  return { service, empleadoRepository, rolRepository, suscripcionService };
 }
 
 beforeEach(() => jest.clearAllMocks());
@@ -84,6 +90,43 @@ describe('EmpleadoService.login', () => {
     const { service } = crearFakes();
     await expect(service.login({ email: 'x', password: 'mala' }))
       .rejects.toMatchObject({ status: 401 });
+  });
+});
+
+describe('EmpleadoService y el límite de usuarios del plan', () => {
+  const dto = { nombre: 'Ana', apellidos: 'Pérez', rol_id: 800, email: 'ana@x.com', password: 'abc' };
+
+  test('alta: 402 sin lugar en el plan, y no inserta', async () => {
+    const { service, empleadoRepository } = crearFakes({ sinCupo: true });
+    await expect(service.crear(dto, CLINICA)).rejects.toBeInstanceOf(PagoRequeridoError);
+    expect(empleadoRepository.insert).not.toHaveBeenCalled();
+  });
+
+  test('reactivar a alguien dado de baja también ocupa lugar', async () => {
+    const { service, empleadoRepository, suscripcionService } = crearFakes({
+      empleado: { ...empleadoFila, activo: 0 }, sinCupo: true,
+    });
+    await expect(service.actualizar(10, { activo: 1 }, CLINICA)).rejects.toBeInstanceOf(PagoRequeridoError);
+    expect(suscripcionService.verificarCupo).toHaveBeenCalledWith(CLINICA);
+    expect(empleadoRepository.updateById).not.toHaveBeenCalled();
+  });
+
+  test('editar a alguien ya activo no revisa el cupo', async () => {
+    const { service, suscripcionService } = crearFakes({ sinCupo: true });
+    await service.actualizar(10, { activo: 1, telefono: '1' }, CLINICA);
+    expect(suscripcionService.verificarCupo).not.toHaveBeenCalled();
+  });
+
+  test('login: usuario en pausa recibe 403 y no token', async () => {
+    const { service } = crearFakes({ enPausa: true });
+    await expect(service.login({ email: 'x', password: 'secreto' })).rejects.toBeInstanceOf(ForbiddenError);
+    expect(tokensFake.firmarTokenEmpleado).not.toHaveBeenCalled();
+  });
+
+  test('login: con contraseña mala no revela nada del plan', async () => {
+    const { service, suscripcionService } = crearFakes({ enPausa: true });
+    await expect(service.login({ email: 'x', password: 'mala' })).rejects.toMatchObject({ status: 401 });
+    expect(suscripcionService.verificarAcceso).not.toHaveBeenCalled();
   });
 });
 

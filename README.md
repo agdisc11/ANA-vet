@@ -196,6 +196,62 @@ falla y limpia sus propios registros de prueba.
 
 ---
 
+## ☁️ Publicar en Render
+
+Producción vive en Render: la app y la API en un servicio, MySQL privado
+con disco y un respaldo diario. Todo está en `render.yaml`; la guía paso a
+paso (costos, dominio, respaldos, restaurar) está en
+[`deploy/render/README.md`](deploy/render/README.md).
+
+`deploy/aws/` es el despliegue para AWS Academy (Learner Lab), útil para
+prácticas pero no para clientes: la sesión se apaga y la IP cambia.
+
+## 💳 Planes y pagos
+
+Cada clínica tiene un plan que limita cuántas personas del equipo pueden
+tener acceso (la cuenta de la clínica no cuenta). Límites y precios en
+`backend/clinica-vet-backend/src/domain/Suscripcion.js`:
+
+| Plan | Usuarios | Precio |
+|---|---|---|
+| Básico | 2 | Gratis |
+| Clínica | 8 | $4,500 MXN/mes |
+| Hospital | Sin límite | $7,500 MXN/mes |
+
+- Al llegar al límite, dar de alta o reactivar a alguien responde 402.
+- Si una clínica queda con más usuarios de los que cubre su plan (dejó de
+  pagar, bajó de plan), solo inician sesión los primeros (administradores
+  primero, luego por antigüedad). No se borra nada.
+- Si un cobro falla, el plan se respeta 5 días más mientras Stripe reintenta.
+
+**Cobro a mano** (transferencia, efectivo, cortesía), sin Stripe:
+
+```bash
+node scripts/suscripcion.js lista
+node scripts/suscripcion.js 3 clinica 1        # plan Clínica pagado 1 mes
+node scripts/suscripcion.js 3 clinica sin-fecha # cortesía sin vencimiento
+node scripts/suscripcion.js 3 basico           # regresar al Básico
+```
+
+**Cobro con tarjeta (Stripe):**
+
+1. En Stripe crea un producto por plan con precio **recurrente mensual en MXN**
+   y copia los `price_...`.
+2. En *Desarrolladores → Webhooks* agrega el endpoint
+   `https://TU-DOMINIO/api/suscripcion/webhook` con los eventos
+   `checkout.session.completed`, `customer.subscription.created`,
+   `customer.subscription.updated`, `customer.subscription.deleted`,
+   `invoice.paid` e `invoice.payment_failed`.
+3. Activa el *portal de clientes* (Configuración → Billing → Customer portal).
+4. Llena en el `.env`: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_CLINICA`,
+   `STRIPE_PRICE_HOSPITAL`, `STRIPE_WEBHOOK_SECRET` y `APP_URL`.
+
+Para un precio especial (p. ej. $3,000 a una clínica) crea en Stripe un
+cupón con código de promoción; el Checkout acepta códigos.
+
+Para probar en local: `stripe listen --forward-to localhost:4000/api/suscripcion/webhook`
+y la tarjeta de prueba `4242 4242 4242 4242`.
+
 ## 🗄️ Migraciones
 
 ```bash

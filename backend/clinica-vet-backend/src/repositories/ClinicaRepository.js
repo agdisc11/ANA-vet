@@ -80,6 +80,36 @@ class ClinicaRepository {
   async actualizarPassword(id, passwordHash) {
     await this.#query('UPDATE clinicas SET password_hash = ? WHERE id = ?', [passwordHash, id]);
   }
+
+  // ── Suscripción ─────────────────────────────────────────────
+
+  /** Plan, estado y datos de cobro de la clínica, o null. */
+  async obtenerSuscripcion(id) {
+    const rows = await this.#query(
+      `SELECT id, nombre, email, plan, suscripcion_estado, suscripcion_vence,
+              stripe_customer_id, stripe_subscription_id
+       FROM clinicas WHERE id = ?`,
+      [id]
+    );
+    return rows[0] ?? null;
+  }
+
+  /** Clínica dueña de un cliente de Stripe (webhooks), o null. */
+  async buscarIdPorStripeCustomer(customerId) {
+    const rows = await this.#query('SELECT id FROM clinicas WHERE stripe_customer_id = ? LIMIT 1', [customerId]);
+    return rows[0]?.id ?? null;
+  }
+
+  /** Actualiza solo las columnas de suscripción que lleguen. */
+  async actualizarSuscripcion(id, campos) {
+    const permitidas = ['plan', 'suscripcion_estado', 'suscripcion_vence', 'stripe_customer_id', 'stripe_subscription_id'];
+    const pares = permitidas.filter((c) => campos[c] !== undefined);
+    if (pares.length === 0) return;
+    await this.#query(
+      `UPDATE clinicas SET ${pares.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
+      [...pares.map((c) => campos[c]), id]
+    );
+  }
 }
 
 module.exports = ClinicaRepository;

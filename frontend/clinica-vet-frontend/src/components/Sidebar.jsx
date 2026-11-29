@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { PERMISOS } from '../auth/permisos';
 import logoClinica from '../assets/logo_clinica.png';
 import NotificacionesBell from './NotificacionesBell';
+import { useInstalarApp } from '../hooks/useInstalarApp';
 
 /** Ícono de trazo 1.75 a 16px: un solo estilo para todo el menú. */
 const Icono = ({ d }) => (
@@ -27,6 +28,7 @@ const I = {
   calculadoras: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 3h8v3H8zM9 13h.01M12 13h.01M15 13h.01M9 16h.01M12 16h.01M15 16h.01M9 19h.01M12 19h.01M15 19h.01',
   inventario: 'M21 8 12 3 3 8m18 0v8l-9 5m9-13-9 5m0 8-9-5V8m9 13v-8M3 8l9 5',
   estetica: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12',
+  plan: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 3h18M7 15h4',
   empleados: 'M17 20h5v-2a3 3 0 0 0-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.9M7 20H2v-2a3 3 0 0 1 5.4-1.8M7 20v-2c0-.7.1-1.3.4-1.9m0 0a5 5 0 0 1 9.2 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
 };
 
@@ -62,6 +64,7 @@ const grupos = [
       { to: '/reportes', label: 'Reportes', permiso: PERMISOS.REPORTES_VER, icon: I.reportes },
       { to: '/inventario', label: 'Inventario', permiso: PERMISOS.INVENTARIO_VER, icon: I.inventario },
       { to: '/empleados', label: 'Empleados', soloClinica: true, icon: I.empleados },
+      { to: '/suscripcion', label: 'Plan y pagos', soloClinica: true, icon: I.plan },
     ],
   },
 ];
@@ -95,6 +98,7 @@ export default function Sidebar({
   onAgendar = null,
 }) {
   const { pathname } = useLocation();
+  const app = useInstalarApp();
   const { isDark, toggleTheme } = useTheme();
   const { selectedAnimalColor, selectedAnimal } = useSelectedAnimal();
   const { tipo, rol, puede, logout } = useAuth();
@@ -195,6 +199,18 @@ export default function Sidebar({
 
         <div className="space-y-px border-t border-slate-200 px-3 py-3 dark:border-slate-800">
           <NotificacionesBell />
+
+          {app.disponible && (
+            <button
+              onClick={app.instalar}
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            >
+              <span className="text-slate-400 dark:text-slate-500">
+                <Icono d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />
+              </span>
+              Instalar app
+            </button>
+          )}
 
           <button
             onClick={toggleTheme}

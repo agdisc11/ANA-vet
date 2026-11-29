@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useConfirm } from '../context/ConfirmContext';
 import { PageHeader, DataTable, Modal, FormField } from '../components/ui';
 import { useEmpleados, useRoles, useCrearEmpleado, useEliminarEmpleado } from '../hooks/useAdmin';
+import { useSuscripcion } from '../hooks/useSuscripcion';
+import { queryKeys } from '../hooks/queryKeys';
+import { useQueryClient } from '@tanstack/react-query';
 import { mensajeError } from '../lib/queryClient';
 
 const FORM_INITIAL = { nombre: '', apellidos: '', email: '', password: '', telefono: '', rol_id: '' };
@@ -19,6 +22,12 @@ export default function Empleados() {
   const { data: roles = [] } = useRoles();
   const crearEmpleado = useCrearEmpleado();
   const eliminarEmpleado = useEliminarEmpleado();
+  const qc = useQueryClient();
+  // Lugares del plan: el alta se bloquea en el backend; aquí solo se avisa
+  const { data: plan } = useSuscripcion({ enabled: tipo === 'clinica' });
+  const sinLugar = plan && !plan.puede_agregar;
+  const planNombre = plan?.planes?.find((p) => p.clave === plan.plan)?.nombre;
+  const refrescarPlan = () => qc.invalidateQueries({ queryKey: queryKeys.suscripcion.estado() });
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(FORM_INITIAL);
@@ -59,6 +68,7 @@ export default function Empleados() {
 
     try {
       const res = await crearEmpleado.mutateAsync(payload);
+      refrescarPlan();
       setShowModal(false);
       setForm(FORM_INITIAL);
       setEmailMode('personal');
@@ -82,6 +92,7 @@ export default function Empleados() {
     if (!ok) return;
     try {
       await eliminarEmpleado.mutateAsync(emp.id);
+      refrescarPlan();
       toast.success('Empleado eliminado correctamente.');
     } catch (err) {
       toast.error(mensajeError(err, 'Error al eliminar el empleado.'));
@@ -131,15 +142,31 @@ export default function Empleados() {
       <PageHeader
         title="Empleados"
         subtitle="Personal con acceso al sistema y su rol"
-        action={
+        action={sinLugar ? (
+          <Link to="/suscripcion" className="btn-primary">Cambiar de plan para agregar más</Link>
+        ) : (
           <button onClick={abrirModal} className="btn-primary">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             Nuevo empleado
           </button>
-        }
+        )}
       />
+
+      {plan && (
+        <p className="-mt-3 text-sm text-slate-600 dark:text-slate-300">
+          {plan.limite_usuarios == null
+            ? `${plan.usuarios_activos} usuarios activos, sin límite en el plan ${planNombre}.`
+            : `${plan.usuarios_activos} de ${plan.limite_usuarios} usuarios del plan ${planNombre}.`}{' '}
+          {plan.usuarios_en_pausa > 0 && (
+            <strong className="text-amber-700 dark:text-amber-300">
+              {plan.usuarios_en_pausa} en pausa: no {plan.usuarios_en_pausa === 1 ? 'puede' : 'pueden'} iniciar sesión.{' '}
+            </strong>
+          )}
+          <Link to="/suscripcion" className="font-semibold text-teal-700 hover:underline dark:text-teal-300">Plan y pagos</Link>
+        </p>
+      )}
 
       <DataTable
         columns={columns}
