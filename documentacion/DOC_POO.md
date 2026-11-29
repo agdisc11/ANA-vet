@@ -1,11 +1,11 @@
 # DOC_POO.md — Programación Orientada a Objetos
-## Proyecto ANA-VET · Sistema SaaS Veterinario
+## Proyecto Vai-Vet · Sistema SaaS Veterinario
 
 ---
 
 ## 1. Introducción
 
-ANA-VET es una aplicación full-stack que, aunque utiliza JavaScript (un lenguaje multiparadigma), aplica de forma consistente los principios de la **Programación Orientada a Objetos** tanto en el backend (Node.js/Express) como en el frontend (React). Este documento analiza cómo se manifiestan los conceptos de POO en el código real del proyecto.
+Vai-Vet es una aplicación full-stack que, aunque utiliza JavaScript (un lenguaje multiparadigma), aplica de forma consistente los principios de la **Programación Orientada a Objetos** tanto en el backend (Node.js/Express) como en el frontend (React). Este documento analiza cómo se manifiestan los conceptos de POO en el código real del proyecto.
 
 ---
 
@@ -159,7 +159,7 @@ function getAnimalColor(animal) {
 
 ### 3.3 Herencia (Composición sobre Herencia)
 
-JavaScript moderno favorece la **composición** sobre la herencia clásica. ANA-VET aplica este principio extensamente.
+JavaScript moderno favorece la **composición** sobre la herencia clásica. Vai-Vet aplica este principio extensamente.
 
 #### Frontend — Composición de Providers (App.js)
 
@@ -445,7 +445,7 @@ const addHeader = (doc, title) => {
   // Paso 1: Logo
   doc.image(LOGO_PATH, 50, 45, { width: 60 });
   // Paso 2: Nombre corporativo
-  doc.text('ANA-vet', 120, 48);
+  doc.text('Vai-Vet', 120, 48);
   // Paso 3: Título del reporte
   doc.text(title, 50, 115, { align: 'center' });
   // Paso 4: Línea separadora
@@ -682,7 +682,7 @@ Cada hook encapsula:
 
 ## 9. Inmutabilidad y Funciones Puras
 
-ANA-VET aplica principios de programación funcional complementarios a POO:
+Vai-Vet aplica principios de programación funcional complementarios a POO:
 
 ```javascript
 // Funciones puras en Dashboard.js — sin efectos secundarios
@@ -718,7 +718,7 @@ export function stringToColor(value) {
 
 ## 10. Resumen de Principios SOLID Aplicados
 
-| Principio | Descripción | Aplicación en ANA-VET |
+| Principio | Descripción | Aplicación en Vai-Vet |
 |-----------|-------------|----------------------|
 | **S** — Single Responsibility | Una clase/módulo, una responsabilidad | Cada archivo de ruta maneja un solo dominio; `errorHandler.js` solo maneja errores |
 | **O** — Open/Closed | Abierto para extensión, cerrado para modificación | Nuevas rutas se agregan en `index.js` sin modificar las existentes; nuevos reportes se agregan en `reportsController.js` |
@@ -728,4 +728,4 @@ export function stringToColor(value) {
 
 ---
 
-*Documentación generada a partir del código fuente del proyecto ANA-VET · Mayo 2026*
+*Documentación generada a partir del código fuente del proyecto Vai-Vet · Mayo 2026*

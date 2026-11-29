@@ -136,7 +136,7 @@ export default function Pacientes() {
       header: 'Sexo',
       cell: (p) => (
         <span className={p.sexo === 'Macho' ? 'badge-blue' : 'badge-purple'}>
-          {p.sexo === 'Macho' ? '' : ''} {p.sexo}
+          {p.sexo}
         </span>
       ),
     },
@@ -203,7 +203,7 @@ export default function Pacientes() {
         footer={
           <>
             <button onClick={guardar} disabled={guardando} className="btn-success disabled:opacity-50">
-              {guardando ? 'Guardando...' : 'Guardar paciente'}
+              {guardando ? 'Guardando…' : 'Guardar paciente'}
             </button>
             <button onClick={() => setMostrarForm(false)} className="btn-secondary">Cancelar</button>
           </>
@@ -301,7 +301,7 @@ export default function Pacientes() {
         footer={
           <>
             <button onClick={guardarReasignacion} disabled={reasignando || !nuevoTutorId} className="btn-success disabled:opacity-50 flex-1">
-              {reasignando ? 'Guardando...' : 'Guardar'}
+              {reasignando ? 'Guardando…' : 'Guardar'}
             </button>
             <button onClick={cerrarModalReasignar} className="btn-secondary flex-1">Cancelar</button>
           </>

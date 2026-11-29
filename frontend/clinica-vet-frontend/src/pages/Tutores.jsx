@@ -190,7 +190,7 @@ export default function Tutores() {
         footer={
           <>
             <button onClick={guardar} disabled={crearTutor.isPending || !form.nombre.trim()} className="btn-success disabled:opacity-50">
-              {crearTutor.isPending ? 'Guardando...' : 'Guardar tutor'}
+              {crearTutor.isPending ? 'Guardando…' : 'Guardar tutor'}
             </button>
             <button onClick={() => setMostrarForm(false)} className="btn-secondary">Cancelar</button>
           </>

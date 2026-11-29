@@ -27,6 +27,12 @@ function crearClinicasController({ clinicaService }) {
       res.json(clinica);
     }),
 
+    // GET /api/clinicas/membrete — solo los datos que van impresos
+    membrete: asyncHandler(async (req, res) => {
+      const { nombre, telefono, direccion, email } = await clinicaService.perfil(req.user.clinica_id);
+      res.json({ nombre, telefono, direccion, email });
+    }),
+
     // PUT /api/clinicas/perfil
     actualizarPerfil: asyncHandler(async (req, res) => {
       await clinicaService.actualizarPerfil(req.user.clinica_id, req.body);

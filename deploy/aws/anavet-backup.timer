@@ -1,7 +1,7 @@
-# Dispara el respaldo de ANA-vet todos los días a las 03:30.
+# Dispara el respaldo de Vai-Vet todos los días a las 03:30.
 
 [Unit]
-Description=Respaldo diario de ANA-vet
+Description=Respaldo diario de Vai-Vet
 
 [Timer]
 OnCalendar=*-*-* 03:30:00

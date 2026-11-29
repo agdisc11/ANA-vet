@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Provisiona ANA-vet completo en UNA instancia EC2 con Amazon Linux 2023.
+# Provisiona Vai-Vet completo en UNA instancia EC2 con Amazon Linux 2023.
 # Instala Node, MariaDB y nginx; carga el esquema, compila el frontend y
 # deja el backend como servicio systemd.
 #
@@ -193,7 +193,7 @@ else
 fi
 
 echo -e "\n\033[1;32m═══════════════════════════════════════════════\033[0m"
-echo -e "  ANA-vet desplegado"
+echo -e "  Vai-Vet desplegado"
 echo -e "  URL:    \033[1;36mhttp://$IP\033[0m"
 echo -e "  API:    $ESTADO"
 echo -e "\033[1;32m═══════════════════════════════════════════════\033[0m"

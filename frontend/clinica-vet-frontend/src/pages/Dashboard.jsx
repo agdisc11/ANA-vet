@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { PERMISOS } from '../auth/permisos';
 import { useDashboardClinica, useDashboardEmpleado } from '../hooks/useDashboard';
+import { fechaCorta } from '../lib/formato';
 
 // ─────────────────────────────────────────────────────────────
 // Inicio — dos vistas según la sesión:
@@ -34,15 +35,7 @@ function safeInt(val) {
 function safeStr(val, fallback = '—') {
   return (val !== null && val !== undefined && String(val).trim() !== '') ? String(val) : fallback;
 }
-function safeDate(val) {
-  try {
-    const d = new Date(val);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch {
-    return '—';
-  }
-}
+const safeDate = (val) => fechaCorta(val);
 const hoyLargo = () => {
   const s = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
   return s.charAt(0).toUpperCase() + s.slice(1);

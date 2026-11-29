@@ -108,6 +108,16 @@ function RedirigirAInternamiento({ tab }) {
   return <Navigate to={`/internamiento/${pacienteId}/${expedienteId}?tab=${tab}`} replace />;
 }
 
+/** Prefijo de ruta → nombre de la sección (el mismo del menú lateral). */
+const TITULOS = [
+  ['/agenda', 'Agenda'], ['/flujo', 'Flujo del día'], ['/recordatorios', 'Recordatorios'],
+  ['/pacientes', 'Pacientes'], ['/tutores', 'Tutores'], ['/expediente', 'Expediente'],
+  ['/consultas', 'Consultas'], ['/consulta', 'Consultas'], ['/internamiento', 'Internamiento'],
+  ['/tratamiento', 'Hoja de tratamiento'], ['/vacunas', 'Vacunas'], ['/calculadora', 'Calculadoras'],
+  ['/recibo', 'Recibo'], ['/reportes', 'Reportes'], ['/inventario', 'Inventario'],
+  ['/empleados', 'Empleados'], ['/', 'Inicio'],
+];
+
 // ─────────────────────────────────────────────────────────────
 // AppShell — Layout principal con Sidebar (solo rutas protegidas)
 // Responsivo: en pantallas < lg el sidebar se convierte en un
@@ -122,6 +132,13 @@ function AppShell() {
 
   // Cierra el drawer al navegar a otra ruta
   useEffect(() => { setMobileNavOpen(false); }, [pathname]);
+
+  // Título de la pestaña por sección: con varias pestañas abiertas en
+  // recepción, "Vai-Vet" a secas no dice cuál es cuál.
+  useEffect(() => {
+    const seccion = TITULOS.find(([prefijo]) => (prefijo === '/' ? pathname === '/' : pathname.startsWith(prefijo)));
+    document.title = seccion ? `${seccion[1]} | Vai-Vet` : 'Vai-Vet';
+  }, [pathname]);
 
   // Estable: el CommandPalette la usa como dependencia de su listener
   // de teclado, y una función nueva por render lo re-suscribiría siempre.
@@ -170,7 +187,7 @@ function AppShell() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span className="text-sm font-bold text-slate-800 dark:text-slate-100">ANA-vet</span>
+          <span className="text-sm font-bold text-slate-800 dark:text-slate-100">Vai-Vet</span>
           <button
             onClick={() => setPaletteOpen(true)}
             aria-label="Buscar"

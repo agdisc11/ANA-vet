@@ -138,7 +138,7 @@ const MATRIZ = [
 ];
 
 async function main() {
-  console.log(`ANA-vet · auditoría de permisos y aislamiento`);
+  console.log(`Vai-Vet · auditoría de permisos y aislamiento`);
   console.log(`${GRIS}  API: ${API_BASE}${RESET}`);
 
   // ── Sesiones ────────────────────────────────────────────────

@@ -100,7 +100,7 @@ function Tarjeta({ cita, acciones, onAvanzar, onCobrar, onAtender, puedeAtender,
         {puedeAtender && (
           <button
             onClick={() => onAtender(cita)}
-            className="px-2.5 py-1 rounded-md text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 transition-colors"
+            className="btn-primary !px-2.5 !py-1 !text-xs"
           >
             Atender
           </button>

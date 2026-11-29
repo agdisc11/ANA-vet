@@ -7,22 +7,22 @@ describe('Empleado — correo corporativo (lógica pura)', () => {
     expect(Empleado.limpiarTexto("O'Connor-Ruiz")).toBe('oconnorruiz');
   });
 
-  test('genera primer-nombre.primer-apellido@anavet-<clinica>.com', () => {
+  test('genera primer-nombre.primer-apellido@vaivet-<clinica>.com', () => {
     expect(Empleado.generarCorreoBase('Sofía María', 'Ramírez López', 4)).toBe(
-      'sofia.ramirez@anavet-4.com'
+      'sofia.ramirez@vaivet-4.com'
     );
   });
 
   test('sin colisiones devuelve el correo base', () => {
-    expect(Empleado.resolverCorreoUnico('ana.perez@anavet-1.com', [])).toBe(
-      'ana.perez@anavet-1.com'
+    expect(Empleado.resolverCorreoUnico('ana.perez@vaivet-1.com', [])).toBe(
+      'ana.perez@vaivet-1.com'
     );
   });
 
   test('con colisiones agrega el primer sufijo numérico libre', () => {
-    const existentes = ['ana.perez@anavet-1.com', 'ana.perez1@anavet-1.com'];
-    expect(Empleado.resolverCorreoUnico('ana.perez@anavet-1.com', existentes)).toBe(
-      'ana.perez2@anavet-1.com'
+    const existentes = ['ana.perez@vaivet-1.com', 'ana.perez1@vaivet-1.com'];
+    expect(Empleado.resolverCorreoUnico('ana.perez@vaivet-1.com', existentes)).toBe(
+      'ana.perez2@vaivet-1.com'
     );
   });
 });

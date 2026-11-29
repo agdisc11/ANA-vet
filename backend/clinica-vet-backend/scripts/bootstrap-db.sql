@@ -1,5 +1,5 @@
 -- ============================================================
--- Bootstrap de la base local de ANA-vet.
+-- Bootstrap de la base local de Vai-Vet.
 --
 -- Crea la base y el usuario de aplicación. Es lo ÚNICO que necesita
 -- privilegios de root; todo lo demás (esquema, migraciones, semillas)

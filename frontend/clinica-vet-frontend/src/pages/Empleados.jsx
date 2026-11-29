@@ -160,7 +160,7 @@ export default function Empleados() {
         footer={
           <>
             <button onClick={() => setShowModal(false)} className="btn-secondary flex-1">Cancelar</button>
-            <button onClick={handleSubmit} disabled={crearEmpleado.isPending} className="inline-flex flex-1 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-sm transition-colors disabled:opacity-60">
+            <button onClick={handleSubmit} disabled={crearEmpleado.isPending} className="btn-primary flex-1">
               {crearEmpleado.isPending ? 'Guardando…' : 'Registrar empleado'}
             </button>
           </>
@@ -235,7 +235,7 @@ export default function Empleados() {
                 </svg>
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">¡Empleado registrado!</h2>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">Empleado registrado</h2>
                 <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Correo institucional generado automáticamente</p>
               </div>
             </div>
@@ -258,7 +258,7 @@ export default function Empleados() {
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => { setCredenciales(null); toast.success('Empleado registrado correctamente.'); }} className="w-full px-4 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow transition-colors">
+            <button type="button" onClick={() => { setCredenciales(null); toast.success('Empleado registrado correctamente.'); }} className="btn-primary w-full">
               Entendido, cerrar
             </button>
           </div>

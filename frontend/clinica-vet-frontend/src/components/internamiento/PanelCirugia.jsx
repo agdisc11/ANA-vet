@@ -9,6 +9,7 @@ import { useEmpleados } from '../../hooks/useAdmin';
 import { mensajeError } from '../../lib/queryClient';
 import SelectorPersonal from './SelectorPersonal';
 import { ESTADO_CONFIG, OPCIONES_ESTADO, ESTADOS } from './constantes';
+import { fechaCorta } from '../../lib/formato';
 
 // Antes vivía en pages/Cirugia.jsx. Ahora es una pestaña del módulo
 // Internamiento, que junta hospitalización y cirugía.
@@ -210,11 +211,11 @@ export default function PanelCirugia({ expedienteId }) {
                   {cfgEstado.label}
                 </span>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {new Date(c.fecha).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  {fechaCorta(c.fecha)}
                 </p>
                 {c.fecha_alta && (
                   <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Fin de recuperación: {new Date(c.fecha_alta).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    Fin de recuperación: {fechaCorta(c.fecha_alta)}
                   </p>
                 )}
                 {c.procedimiento && <span className="badge-red ml-auto">{c.procedimiento}</span>}

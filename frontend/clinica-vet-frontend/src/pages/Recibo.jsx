@@ -1,23 +1,21 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { crearDocumento, obtenerMembrete, nombreArchivo, fechaLarga, hora, dinero, C } from '../lib/documentoPdf';
+import { useAuth } from '../context/AuthContext';
+import { PageHeader } from '../components/ui';
 import { pacientesService } from '../services/pacientesService';
 import { expedientesService, consultasService } from '../services/clinicoService';
 import { serviciosCatalogoService, inventarioService } from '../services/adminService';
 import { recibosService } from '../services/recibosService';
+import { fechaCorta } from '../lib/formato';
 
 
 // ─────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────
-const fmt = (n) =>
-  new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
+const fmt = (n) => dinero(n);
 
-const hoy = () => new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
-
-const horaActual = () =>
-  new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
+const hoy = () => fechaCorta(new Date());
 
 const calcularEdad = (fechaNacimiento) => {
   if (!fechaNacimiento) return '—';
@@ -27,306 +25,78 @@ const calcularEdad = (fechaNacimiento) => {
   let anios = hoyDate.getFullYear() - nacimiento.getFullYear();
   let meses = hoyDate.getMonth() - nacimiento.getMonth();
   if (meses < 0) { anios--; meses += 12; }
-  if (anios > 0) return `${anios} año${anios !== 1 ? 's' : ''}${meses > 0 ? ` ${meses} mes${meses !== 1 ? 'es' : ''}` : ''}`;
+  // Misma regla que el expediente: meses solo en animales menores de 3 años
+  if (anios > 0) return `${anios} año${anios !== 1 ? 's' : ''}${meses > 0 && anios < 3 ? ` ${meses} mes${meses !== 1 ? 'es' : ''}` : ''}`;
   if (meses > 0) return `${meses} mes${meses !== 1 ? 'es' : ''}`;
   const dias = Math.floor((hoyDate - nacimiento) / (1000 * 60 * 60 * 24));
   return `${dias} día${dias !== 1 ? 's' : ''}`;
 };
 
 // ─────────────────────────────────────────────────────────────
-// Generador de PDF FORM-030
+// Recibo en PDF — mismo diseño que los reportes (lib/documentoPdf)
 // ─────────────────────────────────────────────────────────────
-const generarPDF = ({ paciente, expedienteId, consulta, serviciosSeleccionados, total, catalogo }) => {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
-  const pageW = doc.internal.pageSize.getWidth();
-  const margin = 15;
-  const contentW = pageW - margin * 2;
-  const fechaHoy = hoy();
-  const horaHoy = horaActual();
+const generarPDF = async ({ paciente, expedienteId, consulta, serviciosSeleccionados, total, catalogo, nombreClinica }) => {
+  const ahora = new Date();
+  const membrete = await obtenerMembrete(nombreClinica);
   const nombrePaciente = paciente?.nombre || 'Paciente';
+  const d = await crearDocumento({
+    titulo: 'Recibo de servicios',
+    subtitulo: `Expediente ${expedienteId} de ${nombrePaciente}, emitido el ${fechaLarga(ahora)} a las ${hora(ahora)}`,
+    membrete,
+  });
 
-  // ── Paleta de colores ──
-  const VIOLET = [109, 40, 217];   // violet-700
-  const LIGHT_VIOLET = [237, 233, 254]; // violet-100
-  const SLATE_DARK = [30, 41, 59];  // slate-800
-  const SLATE_MID = [100, 116, 139]; // slate-500
-  const WHITE = [255, 255, 255];
-
-  // ══════════════════════════════════════════════════════════
-  // ENCABEZADO
-  // ══════════════════════════════════════════════════════════
-  // Barra superior violeta
-  doc.setFillColor(...VIOLET);
-  doc.rect(0, 0, pageW, 28, 'F');
-
-  // Nombre de la clínica
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
-  doc.setTextColor(...WHITE);
-  doc.text('Clínica Veterinaria ANA', margin, 12);
-
-  // Subtítulo
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(221, 214, 254); // violet-200
-  doc.text('Atención médica veterinaria integral', margin, 18);
-
-  // Código y revisión (esquina derecha)
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(...WHITE);
-  doc.text('FORM-030', pageW - margin, 10, { align: 'right' });
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
-  doc.text('Revisión: C', pageW - margin, 16, { align: 'right' });
-  doc.text(`Fecha: ${fechaHoy}`, pageW - margin, 22, { align: 'right' });
-
-  // Título del documento
-  doc.setFillColor(...LIGHT_VIOLET);
-  doc.rect(0, 28, pageW, 12, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.setTextColor(...VIOLET);
-  doc.text('RECIBO DE SERVICIOS VETERINARIOS', pageW / 2, 36, { align: 'center' });
-
-  let cursorY = 48;
-
-  // ══════════════════════════════════════════════════════════
-  // BLOQUE DE DATOS DEL PACIENTE
-  // ══════════════════════════════════════════════════════════
-  // Título de sección
-  doc.setFillColor(...VIOLET);
-  doc.roundedRect(margin, cursorY, contentW, 7, 1, 1, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(...WHITE);
-  doc.text('DATOS DEL PACIENTE', margin + 3, cursorY + 4.8);
-  cursorY += 10;
-
-  // Caja de datos
-  doc.setDrawColor(200, 200, 220);
-  doc.setFillColor(250, 249, 255);
-  doc.roundedRect(margin, cursorY, contentW, 52, 2, 2, 'FD');
-
-  const col1X = margin + 4;
-  const col2X = margin + contentW / 2 + 2;
-  const labelColor = [...SLATE_MID];
-  const valueColor = [...SLATE_DARK];
-
-  const drawField = (label, value, x, y) => {
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7);
-    doc.setTextColor(...labelColor);
-    doc.text(label.toUpperCase(), x, y);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.setTextColor(...valueColor);
-    doc.text(String(value || '—'), x, y + 4.5);
-  };
-
-  const edadCalculada = paciente?.fecha_nacimiento
+  const edad = paciente?.fecha_nacimiento
     ? calcularEdad(paciente.fecha_nacimiento)
-    : (paciente?.edad ? String(paciente.edad) : '—');
+    : (paciente?.edad ? `${paciente.edad} años` : null);
 
-  const row1Y = cursorY + 8;
-  const row2Y = cursorY + 22;
-  const row3Y = cursorY + 36;
+  d.seccion('Paciente');
+  d.datos([
+    ['Paciente', nombrePaciente],
+    ['Especie', paciente?.especie],
+    ['Raza', paciente?.raza],
+    ['Edad', edad],
+    ['Peso', paciente?.peso ? `${paciente.peso} kg` : null],
+    ['Tutor', paciente?.tutor],
+  ]);
 
-  drawField('Nombre del paciente', nombrePaciente, col1X, row1Y);
-  drawField('Tutor / Propietario', paciente?.tutor || '—', col2X, row1Y);
+  if (consulta?.motivo_consulta) {
+    d.seccion('Motivo de la consulta');
+    d.parrafo(consulta.motivo_consulta, { c: C.tinta });
+  }
 
-  drawField('Especie', paciente?.especie || '—', col1X, row2Y);
-  drawField('Raza', paciente?.raza || '—', col2X, row2Y);
+  // Conceptos agrupados por categoría, en el orden del catálogo
+  const body = [];
+  catalogo.forEach((cat) => {
+    const elegidos = cat.servicios.filter((s) => serviciosSeleccionados.some((sel) => sel.id === s.id));
+    if (!elegidos.length) return;
+    body.push([{ content: cat.categoria, colSpan: 3, styles: { fontStyle: 'bold', fontSize: 8, textColor: C.apagado, cellPadding: { top: 10, bottom: 4, left: 6, right: 6 } } }]);
+    elegidos.forEach((s) => body.push([s.nombre, { content: '1', styles: { halign: 'right' } }, { content: dinero(s.precio), styles: { halign: 'right' } }]));
+  });
 
-  drawField('Peso', paciente?.peso ? `${paciente.peso} kg` : '—', col1X, row3Y);
-  drawField('Edad', edadCalculada, col2X, row3Y);
-
-  // Segunda fila de datos (ID expediente, fecha/hora, motivo)
-  cursorY += 55;
-
-  // Fila adicional: ID expediente + fecha/hora
-  doc.setFillColor(245, 243, 255);
-  doc.roundedRect(margin, cursorY, contentW, 14, 2, 2, 'FD');
-  drawField('ID de Expediente', `#${expedienteId}`, col1X, cursorY + 5);
-  drawField('Fecha y hora de finalización', `${fechaHoy}  ${horaHoy}`, col2X, cursorY + 5);
-  cursorY += 17;
-
-  // Motivo de consulta
-  const motivo = consulta?.motivo_consulta || '—';
-  doc.setFillColor(245, 243, 255);
-  doc.roundedRect(margin, cursorY, contentW, 14, 2, 2, 'FD');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7);
-  doc.setTextColor(...labelColor);
-  doc.text('MOTIVO DE CONSULTA', col1X, cursorY + 5);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...valueColor);
-  const motivoLines = doc.splitTextToSize(motivo, contentW - 8);
-  doc.text(motivoLines[0] || '—', col1X, cursorY + 10);
-  cursorY += 18;
-
-  // ══════════════════════════════════════════════════════════
-  // TABLA PRINCIPAL DE SERVICIOS (agrupada por categoría)
-  // ══════════════════════════════════════════════════════════
-  cursorY += 3;
-  doc.setFillColor(...VIOLET);
-  doc.roundedRect(margin, cursorY, contentW, 7, 1, 1, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(...WHITE);
-  doc.text('SERVICIOS PRESTADOS', margin + 3, cursorY + 4.8);
-  cursorY += 10;
-
-  // Agrupar servicios seleccionados por categoría (respetando el orden del catálogo)
-  const serviciosPorCategoria = catalogo.reduce((acc, cat) => {
-    const selEnCat = cat.servicios.filter((s) =>
-      serviciosSeleccionados.some((sel) => sel.id === s.id)
+  d.seccion('Conceptos', `${serviciosSeleccionados.length} ${serviciosSeleccionados.length === 1 ? 'concepto' : 'conceptos'}`);
+  if (!body.length) {
+    d.parrafo('Sin conceptos seleccionados.', { c: C.apagado });
+  } else {
+    d.tabla(
+      ['Concepto', { content: 'Cantidad', styles: { halign: 'right' } }, { content: 'Importe', styles: { halign: 'right' } }],
+      body,
+      { columnStyles: { 0: { cellWidth: d.ANCHO * 0.64 }, 1: { cellWidth: d.ANCHO * 0.14 }, 2: { cellWidth: d.ANCHO * 0.22 } } }
     );
-    if (selEnCat.length > 0) {
-      acc.push({ categoria: cat.categoria, servicios: selEnCat });
-    }
-    return acc;
-  }, []);
-
-  // Construir filas para autoTable
-  const tableBody = [];
-  serviciosPorCategoria.forEach(({ categoria, servicios }) => {
-    // Fila de categoría (encabezado de grupo)
-    tableBody.push([
-      { content: categoria.toUpperCase(), colSpan: 2, styles: { fontStyle: 'bold', fillColor: [237, 233, 254], textColor: [...VIOLET], fontSize: 7.5 } },
-    ]);
-    servicios.forEach((s) => {
-      tableBody.push([
-        { content: s.nombre, styles: { fontSize: 8, textColor: [...SLATE_DARK] } },
-        {
-          content: fmt(s.precio),
-          styles: { fontSize: 8, halign: 'right', textColor: [...SLATE_DARK], fontStyle: 'bold' },
-        },
-      ]);
-    });
-  });
-
-  if (tableBody.length === 0) {
-    tableBody.push([
-      { content: 'Sin servicios seleccionados', colSpan: 2, styles: { halign: 'center', textColor: [...SLATE_MID], fontSize: 8 } },
-    ]);
   }
 
-  autoTable(doc, {
-    startY: cursorY,
-    margin: { left: margin, right: margin },
-    head: [
-      [
-        { content: 'Concepto', styles: { halign: 'left', fillColor: [...VIOLET], textColor: [...WHITE], fontStyle: 'bold', fontSize: 8.5 } },
-        { content: 'Por cobrar', styles: { halign: 'right', fillColor: [...VIOLET], textColor: [...WHITE], fontStyle: 'bold', fontSize: 8.5 } },
-      ],
-    ],
-    body: tableBody,
-    columnStyles: {
-      0: { cellWidth: contentW * 0.72 },
-      1: { cellWidth: contentW * 0.28 },
-    },
-    styles: {
-      cellPadding: { top: 2.5, bottom: 2.5, left: 3, right: 3 },
-      lineColor: [220, 215, 240],
-      lineWidth: 0.2,
-    },
-    alternateRowStyles: { fillColor: [250, 249, 255] },
-    tableLineColor: [200, 195, 230],
-    tableLineWidth: 0.3,
-  });
+  // Total: alineado con la columna de importes
+  d.asegurar(60);
+  const x0 = d.M + d.ANCHO * 0.5;
+  d.linea(d.y, x0);
+  d.texto('Subtotal', x0, d.y + 18, { size: 9.5, c: C.secundario });
+  d.texto(dinero(total), d.M + d.ANCHO - 6, d.y + 18, { size: 9.5, c: C.secundario, align: 'right' });
+  d.texto('Total a cobrar', x0, d.y + 44, { size: 11, bold: true });
+  d.texto(dinero(total), d.M + d.ANCHO - 6, d.y + 46, { size: 20, bold: true, align: 'right' });
+  d.y += 66;
 
-  cursorY = doc.lastAutoTable.finalY + 5;
+  d.firmas(['Médico veterinario responsable', 'Recibí de conformidad (tutor)']);
 
-  // ══════════════════════════════════════════════════════════
-  // SECCIÓN DE CIERRE — TOTAL A COBRAR
-  // ══════════════════════════════════════════════════════════
-  doc.setFillColor(...VIOLET);
-  doc.roundedRect(margin, cursorY, contentW, 16, 2, 2, 'F');
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.setTextColor(...WHITE);
-  doc.text('TOTAL A COBRAR', margin + 5, cursorY + 7);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.setTextColor(253, 240, 255);
-  doc.text(fmt(total), pageW - margin - 5, cursorY + 9, { align: 'right' });
-
-  cursorY += 22;
-
-  // ══════════════════════════════════════════════════════════
-  // LÍNEAS DE FIRMA
-  // ══════════════════════════════════════════════════════════
-  // Verificar espacio disponible en la página
-  const pageH = doc.internal.pageSize.getHeight();
-  if (cursorY + 45 > pageH - 15) {
-    doc.addPage();
-    cursorY = 20;
-  }
-
-  cursorY += 5;
-  doc.setFillColor(...VIOLET);
-  doc.roundedRect(margin, cursorY, contentW, 7, 1, 1, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(...WHITE);
-  doc.text('FIRMAS DE CONFORMIDAD', margin + 3, cursorY + 4.8);
-  cursorY += 12;
-
-  const firmaW = (contentW - 10) / 2;
-  const firmaH = 28;
-
-  // Bloque firma 1 — Médico tratante
-  doc.setDrawColor(...VIOLET);
-  doc.setLineWidth(0.4);
-  doc.roundedRect(margin, cursorY, firmaW, firmaH, 2, 2, 'D');
-
-  doc.setDrawColor(180, 170, 220);
-  doc.setLineWidth(0.5);
-  doc.line(margin + 5, cursorY + 18, margin + firmaW - 5, cursorY + 18);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.setTextColor(...VIOLET);
-  doc.text('Nombre y firma del médico tratante', margin + firmaW / 2, cursorY + 23, { align: 'center' });
-
-  // Bloque firma 2 — Ejecutivo de servicio
-  const firma2X = margin + firmaW + 10;
-  doc.setDrawColor(...VIOLET);
-  doc.setLineWidth(0.4);
-  doc.roundedRect(firma2X, cursorY, firmaW, firmaH, 2, 2, 'D');
-
-  doc.setDrawColor(180, 170, 220);
-  doc.setLineWidth(0.5);
-  doc.line(firma2X + 5, cursorY + 18, firma2X + firmaW - 5, cursorY + 18);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.setTextColor(...VIOLET);
-  doc.text('Nombre y firma del ejecutivo', firma2X + firmaW / 2, cursorY + 22, { align: 'center' });
-  doc.text('de servicio al cliente', firma2X + firmaW / 2, cursorY + 26.5, { align: 'center' });
-
-  cursorY += firmaH + 8;
-
-  // ── Pie de página ──
-  doc.setFont('helvetica', 'italic');
-  doc.setFontSize(7);
-  doc.setTextColor(...SLATE_MID);
-  doc.text(
-    'Este documento es un comprobante oficial de servicios veterinarios. Clínica Veterinaria ANA — FORM-030 Rev. C',
-    pageW / 2,
-    pageH - 8,
-    { align: 'center' }
-  );
-
-  // ── Nombre del archivo ──
-  const fechaArchivo = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const nombreArchivo = `recibo_${nombrePaciente.replace(/\s+/g, '_').toLowerCase()}_${fechaArchivo}.pdf`;
-
-  doc.save(nombreArchivo);
+  d.guardar(nombreArchivo('recibo', nombrePaciente));
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -335,6 +105,7 @@ const generarPDF = ({ paciente, expedienteId, consulta, serviciosSeleccionados, 
 export default function Recibo() {
   const { pacienteId, expedienteId } = useParams();
   const navigate = useNavigate();
+  const { user, tipo } = useAuth();
 
   // Datos del paciente / expediente
   const [paciente, setPaciente] = useState(null);
@@ -513,7 +284,7 @@ export default function Recibo() {
       // Paso 2: marcarlo como finalizado
       await recibosService.actualizar(reciboId, { status: 'finalizado' });
 
-      setMensaje({ tipo: 'ok', texto: '¡Recibo finalizado exitosamente!' });
+      setMensaje({ tipo: 'ok', texto: 'Recibo finalizado. Ya cuenta en los ingresos del mes.' });
     } catch (err) {
       const detalle = err?.response?.data?.error || 'Error al finalizar el recibo.';
       setMensaje({ tipo: 'error', texto: detalle });
@@ -523,8 +294,15 @@ export default function Recibo() {
   };
 
   // ── Exportar PDF ───────────────────────────────────────────
-  const exportarPDF = () => {
-    generarPDF({ paciente, expedienteId, consulta, serviciosSeleccionados, total, catalogo });
+  const exportarPDF = async () => {
+    try {
+      await generarPDF({
+        paciente, expedienteId, consulta, serviciosSeleccionados, total, catalogo,
+        nombreClinica: tipo === 'clinica' ? user?.nombre : user?.clinica_nombre,
+      });
+    } catch {
+      setMensaje({ tipo: 'error', texto: 'No se pudo generar el PDF. Inténtalo de nuevo.' });
+    }
   };
 
   // ── Render ─────────────────────────────────────────────────
@@ -549,25 +327,11 @@ export default function Recibo() {
         Volver al expediente
       </button>
 
-      {/* ── Título ── */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            Recibo de servicios
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Expediente #{expedienteId} · {paciente?.nombre}
-          </p>
-        </div>
-
-        {/* ── Botón Exportar PDF ── */}
-        <button
-          onClick={exportarPDF}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold transition-colors shadow-sm shadow-emerald-200 dark:shadow-emerald-900/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-        >
-          Exportar PDF
-        </button>
-      </div>
+      <PageHeader
+        title="Recibo de servicios"
+        subtitle={`Expediente ${expedienteId} de ${paciente?.nombre || 'paciente'}`}
+        action={<button onClick={exportarPDF} className="btn-secondary">Descargar PDF</button>}
+      />
 
       {/* ── Mensaje de estado ── */}
       {mensaje && (
@@ -578,7 +342,7 @@ export default function Recibo() {
               : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800'
           }`}
         >
-          {mensaje.tipo === 'ok' ? '' : ''} {mensaje.texto}
+          {mensaje.texto}
         </div>
       )}
 
@@ -765,12 +529,12 @@ export default function Recibo() {
               <button
                 onClick={guardarBorrador}
                 disabled={guardando || finalizando}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-secondary flex-1"
               >
                 {guardando ? (
                   <>
                     <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-slate-500" />
-                    Guardando...
+                    Guardando…
                   </>
                 ) : (
                   <>Guardar borrador</>
@@ -780,12 +544,12 @@ export default function Recibo() {
               <button
                 onClick={finalizarRecibo}
                 disabled={guardando || finalizando || serviciosSeleccionados.length === 0}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className="btn-primary flex-1"
               >
                 {finalizando ? (
                   <>
                     <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
-                    Finalizando...
+                    Finalizando…
                   </>
                 ) : (
                   <>Finalizar recibo</>

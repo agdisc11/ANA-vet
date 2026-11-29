@@ -1,4 +1,4 @@
-# 🐾 ANA-vet — Sistema de Gestión Veterinaria
+# 🐾 Vai-Vet — Sistema de Gestión Veterinaria
 
 SaaS **multi-tenant** para clínicas veterinarias: gestión de tutores, pacientes,
 expedientes, consultas, internamiento (hospitalización + cirugía), vacunas,
@@ -13,7 +13,7 @@ con control de acceso por rol (Administrador / Veterinario / Recepcionista).
 ## 🧱 Arquitectura
 
 ```
-ANA-vet/
+Vai-Vet/
 ├── backend/clinica-vet-backend     → API REST (Node + Express 5 + MySQL)
 │   ├── index.js                    → bootstrap, CORS, rutas, health, errores
 │   └── src/

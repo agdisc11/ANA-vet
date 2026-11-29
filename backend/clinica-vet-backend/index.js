@@ -44,6 +44,8 @@ const corsDelegate = (req, callback) => {
       origin: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
+      // El front lee el nombre del PDF de esta cabecera al descargar reportes
+      exposedHeaders: ['Content-Disposition'],
       credentials: true,
     });
   } else {

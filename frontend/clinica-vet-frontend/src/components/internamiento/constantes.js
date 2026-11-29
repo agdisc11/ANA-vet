@@ -1,3 +1,5 @@
+import { fechaCorta } from '../../lib/formato';
+
 // ─────────────────────────────────────────────────────────────
 // Constantes del módulo Internamiento (espejo del dominio del backend:
 // src/domain/EpisodioClinico.js). Si cambias la máquina de estados allá,
@@ -106,4 +108,4 @@ export const EMOJI_ESPECIE = {
   Perro: '', Gato: '', Conejo: '', Ave: '', Reptil: '', Caballo: '',
 };
 
-export const fmtFecha = (d) => (d ? new Date(d).toLocaleDateString('es-MX') : '—');
+export const fmtFecha = (d) => fechaCorta(d);

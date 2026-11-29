@@ -376,4 +376,4 @@ Cuando algo no funciona:
 
 **Último actualizado:** Mayo 2026
 **Versión:** 1.0
-**Contacto:** Sistema ANA Veterinaria
+**Contacto:** Sistema Vai-Veterinaria

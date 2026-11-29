@@ -1,4 +1,4 @@
--- Datos de referencia GLOBALES de ANA-vet (no son de ninguna clínica).
+-- Datos de referencia GLOBALES de Vai-Vet (no son de ninguna clínica).
 -- Los consumen las calculadoras de Farmacia y Toxicología: sin esto
 -- esas pantallas salen vacías.
 --

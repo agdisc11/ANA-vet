@@ -6,6 +6,7 @@ import CarnetCompartir from '../components/CarnetCompartir';
 import { usePaciente } from '../hooks/usePacientes';
 import { useVacunasPorPaciente, useCrearVacuna } from '../hooks/useClinico';
 import { mensajeError } from '../lib/queryClient';
+import { fechaCorta } from '../lib/formato';
 
 const EMPTY = { nombre: '', fecha_aplicacion: '', proxima_dosis: '', lote: '', fabricante: '', via_administracion: '', dosis: '', observaciones: '' };
 
@@ -15,7 +16,7 @@ const diasHasta = (proxima) => {
   const p = new Date(proxima); p.setHours(0, 0, 0, 0);
   return Math.ceil((p - hoy) / 86_400_000);
 };
-const fmt = (d) => (d ? new Date(d).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' }) : '—');
+const fmt = (d) => fechaCorta(d);
 
 function ProximaBadge({ proxima }) {
   const diff = diasHasta(proxima);
@@ -116,7 +117,7 @@ export default function Vacunas() {
         footer={
           <>
             <button onClick={guardar} disabled={crearVacuna.isPending || !form.nombre.trim()} className="btn-success disabled:opacity-50">
-              {crearVacuna.isPending ? 'Guardando...' : 'Guardar vacuna'}
+              {crearVacuna.isPending ? 'Guardando…' : 'Guardar vacuna'}
             </button>
             <button onClick={() => setMostrarForm(false)} className="btn-secondary">Cancelar</button>
           </>

@@ -5,12 +5,13 @@ import { reportsService } from '../services/reportsService';
 import { PageHeader } from '../components/ui';
 
 const reportes = [
-  { tipo: 'general', label: 'Reporte general', desc: 'Resumen de toda la clínica: tutores, pacientes y procedimientos' },
-  { tipo: 'pacientes', label: 'Pacientes', desc: 'Listado de animales registrados con su tutor' },
-  { tipo: 'consultas', label: 'Consultas', desc: 'Historial de consultas con motivo y diagnóstico' },
-  { tipo: 'hospitalizaciones', label: 'Hospitalizaciones', desc: 'Ingresos, estancias y altas' },
-  { tipo: 'cirugias', label: 'Cirugías', desc: 'Procedimientos quirúrgicos y personal a cargo' },
-  { tipo: 'vacunas', label: 'Vacunas', desc: 'Aplicaciones y próximos refuerzos' },
+  { tipo: 'general', label: 'Resumen de la clínica', desc: 'Totales de pacientes, consultas e internamiento, más internados ahora y vacunas vencidas' },
+  { tipo: 'pacientes', label: 'Pacientes', desc: 'Especie, raza, sexo y edad de cada animal, con su tutor y teléfono' },
+  { tipo: 'tutores', label: 'Tutores', desc: 'Contacto, número de pacientes y estatus de cada tutor' },
+  { tipo: 'consultas', label: 'Consultas', desc: 'Fecha, motivo, diagnóstico y veterinario de cada consulta' },
+  { tipo: 'hospitalizaciones', label: 'Hospitalizaciones', desc: 'Ingreso, alta y estado de cada hospitalización' },
+  { tipo: 'cirugias', label: 'Cirugías', desc: 'Procedimiento, fecha y estado de cada cirugía' },
+  { tipo: 'vacunas', label: 'Vacunas aplicadas', desc: 'Lote y próxima dosis de cada aplicación; las vencidas salen marcadas' },
 ];
 
 const statLabels = { tutores: 'Tutores', pacientes: 'Pacientes', consultas: 'Consultas', hospitalizaciones: 'Hospitalizaciones', cirugias: 'Cirugías', vacunas: 'Vacunas' };

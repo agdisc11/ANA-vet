@@ -2,8 +2,9 @@ import { useNavigate } from 'react-router-dom';
 import { PageHeader, SearchInput, DataTable, Pagination } from '../components/ui';
 import { useClientTable } from '../hooks/useClientTable';
 import { useVacunas } from '../hooks/useClinico';
+import { fechaCorta } from '../lib/formato';
 
-const fmt = (d) => (d ? new Date(d).toLocaleDateString('es-MX') : '—');
+const fmt = (d) => fechaCorta(d);
 
 function ProximaBadge({ proxima }) {
   if (!proxima) return '—';

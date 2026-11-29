@@ -1,6 +1,6 @@
-# 🗄️ Documentación Completa de la Base de Datos — ANA-vet
+# 🗄️ Documentación Completa de la Base de Datos — Vai-Vet
 
-**Sistema:** ANA-vet — Clínica Veterinaria SaaS Multi-tenant  
+**Sistema:** Vai-Vet — Clínica Veterinaria SaaS Multi-tenant  
 **Motor:** MySQL / MariaDB 10.4 · InnoDB · utf8mb4_general_ci  
 **Versión del esquema:** v3.0 (Mayo 2026)  
 **Archivos fuente:** `schema.sql`, `migration_saas.sql`, `migration_empleados_medicos.sql`, `migration_recibos.sql`
@@ -1541,5 +1541,5 @@ VALUES (1, 'Especialista en Dermatología', 'Acceso a expedientes y consultas de
 ---
 
 *Documentación generada el 19 de Mayo de 2026*  
-*Sistema: ANA-vet v3.0 — Clínica Veterinaria SaaS Multi-tenant*  
+*Sistema: Vai-Vet v3.0 — Clínica Veterinaria SaaS Multi-tenant*  
 *Stack: React 18 · Node.js/Express · MySQL/MariaDB 10.4*

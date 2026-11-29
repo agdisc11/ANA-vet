@@ -4,7 +4,7 @@ const { ValidationError } = require('../errors/ApiError');
  * Entidad de dominio Empleado.
  *
  * Incluye la lógica PURA de generación de correo corporativo
- * (nombre.apellido@anavet-<clinica>.com) que antes vivía enredada con
+ * (nombre.apellido@vaivet-<clinica>.com) que antes vivía enredada con
  * callbacks de MySQL en la ruta: aquí es una función determinista y
  * testeable; el repositorio solo aporta la lista de correos existentes.
  */
@@ -59,10 +59,10 @@ class Empleado {
   }
 
   static dominioCorreo(clinicaId) {
-    return `@anavet-${clinicaId}.com`;
+    return `@vaivet-${clinicaId}.com`;
   }
 
-  /** primer-nombre.primer-apellido@anavet-<clinica>.com */
+  /** primer-nombre.primer-apellido@vaivet-<clinica>.com */
   static generarCorreoBase(nombre, apellidos, clinicaId) {
     const n = Empleado.limpiarTexto(String(nombre).split(' ')[0]);
     const a = Empleado.limpiarTexto(String(apellidos).split(' ')[0]);
@@ -72,7 +72,7 @@ class Empleado {
   /**
    * Resuelve colisiones agregando sufijo numérico incremental.
    * PURA: recibe los correos ya existentes; no toca la BD.
-   * @param {string} correoBase p.ej. 'ana.lopez@anavet-4.com'
+   * @param {string} correoBase p.ej. 'ana.lopez@vaivet-4.com'
    * @param {string[]} existentes correos que comparten prefijo y dominio
    */
   static resolverCorreoUnico(correoBase, existentes) {

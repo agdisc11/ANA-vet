@@ -118,7 +118,7 @@ Puedes:
 ```
 ═════════════════════════════════════════
      CLÍNICA VETERINARIA
-     Ana Veterinaria
+     Vai-Veterinaria
      [TÍTULO DEL REPORTE]
 ═════════════════════════════════════════
 ```

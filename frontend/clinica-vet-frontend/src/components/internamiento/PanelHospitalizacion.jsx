@@ -10,6 +10,7 @@ import { useEmpleados } from '../../hooks/useAdmin';
 import { mensajeError } from '../../lib/queryClient';
 import SelectorPersonal from './SelectorPersonal';
 import { ESTADO_CONFIG, OPCIONES_ESTADO, ESTADOS } from './constantes';
+import { fechaCorta } from '../../lib/formato';
 
 // Antes vivía en pages/Hospitalizacion.jsx. Ahora es una pestaña del
 // módulo Internamiento, que junta hospitalización y cirugía.
@@ -184,11 +185,11 @@ export default function PanelHospitalizacion({ pacienteId, expedienteId }) {
                   {cfgEstado.label}
                 </span>
                 <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                  Ingreso: {new Date(h.fecha_ingreso).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  Ingreso: {fechaCorta(h.fecha_ingreso)}
                 </p>
                 {h.fecha_alta && (
                   <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Alta: {new Date(h.fecha_alta).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    Alta: {fechaCorta(h.fecha_alta)}
                   </p>
                 )}
                 {h.tipo_alta && (

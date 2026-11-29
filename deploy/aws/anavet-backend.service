@@ -1,4 +1,4 @@
-# Servicio systemd del backend de ANA-vet.
+# Servicio systemd del backend de Vai-Vet.
 #
 # Importa sobre todo en el Learner Lab: cuando la sesión caduca la
 # instancia se detiene, y al reanudarla systemd levanta el backend solo.
@@ -9,7 +9,7 @@
 #   sudo systemctl enable --now anavet-backend
 
 [Unit]
-Description=ANA-vet API (Express)
+Description=Vai-Vet API (Express)
 After=network.target mariadb.service mysqld.service
 Wants=mariadb.service
 

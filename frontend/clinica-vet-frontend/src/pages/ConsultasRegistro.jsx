@@ -4,8 +4,9 @@ import { useToast } from '../context/ToastContext';
 import { PageHeader, SearchInput, DataTable, Pagination } from '../components/ui';
 import { useClientTable } from '../hooks/useClientTable';
 import { useConsultas } from '../hooks/useClinico';
+import { fechaCorta } from '../lib/formato';
 
-const fmt = (d) => (d ? new Date(d).toLocaleDateString('es-MX') : '—');
+const fmt = (d) => fechaCorta(d);
 
 export default function ConsultasRegistro() {
   const navigate = useNavigate();

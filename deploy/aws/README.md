@@ -1,4 +1,4 @@
-# Desplegar ANA-vet en AWS Academy Learner Lab
+# Desplegar Vai-Vet en AWS Academy Learner Lab
 
 Guía para dejar la app corriendo en una sola instancia EC2 y que un
 cliente pueda probarla desde su navegador.

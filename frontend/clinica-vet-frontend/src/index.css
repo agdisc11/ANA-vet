@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * ANA-vet — "Ficha clínica"
+ * Vai-Vet — "Ficha clínica"
  * Superficies planas separadas por líneas de 1px, sin degradados ni halos.
  * La paleta vive en tailwind.config.cjs; aquí solo los componentes base.
  */

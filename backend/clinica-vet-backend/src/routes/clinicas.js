@@ -19,6 +19,9 @@ function crearRouterClinicas({ clinicasController }) {
   router.post('/registro', validate(registroClinicaSchema), clinicasController.registro);
   router.post('/login', validate(loginSchema), clinicasController.login);
 
+  // Membrete: nombre y contacto para encabezar recibos y carnets. Lo pide
+  // cualquier usuario de la clínica (recepción también cobra e imprime).
+  router.get('/membrete', authMiddleware, clinicasController.membrete);
   router.get('/perfil', authMiddleware, soloClinica, clinicasController.perfil);
   router.put('/perfil', authMiddleware, soloClinica, validate(actualizarPerfilSchema), clinicasController.actualizarPerfil);
   router.put('/cambiar-password', authMiddleware, soloClinica, validate(cambiarPasswordSchema), clinicasController.cambiarPassword);

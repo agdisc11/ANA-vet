@@ -7,6 +7,7 @@ import { usePaciente } from '../hooks/usePacientes';
 import { useExpedientes, useCrearExpediente } from '../hooks/useClinico';
 import { reportsService } from '../services/reportsService';
 import { mensajeError } from '../lib/queryClient';
+import { fechaLarga } from '../lib/formato';
 
 function InfoItem({ label, value }) {
   if (!value) return null;
@@ -130,7 +131,7 @@ export default function Expediente() {
         footer={
           <>
             <button onClick={guardar} disabled={crearExpediente.isPending} className="btn-success disabled:opacity-50">
-              {crearExpediente.isPending ? 'Creando...' : 'Crear expediente'}
+              {crearExpediente.isPending ? 'Creando…' : 'Crear expediente'}
             </button>
             <button onClick={() => setMostrarForm(false)} className="btn-secondary">Cancelar</button>
           </>
@@ -146,7 +147,7 @@ export default function Expediente() {
           <div key={e.id} className="card flex flex-wrap items-center justify-between gap-4 px-5 py-4">
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">Expediente {e.id}</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Abierto el {e.fecha_apertura ? new Date(e.fecha_apertura).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Abierto el {fechaLarga(e.fecha_apertura)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => navigate(`/consulta/${pacienteId}/${e.id}`)} className="btn-secondary py-1.5">

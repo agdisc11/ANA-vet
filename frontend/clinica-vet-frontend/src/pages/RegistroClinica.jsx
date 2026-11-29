@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { mensajeError } from '../lib/queryClient';
@@ -11,6 +11,7 @@ import AuthLayout, { AvisoAcceso } from '../components/AuthLayout';
 
 export default function RegistroClinica() {
   const navigate = useNavigate();
+  useEffect(() => { document.title = 'Registra tu clínica | Vai-Vet'; }, []);
 
   const [nombre,    setNombre]    = useState('');
   const [email,     setEmail]     = useState('');

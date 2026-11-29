@@ -5,6 +5,7 @@ import { PageHeader, FormPanel, FormField } from '../components/ui';
 import { useConsultasPorExpediente, useCrearConsulta } from '../hooks/useClinico';
 import { useEmpleados } from '../hooks/useAdmin';
 import { mensajeError } from '../lib/queryClient';
+import { fechaLarga } from '../lib/formato';
 
 const CAMPOS = [
   { key: 'motivo', label: 'Motivo de consulta' },
@@ -86,7 +87,7 @@ export default function Consulta() {
         footer={
           <>
             <button onClick={guardar} disabled={crearConsulta.isPending} className="btn-success disabled:opacity-50">
-              {crearConsulta.isPending ? 'Guardando...' : 'Guardar consulta'}
+              {crearConsulta.isPending ? 'Guardando…' : 'Guardar consulta'}
             </button>
             <button onClick={() => setMostrarForm(false)} className="btn-secondary">Cancelar</button>
           </>
@@ -118,7 +119,7 @@ export default function Consulta() {
             <div className="flex items-center gap-2 mb-4">
               <div className="w-2 h-2 rounded-full bg-violet-500" />
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                {new Date(c.fecha).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}
+                {fechaLarga(c.fecha)}
               </p>
               {c.empleado_nombre && (
                 <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 text-xs font-medium">

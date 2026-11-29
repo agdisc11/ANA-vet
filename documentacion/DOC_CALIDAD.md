@@ -1,11 +1,11 @@
 # DOC_CALIDAD.md — Calidad de Software
-## Proyecto ANA-VET · Sistema SaaS Veterinario
+## Proyecto Vai-Vet · Sistema SaaS Veterinario
 
 ---
 
 ## 1. Introducción
 
-Este documento analiza las prácticas de calidad de software implementadas en ANA-VET, incluyendo seguridad, manejo de errores, refactorización, buenas prácticas de código y métricas de calidad. Todo el análisis está basado en el código fuente real del proyecto.
+Este documento analiza las prácticas de calidad de software implementadas en Vai-Vet, incluyendo seguridad, manejo de errores, refactorización, buenas prácticas de código y métricas de calidad. Todo el análisis está basado en el código fuente real del proyecto.
 
 ---
 
@@ -399,7 +399,7 @@ try {
 
 El sistema usa códigos HTTP apropiados para cada situación:
 
-| Código | Uso en ANA-VET |
+| Código | Uso en Vai-Vet |
 |--------|---------------|
 | `200 OK` | Operación exitosa (GET, PUT) |
 | `201 Created` | Recurso creado exitosamente (POST) |
@@ -1036,4 +1036,4 @@ function loadSession() {
 
 ---
 
-*Documentación generada a partir del código fuente del proyecto ANA-VET · Mayo 2026*
+*Documentación generada a partir del código fuente del proyecto Vai-Vet · Mayo 2026*

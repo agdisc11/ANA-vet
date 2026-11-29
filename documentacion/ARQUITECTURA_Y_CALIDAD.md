@@ -220,7 +220,7 @@ CREATE INDEX idx_fecha ON consultas(fecha);
 ## 📁 Estructura del Proyecto
 
 ```
-ANA-vet/
+Vai-Vet/
 ├── backend/
 │   └── clinica-vet-backend/
 │       ├── index.js

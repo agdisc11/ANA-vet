@@ -12,7 +12,7 @@ export default function AuthLayout({ children }) {
     <div className="h-screen overflow-y-auto bg-slate-50 dark:bg-slate-950 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <aside className="relative hidden overflow-hidden border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex lg:flex-col">
         <div className="px-12 pt-12">
-          <p className="text-lg font-bold text-slate-900 dark:text-white">ANA-vet</p>
+          <p className="text-lg font-bold text-slate-900 dark:text-white">Vai-Vet</p>
           <p className="mt-10 max-w-sm text-[2rem] font-bold leading-[1.15] tracking-tight text-slate-900 dark:text-white">
             La agenda, los expedientes y el internamiento de tu clínica en un mismo lugar.
           </p>
@@ -22,7 +22,7 @@ export default function AuthLayout({ children }) {
         </div>
         <img
           src={logoClinica}
-          alt="Ilustración de un chihuahua, logotipo de ANA-vet"
+          alt="Ilustración de un chihuahua, logotipo de Vai-Vet"
           className="pointer-events-none mt-auto w-[78%] max-w-[560px] self-end select-none dark:opacity-90"
         />
       </aside>
@@ -32,7 +32,7 @@ export default function AuthLayout({ children }) {
           {/* Marca compacta: solo en pantallas sin la columna ilustrada */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <img src={logoClinica} alt="" className="h-12 w-12 rounded-lg bg-white object-cover object-top" />
-            <p className="text-lg font-bold text-slate-900 dark:text-white">ANA-vet</p>
+            <p className="text-lg font-bold text-slate-900 dark:text-white">Vai-Vet</p>
           </div>
           {children}
         </div>

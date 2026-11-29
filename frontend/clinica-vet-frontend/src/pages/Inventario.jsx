@@ -4,6 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { PageHeader, DataTable, Modal, FormField } from '../components/ui';
 import { useProductos, useSolicitudesReabastecimiento, useCrearProducto, useActualizarProducto, useReabastecer } from '../hooks/useAdmin';
 import { mensajeError } from '../lib/queryClient';
+import { fechaCorta, dinero } from '../lib/formato';
 
 // ─────────────────────────────────────────────────────────────
 // Inventario — Vista diferenciada por rol
@@ -94,7 +95,7 @@ export default function Inventario() {
     { header: 'Stock', cell: (p) => <StockBadge p={p} /> },
     { header: 'Stock mín.', className: 'text-slate-500 dark:text-slate-400', cell: (p) => p.stock_minimo != null ? `${p.stock_minimo} ${p.unidad || 'uds'}` : '—' },
     ...(esClinica ? [
-      { header: 'Precio', className: 'text-slate-700 dark:text-slate-300 font-medium', cell: (p) => p.precio != null ? `$${Number(p.precio).toFixed(2)}` : '—' },
+      { header: 'Precio', className: 'text-slate-700 dark:text-slate-300 font-medium', cell: (p) => p.precio != null ? dinero(p.precio) : '—' },
       {
         header: 'Acciones', align: 'center', stopPropagation: true,
         cell: (p) => (
@@ -110,7 +111,7 @@ export default function Inventario() {
     { header: 'Producto', className: 'font-medium text-slate-900 dark:text-slate-100', cell: (s) => s.producto_nombre },
     { header: 'Notas', className: 'text-slate-500 dark:text-slate-400', cell: (s) => s.notas || '—' },
     { header: 'Solicitado por', className: 'text-slate-500 dark:text-slate-400', cell: (s) => s.solicitado_por || 'Administrador' },
-    { header: 'Fecha', className: 'text-slate-400 dark:text-slate-500 text-xs', cell: (s) => s.creado_en ? new Date(s.creado_en).toLocaleDateString('es-MX') : '—' },
+    { header: 'Fecha', className: 'text-slate-400 dark:text-slate-500 text-xs', cell: (s) => fechaCorta(s.creado_en) },
   ];
 
   if (isError) {
@@ -160,7 +161,7 @@ export default function Inventario() {
       {!esClinica && (
         <button
           onClick={() => setModalSolicitud(true)}
-          className="fixed bottom-8 right-8 flex items-center gap-2 px-5 py-3 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-2xl shadow-lg transition-colors z-40"
+          className="btn-primary fixed bottom-8 right-8 shadow-lg z-40"
         >
           Solicitar reabastecimiento
         </button>

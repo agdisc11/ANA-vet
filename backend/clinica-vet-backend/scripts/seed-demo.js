@@ -226,7 +226,7 @@ function correoEmpleado(nombre, apellidos, dominio) {
 }
 
 async function main() {
-  log(`ANA-vet · seed de datos demo`);
+  log(`Vai-Vet · seed de datos demo`);
   log(`  API:     ${API_BASE}`);
   log(`  Clínica: ${CLINICA_NOMBRE} <${CLINICA_EMAIL}>`);
 

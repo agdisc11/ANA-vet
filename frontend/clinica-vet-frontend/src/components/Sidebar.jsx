@@ -119,7 +119,7 @@ export default function Sidebar({
           <div className="flex items-center gap-2.5 min-w-0">
             <img src={logoClinica} alt="" className="h-10 w-10 flex-shrink-0 rounded-lg bg-amber-50 object-cover object-top dark:bg-slate-800" />
             <div className="min-w-0">
-              <p className="text-[15px] font-bold leading-tight text-slate-900 dark:text-white">ANA-vet</p>
+              <p className="text-[15px] font-bold leading-tight text-slate-900 dark:text-white">Vai-Vet</p>
               {/* El rol explica por qué el menú se ve distinto en cada equipo */}
               <p className="truncate text-xs text-slate-500 dark:text-slate-400">{rol || 'Sistema veterinario'}</p>
             </div>

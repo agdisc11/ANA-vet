@@ -1,5 +1,5 @@
 /**
- * Tokens de diseño de ANA-vet — dirección "Ficha clínica".
+ * Tokens de diseño de Vai-Vet — dirección "Ficha clínica".
  *
  * En vez de reescribir ~1,700 clases a mano, las familias de color que ya
  * usa el código se REDEFINEN aquí con la paleta nueva:

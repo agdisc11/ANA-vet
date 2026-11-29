@@ -1,4 +1,4 @@
-# Fase 4 — Innovación (lo que pone a ANA-vet POR ENCIMA de la competencia)
+# Fase 4 — Innovación (lo que pone a Vai-Vet POR ENCIMA de la competencia)
 
 > Plan de arranque. Las Fases 1-3 están completas (ver ARQUITECTURA_SOLID.md,
 > FRONTEND_FASE2.md, FASE3_FEATURES.md). Este documento es el mapa para

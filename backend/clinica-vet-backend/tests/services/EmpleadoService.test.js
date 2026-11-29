@@ -20,7 +20,7 @@ const empleadoFila = {
   rol_nombre: 'Veterinario',
   nombre: 'Sofía',
   apellidos: 'Ramírez',
-  email: 'sofia.ramirez@anavet-4.com',
+  email: 'sofia.ramirez@vaivet-4.com',
   telefono: null,
   activo: 1,
   password_hash: 'hash(secreto)',
@@ -60,7 +60,7 @@ beforeEach(() => jest.clearAllMocks());
 describe('EmpleadoService.login', () => {
   test('devuelve el contrato de sesión de empleado', async () => {
     const { service } = crearFakes();
-    const sesion = await service.login({ email: 'sofia.ramirez@anavet-4.com', password: 'secreto' });
+    const sesion = await service.login({ email: 'sofia.ramirez@vaivet-4.com', password: 'secreto' });
 
     expect(sesion.token).toBe('token-empleado-10');
     expect(sesion.tipo).toBe('empleado');
@@ -95,7 +95,7 @@ describe('EmpleadoService.crear', () => {
 
   test('generar_correo: correo corporativo único + password temporal', async () => {
     const { service, empleadoRepository } = crearFakes({
-      emailsExistentes: ['ana.perez@anavet-4.com'],
+      emailsExistentes: ['ana.perez@vaivet-4.com'],
     });
     const resultado = await service.crear(
       { nombre: 'Ana', apellidos: 'Pérez', rol_id: 800, generar_correo: true },
@@ -104,8 +104,8 @@ describe('EmpleadoService.crear', () => {
 
     expect(resultado).toEqual({
       empleado_id: 21,
-      correo_generado: 'ana.perez1@anavet-4.com',
-      email: 'ana.perez1@anavet-4.com',
+      correo_generado: 'ana.perez1@vaivet-4.com',
+      email: 'ana.perez1@vaivet-4.com',
       password_temporal: 'Temp1234!',
     });
     const [clinicaId, datos] = empleadoRepository.insert.mock.calls[0];

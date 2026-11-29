@@ -1,5 +1,5 @@
 # DOC_BASE_DATOS.md — Documentación de Base de Datos
-## Proyecto ANA-VET · Sistema SaaS Veterinario
+## Proyecto Vai-Vet · Sistema SaaS Veterinario
 
 ---
 
@@ -680,4 +680,4 @@ SELECT id FROM expediente WHERE id = ? AND clinica_id = ?
 
 ---
 
-*Documentación generada automáticamente a partir del código fuente del proyecto ANA-VET · Mayo 2026*
+*Documentación generada automáticamente a partir del código fuente del proyecto Vai-Vet · Mayo 2026*

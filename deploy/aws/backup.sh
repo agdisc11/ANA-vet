@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Respaldo de la base de datos de ANA-vet.
+# Respaldo de la base de datos de Vai-Vet.
 #
 # Lo dispara a diario el timer de systemd (anavet-backup.timer), pero
 # también se puede correr a mano:  sudo bash deploy/aws/backup.sh

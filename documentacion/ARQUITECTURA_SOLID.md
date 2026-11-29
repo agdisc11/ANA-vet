@@ -1,4 +1,4 @@
-# Arquitectura en capas (POO + SOLID) — Backend ANA-vet
+# Arquitectura en capas (POO + SOLID) — Backend Vai-Vet
 
 > **Estado: MIGRACIÓN COMPLETA (2026-07-20).** Los 18 módulos del backend están
 > en la arquitectura en capas: no queda SQL en rutas ni handlers con callbacks.
@@ -18,7 +18,7 @@
 > (única definición del payload JWT de cada tipo de sesión). Los servicios
 > ClinicaService/EmpleadoService las reciben por constructor, así los tests
 > corren sin criptografía real. La generación del correo corporativo
-> (nombre.apellido@anavet-N.com con resolución de colisiones) es lógica PURA
+> (nombre.apellido@vaivet-N.com con resolución de colisiones) es lógica PURA
 > en `domain/Empleado.js`. Los roles semilla viven en `domain/Clinica.js`
 > (ROLES_DEFAULT) — si cambian, actualizar también `auth/permisos.js`.
 >

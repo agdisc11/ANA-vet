@@ -27,5 +27,5 @@ chown ec2-user:ec2-user /home/ec2-user/setup-ec2.sh
 runuser -l ec2-user -c "bash /home/ec2-user/setup-ec2.sh"
 
 echo "─────────────────────────────────────────────"
-echo " ANA-vet aprovisionado por cloud-init"
+echo " Vai-Vet aprovisionado por cloud-init"
 echo "─────────────────────────────────────────────"

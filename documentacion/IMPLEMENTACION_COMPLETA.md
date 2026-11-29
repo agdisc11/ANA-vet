@@ -342,4 +342,4 @@ Para más información sobre:
 **Versión:** 1.0
 **Estado:** ✅ COMPLETADO Y VERIFICADO
 
-## 🙏 Gracias por usar el Sistema de Generador de PDFs de ANA Veterinaria
+## 🙏 Gracias por usar el Sistema de Generador de PDFs de Vai-Veterinaria

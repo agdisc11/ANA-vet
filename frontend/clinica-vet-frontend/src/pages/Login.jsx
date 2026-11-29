@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout, { AvisoAcceso } from '../components/AuthLayout';
 
 // ─────────────────────────────────────────────────────────────
-// Login — inicio de sesión doble (ANA-vet)
+// Login — inicio de sesión doble (Vai-Vet)
 //   Clínica:  la cuenta administradora
 //   Personal: veterinarios, recepción y auxiliares
 // ─────────────────────────────────────────────────────────────
@@ -30,6 +30,7 @@ const tabMeta = {
 export default function Login() {
   const { loginClinica, loginEmpleado } = useAuth();
   const navigate = useNavigate();
+  useEffect(() => { document.title = 'Inicia sesión | Vai-Vet'; }, []);
 
   const location = useLocation();
   const successMsg = location.state?.successMsg || '';

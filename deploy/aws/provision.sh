@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Crea en AWS toda la infraestructura de la demo de ANA-vet:
+# Crea en AWS toda la infraestructura de la demo de Vai-Vet:
 # security group, instancia EC2, Elastic IP y provisión automática.
 #
 #   bash deploy/aws/provision.sh
@@ -59,7 +59,7 @@ SG=$(aws_ ec2 describe-security-groups \
 if [[ "$SG" == "None" || -z "$SG" ]]; then
   SG=$(aws_ ec2 create-security-group \
     --group-name "$SG_NOMBRE" \
-    --description "ANA-vet demo: HTTP publico, SSH restringido" \
+    --description "Vai-Vet demo: HTTP publico, SSH restringido" \
     --vpc-id "$VPC" --query 'GroupId')
   info "Creado: $SG"
 else
@@ -178,7 +178,7 @@ fi
 cat <<RESUMEN
 
 $(echo -e "\033[1;32m═══════════════════════════════════════════════\033[0m")
-  ANA-vet
+  Vai-Vet
   URL:       $(echo -e "\033[1;36mhttp://$EIP\033[0m")
   API:       $(echo -e "$SALUD")
   Instancia: $ID

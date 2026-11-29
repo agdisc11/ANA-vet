@@ -596,15 +596,15 @@ function CMPSScore() {
                 <span className="text-xl font-semibold ml-2 opacity-70">/ {maxScore}</span>
               </p>
             </div>
-            <div className={`text-5xl ${requiereRescate ? 'animate-pulse' : ''}`}>
-              {requiereRescate ? '' : ''}
-            </div>
+            <span className={requiereRescate ? 'badge-red' : 'badge-green'}>
+              {requiereRescate ? 'Requiere rescate' : 'Dolor controlado'}
+            </span>
           </div>
 
           {requiereRescate ? (
             <div className="rounded-xl bg-red-100 dark:bg-red-900/40 border border-red-300 dark:border-red-700 p-4">
               <p className="text-sm font-extrabold text-red-800 dark:text-red-200">
-                RESCATE ANALGÉSICO INMEDIATO REQUERIDO
+                Rescate analgésico inmediato
               </p>
               <p className="text-xs text-red-700 dark:text-red-300 mt-1">
                 Score {scoreTotal} ≥ umbral {umbral} ({hayFractura ? 'con fractura' : 'sin fractura'}).

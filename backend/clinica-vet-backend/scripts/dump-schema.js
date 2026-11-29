@@ -50,7 +50,7 @@ const regla = (etiqueta, ancho = 56) =>
 
 async function generarEsquema(tablas) {
   const lineas = [
-    '-- Esquema de ANA-vet — GENERADO desde la base de datos viva.',
+    '-- Esquema de Vai-Vet — GENERADO desde la base de datos viva.',
     '-- No editar a mano: regenerar con `node scripts/dump-schema.js`.',
     '--',
     '-- OJO: "Base de datos/253582.sql" es el documento de DISEÑO y NO',
@@ -80,7 +80,7 @@ async function generarEsquema(tablas) {
 
 async function generarSeed() {
   const lineas = [
-    '-- Datos de referencia GLOBALES de ANA-vet (no son de ninguna clínica).',
+    '-- Datos de referencia GLOBALES de Vai-Vet (no son de ninguna clínica).',
     '-- Los consumen las calculadoras de Farmacia y Toxicología: sin esto',
     '-- esas pantallas salen vacías.',
     '--',

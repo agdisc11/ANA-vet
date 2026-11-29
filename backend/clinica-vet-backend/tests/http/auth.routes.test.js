@@ -24,7 +24,7 @@ function crearEmpleadoServiceFake() {
     login: jest.fn(async () => ({ token: 't', tipo: 'empleado', empleado: { id: 10 } })),
     listar: jest.fn(async () => [{ id: 10, nombre: 'Sofía' }]),
     obtener: jest.fn(async () => ({ id: 10 })),
-    crear: jest.fn(async () => ({ empleado_id: 21, correo_generado: 'a.b@anavet-4.com', email: 'a.b@anavet-4.com', password_temporal: 'Temp1234!' })),
+    crear: jest.fn(async () => ({ empleado_id: 21, correo_generado: 'a.b@vaivet-4.com', email: 'a.b@vaivet-4.com', password_temporal: 'Temp1234!' })),
     actualizar: jest.fn(async () => undefined),
     cambiarPassword: jest.fn(async () => undefined),
     eliminar: jest.fn(async () => undefined),
@@ -127,8 +127,8 @@ describe('Autorización de gestión de empleados', () => {
     expect(res.body).toEqual({
       mensaje: 'Empleado registrado exitosamente',
       empleado_id: 21,
-      correo_generado: 'a.b@anavet-4.com',
-      email: 'a.b@anavet-4.com',
+      correo_generado: 'a.b@vaivet-4.com',
+      email: 'a.b@vaivet-4.com',
       password_temporal: 'Temp1234!',
     });
     const [dto] = empleadoService.crear.mock.calls[0];

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { carnetService } from '../services/carnetService';
+import { fechaCorta } from '../lib/formato';
 
 // ─────────────────────────────────────────────────────────────
 // Carnet de vacunación PÚBLICO (Fase 3.5)
@@ -10,12 +11,7 @@ import { carnetService } from '../services/carnetService';
 
 const EMOJI = { Perro: '', Gato: '', Conejo: '', Ave: '', Reptil: '', Caballo: '' };
 
-const fmt = (d) => {
-  if (!d) return '—';
-  const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
-  const f = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(d);
-  return Number.isNaN(f.getTime()) ? '—' : f.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
-};
+const fmt = (d) => fechaCorta(d);
 
 function estadoDosis(proxima) {
   if (!proxima) return null;
@@ -153,7 +149,7 @@ export default function CarnetPublico() {
         </section>
 
         <p className="text-center text-[11px] text-slate-400 pb-4">
-          Documento informativo generado por ANA-vet · No sustituye el expediente clínico oficial.
+          Documento informativo generado por Vai-Vet · No sustituye el expediente clínico oficial.
         </p>
       </div>
     </div>

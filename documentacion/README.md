@@ -1,4 +1,4 @@
-# 🐾 ANA-vet — Sistema de Gestión Veterinaria SaaS
+# 🐾 Vai-Vet — Sistema de Gestión Veterinaria SaaS
 
 > **v3.0 — Arquitectura Multi-tenant Enterprise**  
 > Proyecto Integrador · Desarrollo de Aplicaciones Web · Base de Datos · Calidad de Software
@@ -24,7 +24,7 @@ Sistema clínico veterinario **full-stack** construido con **React + Node.js + M
 
 ## 🏢 Arquitectura SaaS Multi-tenant
 
-ANA-vet opera como plataforma **multi-tenant**: cada clínica tiene sus datos completamente aislados mediante `clinica_id` propagado en cada consulta SQL y validado en cada request a través del **JWT**. No existe fuga de datos entre organizaciones.
+Vai-Vet opera como plataforma **multi-tenant**: cada clínica tiene sus datos completamente aislados mediante `clinica_id` propagado en cada consulta SQL y validado en cada request a través del **JWT**. No existe fuga de datos entre organizaciones.
 
 ```
 Request → authMiddleware (verifica JWT, extrae clinica_id)
@@ -106,7 +106,7 @@ Módulo de soporte para decisiones médicas en tiempo real con **10 categorías 
 ## 🗄️ Estructura del Proyecto
 
 ```
-ANA-vet/
+Vai-Vet/
 ├── backend/
 │   └── clinica-vet-backend/
 │       ├── index.js                         # Servidor Express, rutas, middlewares globales
@@ -444,4 +444,4 @@ MIT — Uso libre para clínicas veterinarias.
 
 ---
 
-*Desarrollado con ❤️ para la medicina veterinaria · ANA-vet © 2026*
+*Desarrollado con ❤️ para la medicina veterinaria · Vai-Vet © 2026*

@@ -1,6 +1,6 @@
 # 🧮 Documentación Técnica — Módulo de Calculadoras Clínicas
 
-**ANA-vet · Sistema de Gestión Veterinaria**  
+**Vai-Vet · Sistema de Gestión Veterinaria**  
 **Versión:** 3.0 (Refinamiento Clínico Masivo)  
 **Estado:** ✅ 100% Operativo — 10 categorías activas  
 **Stack:** React 18 · Node.js/Express · MySQL (MariaDB 10.4) · Tailwind CSS  
@@ -605,7 +605,7 @@ Editar `CLINICAL_CONSTANTS` en `Conversiones.js`:
 
 ---
 
-> **Aviso legal:** Las fórmulas, valores de referencia y protocolos incluidos en este módulo son de uso clínico orientativo. Deben ser validados por un médico veterinario colegiado antes de su aplicación en pacientes reales. ANA-vet no se responsabiliza por decisiones clínicas tomadas exclusivamente con base en los resultados de estas herramientas.
+> **Aviso legal:** Las fórmulas, valores de referencia y protocolos incluidos en este módulo son de uso clínico orientativo. Deben ser validados por un médico veterinario colegiado antes de su aplicación en pacientes reales. Vai-Vet no se responsabiliza por decisiones clínicas tomadas exclusivamente con base en los resultados de estas herramientas.
 
 ---
 
