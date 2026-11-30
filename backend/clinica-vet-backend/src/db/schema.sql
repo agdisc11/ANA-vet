@@ -390,6 +390,23 @@ CREATE TABLE IF NOT EXISTS `recordatorio_enviado` (
   CONSTRAINT `fk_recordatorio_paciente` FOREIGN KEY (`paciente_id`) REFERENCES `paciente` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- ── recuperacion_password ──────────────────────────────────
+CREATE TABLE IF NOT EXISTS `recuperacion_password` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `tipo` varchar(10) COLLATE utf8mb4_general_ci NOT NULL COMMENT 'clinica | empleado',
+  `usuario_id` int NOT NULL COMMENT 'clinicas.id o empleados.id según tipo',
+  `clinica_id` int NOT NULL,
+  `token_hash` char(64) COLLATE utf8mb4_general_ci NOT NULL,
+  `expira_en` datetime NOT NULL,
+  `usado_en` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_recuperacion_token` (`token_hash`),
+  KEY `idx_recuperacion_usuario` (`tipo`,`usuario_id`),
+  KEY `fk_recuperacion_clinica` (`clinica_id`),
+  CONSTRAINT `fk_recuperacion_clinica` FOREIGN KEY (`clinica_id`) REFERENCES `clinicas` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- ── roles ───────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS `roles` (
   `id` int NOT NULL AUTO_INCREMENT,

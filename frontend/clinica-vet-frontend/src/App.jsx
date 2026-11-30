@@ -20,6 +20,8 @@ import { PERMISOS } from './auth/permisos';
 import NotFound from './pages/NotFound';
 import Login from './pages/Login';
 import RegistroClinica from './pages/RegistroClinica';
+import RecuperarPassword from './pages/RecuperarPassword';
+import RestablecerPassword from './pages/RestablecerPassword';
 // Carnet público: sin sesión ni layout de la app (lo abre el tutor desde el QR)
 const CarnetPublico = lazy(() => import('./pages/CarnetPublico'));
 // Documentos legales: públicos, se pueden leer con o sin sesión
@@ -302,6 +304,10 @@ function AppRouter() {
           </Suspense>
         }
       />
+
+      {/* Olvidé mi contraseña: pedir el enlace y usarlo */}
+      <Route path="/recuperar" element={<PublicRoute><RecuperarPassword /></PublicRoute>} />
+      <Route path="/restablecer" element={<RestablecerPassword />} />
 
       {/* Términos y aviso de privacidad: públicos, con o sin sesión */}
       <Route path="/terminos" element={<Suspense fallback={<PageLoader />}><Terminos /></Suspense>} />

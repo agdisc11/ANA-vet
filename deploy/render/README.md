@@ -80,7 +80,24 @@ node scripts/restaurar.js /tmp/vaivet_....sql.gz        # dice qué haría
 node scripts/restaurar.js /tmp/vaivet_....sql.gz --si   # reemplaza las tablas
 ```
 
-## 5. Cobro con tarjeta (cuando estés listo)
+## 5. Correo para "olvidé mi contraseña"
+
+Vai-Vet manda el enlace para elegir una contraseña nueva con Brevo
+(300 correos al día gratis):
+
+1. Crea tu cuenta en https://app.brevo.com.
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: el
+   correo que verán las clínicas como remitente. Brevo te manda un
+   correo para verificarlo.
+3. **SMTP & API → API Keys → Generate a new API key**.
+4. En Render, servicio `vaivet` → **Environment**: `BREVO_API_KEY` (la
+   llave) y `CORREO_REMITENTE` (el correo verificado). Guarda.
+
+Prueba: en la pantalla de inicio de sesión, "¿La olvidaste?" con tu
+correo. Si no llega, revisa spam; con un dominio propio verificado en
+Brevo llegan mejor que desde una dirección de Gmail.
+
+## 6. Cobro con tarjeta (cuando estés listo)
 
 Ver la sección "Planes y pagos" del [README principal](../../README.md).
 El endpoint del webhook es `https://TU-DOMINIO/api/suscripcion/webhook`.

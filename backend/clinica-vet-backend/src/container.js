@@ -2,6 +2,7 @@ const { query, withTransaction } = require('./db/connection');
 const passwords = require('./auth/passwords');
 const tokens = require('./auth/tokens');
 const { crearClienteStripe, verificarWebhook } = require('./billing/stripe');
+const { crearCorreo } = require('./infra/correo');
 
 // ── Repositorios ──────────────────────────────────────────────
 const PacienteRepository = require('./repositories/PacienteRepository');
@@ -27,6 +28,7 @@ const ReporteRepository = require('./repositories/ReporteRepository');
 const RecordatorioRepository = require('./repositories/RecordatorioRepository');
 const CarnetRepository = require('./repositories/CarnetRepository');
 const TratamientoRepository = require('./repositories/TratamientoRepository');
+const RecuperacionRepository = require('./repositories/RecuperacionRepository');
 
 // ── Servicios ─────────────────────────────────────────────────
 const PacienteService = require('./services/PacienteService');
@@ -51,6 +53,7 @@ const CarnetService = require('./services/CarnetService');
 const TratamientoService = require('./services/TratamientoService');
 const BusquedaService = require('./services/BusquedaService');
 const SuscripcionService = require('./services/SuscripcionService');
+const RecuperacionService = require('./services/RecuperacionService');
 
 // ── Controladores ─────────────────────────────────────────────
 const { crearPacientesController } = require('./controllers/pacientesController');
@@ -77,6 +80,7 @@ const { crearCarnetController } = require('./controllers/carnetController');
 const { crearTratamientoController } = require('./controllers/tratamientoController');
 const { crearBuscarController } = require('./controllers/buscarController');
 const { crearSuscripcionController } = require('./controllers/suscripcionController');
+const { crearRecuperacionController } = require('./controllers/recuperacionController');
 
 /**
  * Composition root: ÚNICO lugar donde se conectan las implementaciones
@@ -109,6 +113,7 @@ const recordatorioRepository = new RecordatorioRepository({ query });
 const carnetRepository = new CarnetRepository({ query });
 const tratamientoRepository = new TratamientoRepository({ query });
 const esteticaRepository = new EsteticaRepository({ query });
+const recuperacionRepository = new RecuperacionRepository({ query });
 
 // ── Instancias: servicios ─────────────────────────────────────
 const pacienteService = new PacienteService({ pacienteRepository, tutorRepository });
@@ -125,6 +130,16 @@ const suscripcionService = new SuscripcionService({
     verificarWebhook,
     ventasWhatsapp: process.env.VENTAS_WHATSAPP,
   },
+});
+// Correo transaccional (Brevo). Sin llave: consola en desarrollo, nada en producción.
+const correo = crearCorreo({
+  apiKey: process.env.BREVO_API_KEY,
+  remitente: process.env.CORREO_REMITENTE,
+  remitenteNombre: process.env.CORREO_REMITENTE_NOMBRE || 'Vai-Vet',
+  produccion: process.env.NODE_ENV === 'production',
+});
+const recuperacionService = new RecuperacionService({
+  clinicaRepository, empleadoRepository, recuperacionRepository, passwords, correo,
 });
 const empleadoService = new EmpleadoService({ empleadoRepository, rolRepository, passwords, tokens, suscripcionService });
 const clinicaService = new ClinicaService({ clinicaRepository, passwords, tokens });
@@ -171,6 +186,7 @@ const tratamientoController = crearTratamientoController({ tratamientoService })
 const buscarController = crearBuscarController({ busquedaService });
 const esteticaController = crearEsteticaController({ esteticaService });
 const suscripcionController = crearSuscripcionController({ suscripcionService, appUrl: process.env.APP_URL });
+const recuperacionController = crearRecuperacionController({ recuperacionService, appUrl: process.env.APP_URL });
 
 module.exports = {
   // Repositorios
@@ -186,7 +202,7 @@ module.exports = {
   reciboService, expedienteService, consultaService, hospitalizacionService,
   cirugiaService, internamientoService, vacunaService, rolService, inventarioService,
   servicioCatalogoService, dashboardService, recordatorioService, carnetService,
-  tratamientoService, busquedaService, esteticaService, suscripcionService,
+  tratamientoService, busquedaService, esteticaService, suscripcionService, recuperacionService,
   // Controladores
   pacientesController, citasController, tutoresController, recibosController,
   clinicasController, empleadosController, expedientesController,
@@ -195,6 +211,6 @@ module.exports = {
   vacunasController, rolesController, inventarioController,
   serviciosCatalogoController, dashboardController, calculadoraController,
   reportsController, recordatoriosController, carnetController, tratamientoController,
-  esteticaController, suscripcionController,
+  esteticaController, suscripcionController, recuperacionController,
   buscarController,
 };

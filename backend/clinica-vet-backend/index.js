@@ -6,7 +6,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const app = express();
 const errorHandler = require('./src/middleware/errorHandler');
-const { loginLimiter, registroLimiter, busquedaLimiter } = require('./src/middleware/rateLimiters');
+const { loginLimiter, registroLimiter, busquedaLimiter, recuperacionLimiter } = require('./src/middleware/rateLimiters');
 
 // Detrás de un proxy (Render, nginx) la IP real llega en X-Forwarded-For.
 // Sin esto todos los usuarios "comparten" la IP del proxy y el límite de
@@ -93,6 +93,7 @@ app.use('/api/clinicas/login',    loginLimiter);
 app.use('/api/empleados/login',   loginLimiter);
 app.use('/api/clinicas/registro', registroLimiter);
 app.use('/api/buscar',            busquedaLimiter);
+app.use('/api/recuperacion',      recuperacionLimiter);
 
 // ── Rutas públicas (sin sesión): carnet de vacunación ────────
 app.use('/api/publico', require('./src/routes/publico'));
@@ -102,6 +103,7 @@ app.use('/api/clinicas',  require('./src/routes/clinicas'));
 app.use('/api/empleados', require('./src/routes/empleados'));
 app.use('/api/roles',     require('./src/routes/roles'));
 app.use('/api/suscripcion', rutasSuscripcion);
+app.use('/api/recuperacion', require('./src/routes/recuperacion'));
 
 // ── Rutas existentes ──────────────────────────────────────────
 app.use('/api/tutores', require('./src/routes/tutores'));

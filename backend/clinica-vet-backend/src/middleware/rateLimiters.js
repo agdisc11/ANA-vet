@@ -40,4 +40,17 @@ const busquedaLimiter = rateLimit({
   message: { error: 'Demasiadas búsquedas seguidas. Espera unos segundos.' },
 });
 
-module.exports = { loginLimiter, registroLimiter, busquedaLimiter };
+/**
+ * recuperacionLimiter: "olvidé mi contraseña" manda correos; 10 por IP
+ * cada hora frena que alguien use el formulario para llenar buzones
+ * ajenos o agotar la cuota de Brevo.
+ */
+const recuperacionLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiadas solicitudes de recuperación. Intenta de nuevo en una hora.' },
+});
+
+module.exports = { loginLimiter, registroLimiter, busquedaLimiter, recuperacionLimiter };

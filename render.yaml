@@ -70,6 +70,11 @@ services:
         sync: false
       - key: VENTAS_WHATSAPP
         sync: false
+      # Correo de "olvidé mi contraseña" (Brevo, 300 al día gratis)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: CORREO_REMITENTE
+        sync: false
 
   - type: pserv
     name: vaivet-mysql

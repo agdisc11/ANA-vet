@@ -121,7 +121,16 @@ export default function Login() {
         </div>
 
         <div>
-          <label htmlFor="login-pass" className="input-label">Contraseña</label>
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="login-pass" className="input-label">Contraseña</label>
+            <Link
+              to="/recuperar"
+              state={{ email }}
+              className="text-xs font-medium text-violet-700 underline-offset-2 hover:underline dark:text-violet-300"
+            >
+              ¿La olvidaste?
+            </Link>
+          </div>
           <div className="relative">
             <input
               id="login-pass"
