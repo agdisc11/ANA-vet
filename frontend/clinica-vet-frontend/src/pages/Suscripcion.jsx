@@ -230,7 +230,8 @@ export default function Suscripcion() {
           })}
         </ul>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Precios en pesos mexicanos, con cobro mensual{s.pagos_en_linea ? ' con tarjeta a través de Stripe. Puedes cancelar cuando quieras desde "Tarjeta y facturas".' : '.'}
+          Precios en pesos mexicanos, con cobro mensual{s.pagos_en_linea ? ' con tarjeta a través de Stripe. Puedes cancelar cuando quieras desde "Tarjeta y facturas".' : '.'}{' '}
+          Al contratar aceptas los <Link to="/terminos" target="_blank" className="underline underline-offset-2">Términos y condiciones</Link>.
         </p>
       </section>
     </div>

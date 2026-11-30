@@ -1,4 +1,11 @@
-const { ValidationError } = require('../errors/ApiError');
+const { ValidationError, ConflictError } = require('../errors/ApiError');
+
+/**
+ * Versión vigente de los Términos y del Aviso de privacidad. Debe ser
+ * la misma que VERSION_LEGAL del frontend (src/legal/empresa.js): se
+ * guarda en cada clínica como constancia de qué texto aceptó.
+ */
+const VERSION_TERMINOS = '2026-11-30';
 
 /**
  * Entidad de dominio Clinica (el tenant del sistema).
@@ -22,13 +29,26 @@ class Clinica {
     this.#datos = { ...datos };
   }
 
-  /** @throws {ValidationError} */
-  static crear(dto) {
+  /**
+   * @param {object} dto
+   * @param {Date} [ahora] momento de la aceptación de los términos
+   * @throws {ValidationError} faltan datos o no aceptó los términos
+   * @throws {ConflictError} aceptó una versión de los términos que ya no es la vigente
+   */
+  static crear(dto, ahora = new Date()) {
+    if (dto.acepta_terminos !== true) {
+      throw new ValidationError('Para registrar la clínica hay que aceptar los Términos y condiciones y el Aviso de privacidad');
+    }
+    if (dto.version_terminos && dto.version_terminos !== VERSION_TERMINOS) {
+      throw new ConflictError('Los Términos y condiciones se actualizaron. Recarga la página para leer la versión vigente.');
+    }
     const clinica = new Clinica({
       nombre: typeof dto.nombre === 'string' ? dto.nombre.trim() : dto.nombre,
       email: typeof dto.email === 'string' ? dto.email.trim().toLowerCase() : dto.email,
       telefono: dto.telefono ?? null,
       direccion: dto.direccion ?? null,
+      terminos_version: VERSION_TERMINOS,
+      terminos_aceptados_en: ahora,
     });
     clinica.#validarInvariantes();
     return clinica;
@@ -50,5 +70,6 @@ class Clinica {
 }
 
 Clinica.ROLES_DEFAULT = ROLES_DEFAULT;
+Clinica.VERSION_TERMINOS = VERSION_TERMINOS;
 
 module.exports = Clinica;

@@ -42,7 +42,7 @@ beforeEach(() => jest.clearAllMocks());
 describe('ClinicaService.registrar', () => {
   test('crea el tenant con hash y los 5 roles por defecto', async () => {
     const { service, clinicaRepository } = crearFakes();
-    const id = await service.registrar({ nombre: 'Vet X', email: 'X@Y.COM', password: 'abc' });
+    const id = await service.registrar({ nombre: 'Vet X', email: 'X@Y.COM', password: 'abc', acepta_terminos: true });
 
     expect(id).toBe(4);
     const [datos, hash, roles] = clinicaRepository.crearConRoles.mock.calls[0];
@@ -50,12 +50,30 @@ describe('ClinicaService.registrar', () => {
     expect(hash).toBe('hash(abc)');
     expect(roles).toBe(Clinica.ROLES_DEFAULT);
     expect(roles.map((r) => r.nombre)).toEqual(['Administrador', 'Veterinario', 'Recepcionista', 'Auxiliar', 'Estilista']);
+    // Constancia de aceptación de los términos
+    expect(datos.terminos_version).toBe(Clinica.VERSION_TERMINOS);
+    expect(datos.terminos_aceptados_en).toBeInstanceOf(Date);
+  });
+
+  test('sin aceptar los términos no se registra (ni se hashea)', async () => {
+    const { service, clinicaRepository } = crearFakes();
+    await expect(service.registrar({ nombre: 'Vet X', email: 'x@y.com', password: 'abc' }))
+      .rejects.toMatchObject({ status: 400 });
+    expect(clinicaRepository.crearConRoles).not.toHaveBeenCalled();
+    expect(passwordsFake.hashPassword).not.toHaveBeenCalled();
+  });
+
+  test('409 si aceptó una versión vieja de los términos (página sin recargar)', async () => {
+    const { service } = crearFakes();
+    await expect(service.registrar({
+      nombre: 'Vet X', email: 'x@y.com', password: 'abc', acepta_terminos: true, version_terminos: '2020-01-01',
+    })).rejects.toBeInstanceOf(ConflictError);
   });
 
   test('409 si el email ya está registrado (sin llegar a hashear)', async () => {
     const { service } = crearFakes({ emailExiste: true });
     await expect(
-      service.registrar({ nombre: 'Vet X', email: 'x@y.com', password: 'abc' })
+      service.registrar({ nombre: 'Vet X', email: 'x@y.com', password: 'abc', acepta_terminos: true })
     ).rejects.toBeInstanceOf(ConflictError);
     expect(passwordsFake.hashPassword).not.toHaveBeenCalled();
   });

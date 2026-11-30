@@ -137,6 +137,8 @@ CREATE TABLE IF NOT EXISTS `clinicas` (
   `suscripcion_estado` varchar(20) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'ninguna' COMMENT 'ninguna | activa | por_vencer | vencida | cancelada',
   `suscripcion_vence` datetime DEFAULT NULL COMMENT 'Fin del periodo pagado; NULL = sin fecha',
   `stripe_customer_id` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `terminos_version` varchar(20) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT 'Versión de Términos/Aviso de privacidad aceptada al registrarse',
+  `terminos_aceptados_en` datetime DEFAULT NULL COMMENT 'Cuándo se aceptaron',
   `stripe_subscription_id` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

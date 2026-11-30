@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import logoClinica from '../assets/logo_clinica.png';
 
 /**
@@ -35,6 +36,10 @@ export default function AuthLayout({ children }) {
             <p className="text-lg font-bold text-slate-900 dark:text-white">Vai-Vet</p>
           </div>
           {children}
+          <p className="mt-10 flex gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <Link to="/terminos" className="hover:text-slate-800 hover:underline dark:hover:text-slate-200">Términos y condiciones</Link>
+            <Link to="/privacidad" className="hover:text-slate-800 hover:underline dark:hover:text-slate-200">Aviso de privacidad</Link>
+          </p>
         </div>
       </main>
     </div>

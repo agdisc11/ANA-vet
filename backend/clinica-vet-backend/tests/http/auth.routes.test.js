@@ -59,7 +59,7 @@ describe('POST /api/clinicas/registro', () => {
     const clinicaService = crearClinicaServiceFake();
     const res = await request(crearApp({ clinicaService, empleadoService: crearEmpleadoServiceFake() }))
       .post('/api/clinicas/registro')
-      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'abc' });
+      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'abc', acepta_terminos: true });
 
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ mensaje: 'Clínica registrada exitosamente', clinica_id: 4 });
@@ -72,6 +72,16 @@ describe('POST /api/clinicas/registro', () => {
     expect(res.status).toBe(400);
     expect(res.body.error).toContain('email');
     expect(res.body.error).toContain('password');
+  });
+
+  test('400 si no acepta los términos', async () => {
+    const clinicaService = crearClinicaServiceFake();
+    const res = await request(crearApp({ clinicaService, empleadoService: crearEmpleadoServiceFake() }))
+      .post('/api/clinicas/registro')
+      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'abc' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/Términos/);
+    expect(clinicaService.registrar).not.toHaveBeenCalled();
   });
 });
 

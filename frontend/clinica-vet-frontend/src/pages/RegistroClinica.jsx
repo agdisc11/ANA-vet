@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { mensajeError } from '../lib/queryClient';
 import AuthLayout, { AvisoAcceso } from '../components/AuthLayout';
+import { VERSION_LEGAL } from '../legal/empresa';
 
 // ─────────────────────────────────────────────────────────────
 // RegistroClinica — alta de una clínica nueva
@@ -20,6 +21,7 @@ export default function RegistroClinica() {
   const [loading,   setLoading]   = useState(false);
   const [error,     setError]     = useState('');
   const [showPass,  setShowPass]  = useState(false);
+  const [acepta,    setAcepta]    = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,9 +37,14 @@ export default function RegistroClinica() {
       return;
     }
 
+    if (!acepta) {
+      setError('Para registrar la clínica acepta los Términos y condiciones y el Aviso de privacidad.');
+      return;
+    }
+
     setLoading(true);
     try {
-      await authService.registrarClinica({ nombre, email, password });
+      await authService.registrarClinica({ nombre, email, password, acepta_terminos: true, version_terminos: VERSION_LEGAL });
       navigate('/login', {
         state: { successMsg: 'Clínica registrada. Ya puedes iniciar sesión con su correo.' },
       });
@@ -113,6 +120,22 @@ export default function RegistroClinica() {
         <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
           <input type="checkbox" checked={showPass} onChange={(e) => setShowPass(e.target.checked)} />
           Mostrar contraseñas
+        </label>
+
+        <label className="flex items-start gap-2.5 text-sm leading-snug text-slate-700 dark:text-slate-300">
+          <input
+            type="checkbox"
+            checked={acepta}
+            onChange={(e) => setAcepta(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0"
+          />
+          <span>
+            Acepto los{' '}
+            <Link to="/terminos" target="_blank" className="font-semibold text-violet-700 underline underline-offset-2 dark:text-violet-300">Términos y condiciones</Link>
+            {' '}y el{' '}
+            <Link to="/privacidad" target="_blank" className="font-semibold text-violet-700 underline underline-offset-2 dark:text-violet-300">Aviso de privacidad</Link>
+            {' '}de Vai-Vet.
+          </span>
         </label>
 
         {error && <AvisoAcceso>{error}</AvisoAcceso>}

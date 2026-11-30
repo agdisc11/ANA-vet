@@ -32,13 +32,16 @@ class ClinicaRepository {
   async crearConRoles(datosClinica, passwordHash, rolesDefault) {
     return this.#withTransaction(async (tx) => {
       const resultado = await tx.query(
-        'INSERT INTO clinicas (nombre, email, password_hash, telefono, direccion) VALUES (?, ?, ?, ?, ?)',
+        `INSERT INTO clinicas (nombre, email, password_hash, telefono, direccion, terminos_version, terminos_aceptados_en)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [
           datosClinica.nombre,
           datosClinica.email,
           passwordHash,
           datosClinica.telefono,
           datosClinica.direccion,
+          datosClinica.terminos_version ?? null,
+          datosClinica.terminos_aceptados_en ?? null,
         ]
       );
       const clinicaId = resultado.insertId;

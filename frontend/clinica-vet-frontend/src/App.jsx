@@ -22,6 +22,9 @@ import Login from './pages/Login';
 import RegistroClinica from './pages/RegistroClinica';
 // Carnet público: sin sesión ni layout de la app (lo abre el tutor desde el QR)
 const CarnetPublico = lazy(() => import('./pages/CarnetPublico'));
+// Documentos legales: públicos, se pueden leer con o sin sesión
+const Terminos = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terminos })));
+const Privacidad = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacidad })));
 
 // Páginas protegidas → carga diferida (code-splitting por ruta).
 // El bundle inicial deja de incluir jsPDF (Recibo) y las 10
@@ -299,6 +302,10 @@ function AppRouter() {
           </Suspense>
         }
       />
+
+      {/* Términos y aviso de privacidad: públicos, con o sin sesión */}
+      <Route path="/terminos" element={<Suspense fallback={<PageLoader />}><Terminos /></Suspense>} />
+      <Route path="/privacidad" element={<Suspense fallback={<PageLoader />}><Privacidad /></Suspense>} />
 
       {/* Todas las demás rutas requieren autenticación */}
       <Route
