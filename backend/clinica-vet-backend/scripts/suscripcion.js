@@ -10,6 +10,10 @@
  *   node scripts/suscripcion.js <clinica_id> hospital 12    → Hospital por 12 meses
  *   node scripts/suscripcion.js <clinica_id> clinica sin-fecha  → sin vencimiento (cortesía)
  *   node scripts/suscripcion.js <clinica_id> basico         → regresa al Básico (2 usuarios)
+ *   node scripts/suscripcion.js <clinica_id> desvincular-stripe
+ *        → borra el cliente/suscripción de Stripe guardados y deja el
+ *          Básico. Úsalo al pasar de las claves de prueba a las reales:
+ *          los IDs de prueba no existen en la cuenta activa.
  *
  * No toca a las clínicas que pagan con Stripe: esas las sincroniza el
  * webhook (el script avisa si se intenta).
@@ -54,6 +58,18 @@ async function mostrar(c, filas) {
     const [[clinica]] = await db.query(`${SELECT} WHERE c.id = ?`, [id]);
     if (!clinica) throw new Error(`No existe la clínica #${id}`);
     if (a === 'ver') { await mostrar(db, [clinica]); return; }
+
+    if (b === 'desvincular-stripe') {
+      await db.query(
+        `UPDATE clinicas SET plan = 'basico', suscripcion_estado = 'ninguna', suscripcion_vence = NULL,
+                stripe_customer_id = NULL, stripe_subscription_id = NULL WHERE id = ?`,
+        [id]
+      );
+      const [[despues]] = await db.query(`${SELECT} WHERE c.id = ?`, [id]);
+      console.log('✔ Desvinculada de Stripe (los cobros previos en Stripe no se tocan)');
+      await mostrar(db, [despues]);
+      return;
+    }
 
     const plan = b;
     if (!Suscripcion.esPlan(plan)) throw new Error(`Plan desconocido: ${plan}. Usa: ${Object.keys(Suscripcion.PLANES).join(', ')}`);
