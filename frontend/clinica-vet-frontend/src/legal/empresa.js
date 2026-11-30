@@ -16,7 +16,7 @@ export const EMPRESA = {
   // Opcional: si queda vacío, los documentos no lo mencionan
   rfc: '',
   domicilio: 'Tuxtla Gutiérrez, Chiapas, México',
-  correo: '[correo de contacto]',
+  correo: 'especto32@gmail.com',
   jurisdiccion: 'Tuxtla Gutiérrez, Chiapas',
   sitio: 'https://vaivet.onrender.com',
 };
