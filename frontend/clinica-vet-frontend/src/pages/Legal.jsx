@@ -97,7 +97,7 @@ export function Terminos() {
     {
       id: 'quienes', titulo: 'Quiénes somos',
       cuerpo: <>
-        <P>{E.producto} es un sistema en línea para la operación de clínicas veterinarias, desarrollado y operado por {E.titular} (en adelante, “{E.nombreComercial}”, “nosotros”), con RFC {E.rfc} y domicilio en {E.domicilio}.</P>
+        <P>{E.producto} es un sistema en línea para la operación de clínicas veterinarias, desarrollado y operado por {E.titular} (en adelante, “{E.nombreComercial}”, “nosotros”){E.rfc ? `, con RFC ${E.rfc},` : ','} con domicilio en {E.domicilio}.</P>
         <P>Estos términos regulan el uso de {E.producto} por la clínica que crea la cuenta (“la clínica”) y por las personas a las que la clínica da acceso (“usuarios”).</P>
       </>,
     },
@@ -195,7 +195,7 @@ export function Privacidad() {
   const secciones = [
     {
       id: 'responsable', titulo: 'Responsable',
-      cuerpo: <P>{E.titular}, con nombre comercial {E.nombreComercial}, RFC {E.rfc} y domicilio en {E.domicilio}, es responsable del tratamiento de los datos personales que se describen en este aviso, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Contacto: <Correo />.</P>,
+      cuerpo: <P>{E.titular}, con nombre comercial {E.nombreComercial}{E.rfc ? `, RFC ${E.rfc}` : ''} y domicilio en {E.domicilio}, es responsable del tratamiento de los datos personales que se describen en este aviso, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Contacto: <Correo />.</P>,
     },
     {
       id: 'datos', titulo: 'Datos que tratamos',

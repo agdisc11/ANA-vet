@@ -12,11 +12,12 @@
 export const EMPRESA = {
   nombreComercial: 'SC Studio',
   producto: 'Vai-Vet',
-  titular: '[Nombre completo del titular, como aparece en tu RFC]',
-  rfc: '[RFC]',
-  domicilio: '[Ciudad y estado]',
+  titular: 'Agdiel Saldaña Capetillo',
+  // Opcional: si queda vacío, los documentos no lo mencionan
+  rfc: '',
+  domicilio: 'Tuxtla Gutiérrez, Chiapas, México',
   correo: '[correo de contacto]',
-  jurisdiccion: '[ciudad]',
+  jurisdiccion: 'Tuxtla Gutiérrez, Chiapas',
   sitio: 'https://vaivet.onrender.com',
 };
 
