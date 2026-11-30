@@ -10,7 +10,7 @@
  * clínica (src/domain/Clinica.js → VERSION_TERMINOS: deben coincidir).
  */
 export const EMPRESA = {
-  nombreComercial: 'SC Studios',
+  nombreComercial: 'SC Studio',
   producto: 'Vai-Vet',
   titular: '[Nombre completo del titular, como aparece en tu RFC]',
   rfc: '[RFC]',
