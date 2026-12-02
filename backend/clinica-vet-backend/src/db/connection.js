@@ -1,4 +1,5 @@
 const mysql = require('mysql2');
+const { opcionesConexion } = require('./opciones');
 require('dotenv').config();
 
 /**
@@ -14,17 +15,12 @@ require('dotenv').config();
  *   - `withTransaction(trabajo)`  → ejecuta `trabajo({ query })` dentro de una
  *                                   transacción con commit/rollback/release automáticos.
  */
-const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  // Los MySQL gestionados (RDS, Railway, Aiven…) rara vez usan el 3306.
-  port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME,
+// Host, puerto, credenciales y TLS: src/db/opciones.js
+const db = mysql.createPool(opcionesConexion({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-});
+}));
 
 const pool = db.promise();
 

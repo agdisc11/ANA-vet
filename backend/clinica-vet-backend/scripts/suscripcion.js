@@ -20,6 +20,7 @@
  */
 require('dotenv').config({ quiet: true });
 const mysql = require('mysql2/promise');
+const { opcionesConexion } = require('../src/db/opciones');
 const Suscripcion = require('../src/domain/Suscripcion');
 
 function fecha(d) {
@@ -41,10 +42,7 @@ async function mostrar(c, filas) {
 
 (async () => {
   const [a, b, c3] = process.argv.slice(2);
-  const db = await mysql.createConnection({
-    host: process.env.DB_HOST, port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER, password: process.env.DB_PASS, database: process.env.DB_NAME,
-  });
+  const db = await mysql.createConnection(opcionesConexion());
   const SELECT = `SELECT c.id, c.nombre, c.plan, c.suscripcion_estado, c.suscripcion_vence, c.stripe_subscription_id,
                          (SELECT COUNT(*) FROM empleados e WHERE e.clinica_id = c.id AND e.activo = 1) AS usuarios
                   FROM clinicas c`;

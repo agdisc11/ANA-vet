@@ -22,7 +22,7 @@ class EmpleadoRepository extends BaseRepository {
       tabla: 'empleados',
       columnas: [
         'rol_id', 'nombre', 'apellidos', 'email',
-        'password_hash', 'telefono', 'activo',
+        'password_hash', 'telefono', 'activo', 'sesion_valida_desde',
       ],
     });
   }

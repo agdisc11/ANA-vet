@@ -11,6 +11,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const { opcionesConexion } = require('../src/db/opciones');
 
 (async () => {
   const archivo = process.argv[2];
@@ -21,13 +22,7 @@ const mysql = require('mysql2/promise');
   const ruta = path.resolve(process.cwd(), archivo);
   const sql = fs.readFileSync(ruta, 'utf8');
 
-  const conexion = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
-    multipleStatements: true,
-  });
+  const conexion = await mysql.createConnection(opcionesConexion({ multipleStatements: true }));
 
   try {
     await conexion.query(sql);

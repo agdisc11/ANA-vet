@@ -80,8 +80,15 @@ class ClinicaRepository {
     return rows[0]?.password_hash ?? null;
   }
 
-  async actualizarPassword(id, passwordHash) {
-    await this.#query('UPDATE clinicas SET password_hash = ? WHERE id = ?', [passwordHash, id]);
+  /**
+   * Nueva contraseña. `sesionValidaDesde` cierra las sesiones abiertas
+   * con la anterior (ver src/auth/sesiones.js).
+   */
+  async actualizarPassword(id, passwordHash, sesionValidaDesde = null) {
+    await this.#query(
+      'UPDATE clinicas SET password_hash = ?, sesion_valida_desde = COALESCE(?, sesion_valida_desde) WHERE id = ?',
+      [passwordHash, sesionValidaDesde, id]
+    );
   }
 
   // ── Suscripción ─────────────────────────────────────────────

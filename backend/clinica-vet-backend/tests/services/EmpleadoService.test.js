@@ -86,6 +86,11 @@ describe('EmpleadoService.login', () => {
       .rejects.toBeInstanceOf(ForbiddenError);
   });
 
+  test('cuenta desactivada con contraseña MAL: 401 genérico (no revela que existe)', async () => {
+    const { service } = crearFakes({ empleado: { ...empleadoFila, activo: 0 } });
+    await expect(service.login({ email: 'x', password: 'mala' })).rejects.toMatchObject({ status: 401 });
+  });
+
   test('401 con credenciales incorrectas', async () => {
     const { service } = crearFakes();
     await expect(service.login({ email: 'x', password: 'mala' }))
@@ -175,7 +180,21 @@ describe('EmpleadoService.actualizar / cambiarPassword / eliminar', () => {
     expect(empleadoRepository.updateById).toHaveBeenCalledWith(10, CLINICA, {
       telefono: '555',
       activo: 0,
+      // darlo de baja le cierra la sesión de inmediato
+      sesion_valida_desde: expect.any(Date),
     });
+  });
+
+  test('editar sin baja ni cambio de rol no le cierra la sesión', async () => {
+    const { service, empleadoRepository } = crearFakes();
+    await service.actualizar(10, { telefono: '555', rol_id: 800 }, CLINICA); // mismo rol
+    expect(empleadoRepository.updateById.mock.calls[0][2].sesion_valida_desde).toBeUndefined();
+  });
+
+  test('cambiar el rol le cierra la sesión (vuelve a entrar con los permisos nuevos)', async () => {
+    const { service, empleadoRepository } = crearFakes();
+    await service.actualizar(10, { rol_id: 801 }, CLINICA);
+    expect(empleadoRepository.updateById.mock.calls[0][2].sesion_valida_desde).toBeInstanceOf(Date);
   });
 
   test('al cambiar rol verifica que pertenezca a la clínica', async () => {
@@ -189,6 +208,7 @@ describe('EmpleadoService.actualizar / cambiarPassword / eliminar', () => {
     await service.cambiarPassword(10, CLINICA, 'nueva');
     expect(empleadoRepository.updateById).toHaveBeenCalledWith(10, CLINICA, {
       password_hash: 'hash(nueva)',
+      sesion_valida_desde: expect.any(Date),
     });
   });
 

@@ -10,7 +10,7 @@ import AuthLayout, { AvisoAcceso } from '../components/AuthLayout';
 // la contraseña en balde) y después la cambia.
 // ─────────────────────────────────────────────────────────────
 
-const MIN = 6;
+const MIN = 8;
 
 export default function RestablecerPassword() {
   const [params] = useSearchParams();

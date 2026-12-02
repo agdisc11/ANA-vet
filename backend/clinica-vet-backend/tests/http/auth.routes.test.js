@@ -59,7 +59,7 @@ describe('POST /api/clinicas/registro', () => {
     const clinicaService = crearClinicaServiceFake();
     const res = await request(crearApp({ clinicaService, empleadoService: crearEmpleadoServiceFake() }))
       .post('/api/clinicas/registro')
-      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'abc', acepta_terminos: true });
+      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'abcd1234', acepta_terminos: true });
 
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ mensaje: 'Clínica registrada exitosamente', clinica_id: 4 });
@@ -78,10 +78,31 @@ describe('POST /api/clinicas/registro', () => {
     const clinicaService = crearClinicaServiceFake();
     const res = await request(crearApp({ clinicaService, empleadoService: crearEmpleadoServiceFake() }))
       .post('/api/clinicas/registro')
-      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'abc' });
+      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'abcd1234' });
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/Términos/);
     expect(clinicaService.registrar).not.toHaveBeenCalled();
+  });
+});
+
+describe('Contraseñas nuevas: mínimo 8 caracteres en el servidor', () => {
+  test('registro con contraseña corta: 400 aunque el navegador no la revise', async () => {
+    const clinicaService = crearClinicaServiceFake();
+    const res = await request(crearApp({ clinicaService, empleadoService: crearEmpleadoServiceFake() }))
+      .post('/api/clinicas/registro')
+      .send({ nombre: 'Vet X', email: 'x@y.com', password: 'a', acepta_terminos: true });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/al menos 8/);
+    expect(clinicaService.registrar).not.toHaveBeenCalled();
+  });
+
+  test('alta de empleado con contraseña corta: 400; con correo generado no hace falta', async () => {
+    const empleadoService = crearEmpleadoServiceFake();
+    const app = crearApp({ clinicaService: crearClinicaServiceFake(), empleadoService });
+    await request(app).post('/api/empleados').set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: 'Ana', apellidos: 'P', rol_id: 800, email: 'a@b.mx', password: '123' }).expect(400);
+    await request(app).post('/api/empleados').set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: 'Ana', apellidos: 'P', rol_id: 800, generar_correo: true, password: '' }).expect(201);
   });
 });
 

@@ -1,4 +1,5 @@
 const Empleado = require('../domain/Empleado');
+const { alSegundo } = require('../auth/sesiones');
 const { NotFoundError, ValidationError, UnauthorizedError, ForbiddenError, ConflictError } = require('../errors/ApiError');
 
 /**
@@ -47,14 +48,16 @@ class EmpleadoService {
   async login({ email, password }) {
     const empleado = await this.#empleados.buscarPorEmailConRelaciones(email);
     if (!empleado) throw new UnauthorizedError('Credenciales incorrectas');
+    // Primero la contraseña: el estado de la cuenta solo se le dice a
+    // quien la sabe (si no, el login serviría para sondear correos).
+    const passwordOk = await this.#passwords.verificarPassword(password, empleado.password_hash);
+    if (!passwordOk) throw new UnauthorizedError('Credenciales incorrectas');
     if (!empleado.activo) {
       throw new ForbiddenError('Tu cuenta está desactivada. Contacta al administrador de tu clínica.');
     }
     if (!empleado.clinica_activa) {
       throw new ForbiddenError('La clínica está suspendida. Contacta al administrador del sistema.');
     }
-    const passwordOk = await this.#passwords.verificarPassword(password, empleado.password_hash);
-    if (!passwordOk) throw new UnauthorizedError('Credenciales incorrectas');
     // Después de la contraseña: a quien no la sabe no se le dice nada del plan
     await this.#suscripcion.verificarAcceso(empleado.clinica_id, empleado.id);
 
@@ -117,10 +120,10 @@ class EmpleadoService {
     const existe = await this.#empleados.existeEnClinica(id, clinicaId);
     if (!existe) throw new NotFoundError('Empleado no encontrado');
     if (dto.rol_id) await this.#verificarRol(dto.rol_id, clinicaId);
-    if (dto.activo === true || dto.activo === 1) {
+    const actual = await this.#empleados.obtenerPorId(id, clinicaId);
+    if ((dto.activo === true || dto.activo === 1) && actual && !actual.activo) {
       // Reactivar a alguien dado de baja ocupa un lugar del plan
-      const actual = await this.#empleados.obtenerPorId(id, clinicaId);
-      if (actual && !actual.activo) await this.#suscripcion.verificarCupo(clinicaId);
+      await this.#suscripcion.verificarCupo(clinicaId);
     }
 
     const campos = {};
@@ -128,6 +131,13 @@ class EmpleadoService {
       if (dto[campo] !== undefined && dto[campo] !== null) campos[campo] = dto[campo];
     }
     if (dto.activo !== undefined) campos.activo = dto.activo;
+
+    // Darlo de baja o cambiarle el rol cierra sus sesiones abiertas: con
+    // la baja pierde el acceso de inmediato y con otro rol tiene que
+    // volver a entrar para recibir los permisos nuevos.
+    const seDaDeBaja = (dto.activo === false || dto.activo === 0) && actual?.activo;
+    const cambiaRol = dto.rol_id && actual && Number(dto.rol_id) !== Number(actual.rol_id);
+    if (seDaDeBaja || cambiaRol) campos.sesion_valida_desde = alSegundo();
 
     if (Object.keys(campos).length > 0) {
       await this.#empleados.updateById(id, clinicaId, campos);
@@ -138,7 +148,8 @@ class EmpleadoService {
     const existe = await this.#empleados.existeEnClinica(id, clinicaId);
     if (!existe) throw new NotFoundError('Empleado no encontrado');
     const hash = await this.#passwords.hashPassword(passwordNueva);
-    await this.#empleados.updateById(id, clinicaId, { password_hash: hash });
+    // Cierra las sesiones abiertas con la contraseña anterior
+    await this.#empleados.updateById(id, clinicaId, { password_hash: hash, sesion_valida_desde: alSegundo() });
   }
 
   async eliminar(id, clinicaId) {

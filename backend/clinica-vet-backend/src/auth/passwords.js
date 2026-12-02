@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 
 /**
@@ -25,9 +26,9 @@ function generarPasswordTemporal() {
   const especiales = '!@#$*';
   let pwd = '';
   for (let i = 0; i < 8; i++) {
-    pwd += chars[Math.floor(Math.random() * chars.length)];
+    pwd += chars[crypto.randomInt(chars.length)];
   }
-  return pwd + especiales[Math.floor(Math.random() * especiales.length)];
+  return pwd + especiales[crypto.randomInt(especiales.length)];
 }
 
 module.exports = { hashPassword, verificarPassword, generarPasswordTemporal, SALT_ROUNDS };

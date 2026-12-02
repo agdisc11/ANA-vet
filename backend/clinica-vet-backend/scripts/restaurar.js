@@ -12,6 +12,7 @@ require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const zlib = require('zlib');
 const mysql = require('mysql2/promise');
+const { opcionesConexion } = require('../src/db/opciones');
 
 (async () => {
   const [archivo, confirmar] = process.argv.slice(2);
@@ -25,14 +26,7 @@ const mysql = require('mysql2/promise');
     console.log('Si es correcto, repite el comando agregando --si');
     return;
   }
-  const db = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
-    multipleStatements: true,
-  });
+  const db = await mysql.createConnection(opcionesConexion({ multipleStatements: true }));
   try {
     await db.query(sql);
     console.log(`✔ Restaurado: ${tablas} tablas en "${process.env.DB_NAME}".`);

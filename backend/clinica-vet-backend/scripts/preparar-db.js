@@ -24,6 +24,7 @@ require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const { opcionesConexion } = require('../src/db/opciones');
 
 const DB = path.join(__dirname, '..', 'src', 'db');
 
@@ -44,16 +45,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function conectar(intentos = 40) {
   for (let i = 1; ; i++) {
     try {
-      return await mysql.createConnection({
-        host: process.env.DB_HOST,
-        port: Number(process.env.DB_PORT) || 3306,
-        user: process.env.DB_USER,
-        password: process.env.DB_PASS,
-        database: process.env.DB_NAME,
-        multipleStatements: true,
-      });
+      return await mysql.createConnection(opcionesConexion({ multipleStatements: true }));
     } catch (e) {
-      if (i >= intentos) throw e;
+      // Reintentar solo si MySQL aún no acepta conexiones; un error de
+      // credenciales o de TLS no se arregla esperando.
+      const transitorio = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'ECONNRESET', 'PROTOCOL_CONNECTION_LOST'].includes(e.code);
+      if (!transitorio || i >= intentos) throw e;
       console.log(`  la base aún no responde (${e.code || e.message}), reintento ${i}/${intentos}…`);
       await sleep(3000);
     }

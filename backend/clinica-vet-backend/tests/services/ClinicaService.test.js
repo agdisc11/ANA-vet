@@ -115,7 +115,8 @@ describe('ClinicaService.cambiarPassword', () => {
   test('cambia el hash cuando la contraseña actual es correcta', async () => {
     const { service, clinicaRepository } = crearFakes();
     await service.cambiarPassword(4, { password_actual: 'secreto', password_nueva: 'nueva' });
-    expect(clinicaRepository.actualizarPassword).toHaveBeenCalledWith(4, 'hash(nueva)');
+    // Además cierra las sesiones abiertas con la contraseña anterior
+    expect(clinicaRepository.actualizarPassword).toHaveBeenCalledWith(4, 'hash(nueva)', expect.any(Date));
   });
 
   test('401 si la contraseña actual no coincide', async () => {

@@ -83,13 +83,8 @@ const titulo = (t) => console.log(`\n${AMARILLO}━━ ${t}${RESET}`);
 async function limpiarPorSql() {
   require('dotenv').config({ quiet: true });
   const mysql = require('mysql2/promise');
-  const c = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
-  });
+const { opcionesConexion } = require('../src/db/opciones');
+  const c = await mysql.createConnection(opcionesConexion());
   try {
     let n = 0;
     for (const sql of [

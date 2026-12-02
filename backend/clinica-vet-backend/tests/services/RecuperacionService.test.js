@@ -85,14 +85,14 @@ describe('restablecer', () => {
     const f = fakes({ vigente: { id: 1, tipo: 'clinica', usuario_id: 4, clinica_id: 4 } });
     await expect(f.service.restablecer('token-1', 'nueva-segura')).resolves.toEqual({ tipo: 'clinica' });
     expect(f.recuperacionRepository.buscarVigente).toHaveBeenCalledWith(sha256('token-1'), AHORA);
-    expect(f.clinicaRepository.actualizarPassword).toHaveBeenCalledWith(4, 'hash(nueva-segura)');
+    expect(f.clinicaRepository.actualizarPassword).toHaveBeenCalledWith(4, 'hash(nueva-segura)', AHORA);
     expect(f.recuperacionRepository.invalidarPendientes).toHaveBeenCalledWith('clinica', 4, AHORA);
   });
 
   test('enlace de empleado: actualiza dentro de su clínica', async () => {
     const f = fakes({ vigente: { id: 2, tipo: 'empleado', usuario_id: 10, clinica_id: 4 } });
     await f.service.restablecer('token-1', 'nueva-segura');
-    expect(f.empleadoRepository.updateById).toHaveBeenCalledWith(10, 4, { password_hash: 'hash(nueva-segura)' });
+    expect(f.empleadoRepository.updateById).toHaveBeenCalledWith(10, 4, { password_hash: 'hash(nueva-segura)', sesion_valida_desde: AHORA });
   });
 
   test('enlace caducado, usado o inventado: 400 y no cambia nada', async () => {

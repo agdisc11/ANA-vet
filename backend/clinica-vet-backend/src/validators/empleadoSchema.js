@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { textoRequerido, textoOpcional, idRequerido } = require('./tipos');
+const { textoRequerido, textoOpcional, idRequerido, passwordNueva } = require('./tipos');
 
 /**
  * Esquemas DTO del módulo empleados.
@@ -46,7 +46,8 @@ const crearEmpleadoSchema = z
       z.boolean()
     ),
     email: textoOpcional('email', 150),
-    password: textoOpcional('password', 100),
+    // Opcional (con generar_correo la crea el sistema); si viene, mínimo 8
+    password: z.preprocess((v) => (v === '' || v === null ? undefined : v), passwordNueva('password').optional()),
   })
   .superRefine((datos, ctx) => {
     if (!datos.generar_correo && (!datos.email || !datos.password)) {
@@ -67,7 +68,7 @@ const actualizarEmpleadoSchema = z.object({
 });
 
 const cambiarPasswordEmpleadoSchema = z.object({
-  password_nueva: textoRequerido('password_nueva', 100),
+  password_nueva: passwordNueva('password_nueva'),
 });
 
 module.exports = {

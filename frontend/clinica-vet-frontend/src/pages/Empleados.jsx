@@ -229,7 +229,7 @@ export default function Empleados() {
           {emailMode === 'personal' ? (
             <>
               <FormField label="Correo electrónico *" type="email" value={form.email} onChange={setCampo('email')} placeholder="empleado@clinica.com" />
-              <FormField label="Contraseña *" type="password" value={form.password} onChange={setCampo('password')} placeholder="Mínimo 6 caracteres" minLength={6} />
+              <FormField label="Contraseña *" type="password" value={form.password} onChange={setCampo('password')} placeholder="Mínimo 8 caracteres" minLength={8} />
             </>
           ) : (
             <div className="flex items-start gap-3 px-4 py-3 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 rounded-xl">

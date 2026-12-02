@@ -24,6 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const mysql = require('mysql2/promise');
+const { opcionesConexion } = require('../src/db/opciones');
 const { subir } = require('../src/infra/s3');
 
 const FILAS_POR_INSERT = 500;
@@ -56,18 +57,13 @@ async function volcar(db) {
 }
 
 (async () => {
-  const db = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
+  const db = await mysql.createConnection(opcionesConexion({
     // Fechas tal cual están guardadas (sin pasar por la zona horaria de Node)
     dateStrings: true,
     supportBigNumbers: true,
     bigNumberStrings: true,
     typeCast: (campo, siguiente) => (campo.type === 'JSON' ? campo.string() : siguiente()),
-  });
+  }));
   let resultado;
   try {
     // Lectura consistente aunque la clínica esté trabajando

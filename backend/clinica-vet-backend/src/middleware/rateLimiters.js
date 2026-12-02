@@ -53,4 +53,38 @@ const recuperacionLimiter = rateLimit({
   message: { error: 'Demasiadas solicitudes de recuperación. Intenta de nuevo en una hora.' },
 });
 
-module.exports = { loginLimiter, registroLimiter, busquedaLimiter, recuperacionLimiter };
+/**
+ * Límites por CUENTA (correo), además de los de por IP: frenan a quien
+ * prueba contraseñas contra un mismo correo desde muchas IPs.
+ *  - login: 5 intentos fallidos por correo cada 15 min (los correctos no
+ *    cuentan). Se separa por ruta: clínica y personal llevan su cuenta.
+ *  - recuperación: 3 correos por hora al mismo buzón.
+ * La respuesta es la misma exista o no la cuenta.
+ */
+const claveCorreo = (req) => `${req.baseUrl}|${String(req.body?.email ?? '').trim().toLowerCase()}`;
+
+const loginCuentaLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
+  keyGenerator: claveCorreo,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiados intentos fallidos con este correo. Espera 15 minutos o recupera tu contraseña.' },
+});
+
+const recuperacionCuentaLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  keyGenerator: claveCorreo,
+  // Solo cuenta el envío del enlace, no verificar/restablecer
+  skip: (req) => !req.path.startsWith('/solicitar'),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Ya enviamos varios enlaces a ese correo. Revisa tu bandeja (y spam) o intenta en una hora.' },
+});
+
+module.exports = {
+  loginLimiter, registroLimiter, busquedaLimiter, recuperacionLimiter,
+  loginCuentaLimiter, recuperacionCuentaLimiter,
+};

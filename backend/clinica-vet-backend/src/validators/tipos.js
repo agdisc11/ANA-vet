@@ -117,7 +117,21 @@ const enteroEnRango = (etiqueta, { defecto, min = 0, max }) =>
       .max(max, `${etiqueta} máximo: ${max}`)
   );
 
+/**
+ * Contraseña NUEVA (registro, alta de personal, cambio, recuperación).
+ * El mínimo se valida aquí y no solo en el navegador: quien llame la API
+ * directo no puede dejar contraseñas de 1 carácter. No se recorta: los
+ * espacios forman parte de la contraseña. (El login no usa esto: debe
+ * aceptar las contraseñas que ya existen.)
+ */
+const MIN_PASSWORD = 8;
+const passwordNueva = (etiqueta = 'password') =>
+  z.string(`Falta el campo requerido: ${etiqueta}`)
+    .min(MIN_PASSWORD, `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres`)
+    .max(100, `${etiqueta}: máximo 100 caracteres`);
+
 module.exports = {
+  MIN_PASSWORD, passwordNueva,
   textoRequerido, textoOpcional, idRequerido, idOpcional,
   fechaRequerida, fechaOpcional, booleano01, enteroEnRango,
 };

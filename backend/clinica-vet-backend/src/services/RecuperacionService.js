@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const { ValidationError } = require('../errors/ApiError');
+const { alSegundo } = require('../auth/sesiones');
 
 /**
  * "Olvidé mi contraseña" para la cuenta de la clínica y para empleados.
@@ -13,7 +14,7 @@ const { ValidationError } = require('../errors/ApiError');
  *   - Cuentas desactivadas o clínicas suspendidas no reciben enlace.
  */
 const MINUTOS_VIGENCIA = 30;
-const MIN_PASSWORD = 6;
+const { MIN_PASSWORD } = require('../validators/tipos');
 
 const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');
 const tokenAleatorio = () => crypto.randomBytes(32).toString('base64url');
@@ -130,10 +131,13 @@ class RecuperacionService {
       throw new ValidationError('El enlace ya no es válido: caducó o ya se usó. Pide uno nuevo.');
     }
     const hash = await this.#passwords.hashPassword(String(passwordNueva));
+    // Además de la contraseña, cierra cualquier sesión abierta con la
+    // anterior (por si alguien más la conocía)
+    const desde = alSegundo(ahora);
     if (fila.tipo === 'clinica') {
-      await this.#clinicas.actualizarPassword(fila.usuario_id, hash);
+      await this.#clinicas.actualizarPassword(fila.usuario_id, hash, desde);
     } else {
-      await this.#empleados.updateById(fila.usuario_id, fila.clinica_id, { password_hash: hash });
+      await this.#empleados.updateById(fila.usuario_id, fila.clinica_id, { password_hash: hash, sesion_valida_desde: desde });
     }
     await this.#recuperaciones.invalidarPendientes(fila.tipo, fila.usuario_id, ahora);
     return { tipo: fila.tipo };

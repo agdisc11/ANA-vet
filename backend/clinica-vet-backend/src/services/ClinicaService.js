@@ -1,4 +1,5 @@
 const Clinica = require('../domain/Clinica');
+const { alSegundo } = require('../auth/sesiones');
 const { NotFoundError, UnauthorizedError, ForbiddenError, ConflictError } = require('../errors/ApiError');
 
 /**
@@ -34,11 +35,13 @@ class ClinicaService {
   async login({ email, password }) {
     const clinica = await this.#clinicas.buscarPorEmail(email);
     if (!clinica) throw new UnauthorizedError('Credenciales incorrectas');
+    // Primero la contraseña: el estado de la cuenta solo se le dice a
+    // quien la sabe (si no, el login serviría para sondear correos).
+    const passwordOk = await this.#passwords.verificarPassword(password, clinica.password_hash);
+    if (!passwordOk) throw new UnauthorizedError('Credenciales incorrectas');
     if (!clinica.activa) {
       throw new ForbiddenError('Esta clínica está suspendida. Contacte al administrador del sistema.');
     }
-    const passwordOk = await this.#passwords.verificarPassword(password, clinica.password_hash);
-    if (!passwordOk) throw new UnauthorizedError('Credenciales incorrectas');
 
     return {
       token: this.#tokens.firmarTokenClinica(clinica),
@@ -72,7 +75,8 @@ class ClinicaService {
     if (!passwordOk) throw new UnauthorizedError('La contraseña actual es incorrecta');
 
     const nuevoHash = await this.#passwords.hashPassword(password_nueva);
-    await this.#clinicas.actualizarPassword(id, nuevoHash);
+    // Cierra las sesiones abiertas con la contraseña anterior
+    await this.#clinicas.actualizarPassword(id, nuevoHash, alSegundo());
   }
 }
 

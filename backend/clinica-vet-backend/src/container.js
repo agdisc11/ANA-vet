@@ -3,6 +3,8 @@ const passwords = require('./auth/passwords');
 const tokens = require('./auth/tokens');
 const { crearClienteStripe, verificarWebhook } = require('./billing/stripe');
 const { crearCorreo } = require('./infra/correo');
+const { crearVerificadorSesion } = require('./auth/sesiones');
+const { registrarVerificadorSesion } = require('./middleware/authMiddleware');
 
 // ── Repositorios ──────────────────────────────────────────────
 const PacienteRepository = require('./repositories/PacienteRepository');
@@ -114,6 +116,13 @@ const carnetRepository = new CarnetRepository({ query });
 const tratamientoRepository = new TratamientoRepository({ query });
 const esteticaRepository = new EsteticaRepository({ query });
 const recuperacionRepository = new RecuperacionRepository({ query });
+
+// Cada petición autenticada comprueba que la sesión no se haya revocado.
+// En los tests de rutas (NODE_ENV=test, lo pone Jest) solo se valida la
+// firma; el verificador tiene sus propios tests.
+if (process.env.NODE_ENV !== 'test') {
+  registrarVerificadorSesion(crearVerificadorSesion({ query }));
+}
 
 // ── Instancias: servicios ─────────────────────────────────────
 const pacienteService = new PacienteService({ pacienteRepository, tutorRepository });
