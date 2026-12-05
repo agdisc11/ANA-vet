@@ -81,6 +81,12 @@ async function volcar(db) {
   const resumen = `${resultado.tablas} tablas, ${resultado.filas} filas, ${(gz.length / 1024).toFixed(0)} KB`;
 
   if (process.env.RESPALDO_S3_BUCKET) {
+    // Con bucket pero sin llaves, R2 solo respondería "Unauthorized": se
+    // dice qué variable falta para que el aviso de Render sea claro.
+    const faltan = ['RESPALDO_S3_ENDPOINT', 'RESPALDO_S3_KEY_ID', 'RESPALDO_S3_SECRET'].filter((v) => !process.env[v]);
+    if (faltan.length) {
+      throw new Error(`Falta configurar en Render (servicio vaivet-respaldo): ${faltan.join(', ')}. El respaldo se generó (${resumen}) pero no se pudo subir.`);
+    }
     const url = await subir({
       endpoint: process.env.RESPALDO_S3_ENDPOINT,
       bucket: process.env.RESPALDO_S3_BUCKET,
