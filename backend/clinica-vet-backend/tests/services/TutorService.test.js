@@ -7,6 +7,7 @@ function crearFakes({ insertId = 21, afectadas = 1 } = {}) {
   const tutorRepository = {
     listarPorClinica: jest.fn(async () => []),
     insert: jest.fn(async () => insertId),
+    siguienteNumero: jest.fn(async () => 27),
     updateById: jest.fn(async () => afectadas),
   };
   const service = new TutorService({ tutorRepository });
@@ -14,16 +15,24 @@ function crearFakes({ insertId = 21, afectadas = 1 } = {}) {
 }
 
 describe('TutorService.crear', () => {
-  test('genera código TUT- y devuelve id y código', async () => {
+  test('genera código corto (iniciales + consecutivo de la clínica)', async () => {
     const { service, tutorRepository } = crearFakes();
     const { id, codigo } = await service.crear({ nombre: 'Ana', apellidos: 'Pérez' }, CLINICA);
 
     expect(id).toBe(21);
-    expect(codigo).toMatch(/^TUT-\d+-\d{4}$/);
+    expect(codigo).toBe('AP-27');
+    expect(tutorRepository.siguienteNumero).toHaveBeenCalledWith(CLINICA);
     const [clinicaId, datos] = tutorRepository.insert.mock.calls[0];
     expect(clinicaId).toBe(CLINICA);
     expect(datos.codigo).toBe(codigo);
     expect(datos.nombre).toBe('Ana');
+  });
+
+  test('iniciales sin acentos ni espacios; X si no hay letra', () => {
+    expect(TutorService.generarCodigo('Miguel', 'Herrera Ponce', 27)).toBe('MH-27');
+    expect(TutorService.generarCodigo('  Ángel', 'Ñúñez', 3)).toBe('AN-3');
+    expect(TutorService.generarCodigo('élise', "o'brien", 105)).toBe('EO-105');
+    expect(TutorService.generarCodigo('123', '', 1)).toBe('XX-1');
   });
 
   test('propaga la invariante de la entidad (nombre y apellidos requeridos)', async () => {

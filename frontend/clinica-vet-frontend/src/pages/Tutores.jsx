@@ -117,17 +117,21 @@ export default function Tutores() {
   const guardar = async () => {
     if (!form.nombre.trim()) { toast.warning('El nombre del tutor es obligatorio'); return; }
     try {
-      await crearTutor.mutateAsync(form);
+      const nuevo = await crearTutor.mutateAsync(form);
       setForm(EMPTY);
       setMostrarForm(false);
-      toast.success(`${form.nombre} se registró correctamente`);
+      toast.success(nuevo?.codigo
+        ? `${form.nombre} se registró con el código ${nuevo.codigo}`
+        : `${form.nombre} se registró correctamente`);
     } catch (e) {
       toast.error(mensajeError(e, 'No se pudo registrar el tutor'));
     }
   };
 
   const columns = [
-    { header: 'Código', cell: (t) => <span className="whitespace-nowrap text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">{t.codigo || '—'}</span> },
+    { header: 'Código', cell: (t) => (t.codigo
+      ? <span className="inline-block whitespace-nowrap rounded-md bg-violet-50 px-2 py-0.5 text-sm font-bold tracking-wide tabular-nums text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">{t.codigo}</span>
+      : <span className="text-slate-400">—</span>) },
     {
       header: 'Nombre',
       className: 'font-semibold text-slate-800 dark:text-slate-200',

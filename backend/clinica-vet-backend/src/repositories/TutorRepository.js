@@ -16,6 +16,20 @@ class TutorRepository extends BaseRepository {
     });
   }
 
+  /**
+   * Siguiente número del código de tutor de la clínica (1, 2, 3…).
+   * Una sola sentencia atómica: dos altas simultáneas nunca reciben el
+   * mismo número. LAST_INSERT_ID(expr) hace que MySQL devuelva el valor
+   * nuevo en el `insertId` de la respuesta.
+   */
+  async siguienteNumero(clinicaId) {
+    const r = await this.query(
+      'UPDATE clinicas SET tutor_consecutivo = LAST_INSERT_ID(tutor_consecutivo + 1) WHERE id = ?',
+      [clinicaId]
+    );
+    return Number(r.insertId);
+  }
+
   /** Listado con las columnas que consume el frontend (contrato legacy). */
   async listarPorClinica(clinicaId) {
     return this.query(
@@ -49,10 +63,11 @@ class TutorRepository extends BaseRepository {
               OR t.telefono LIKE ?
               OR t.whatsapp LIKE ?
               OR t.correo LIKE ?
-              OR t.codigo LIKE ?)
+              OR t.codigo LIKE ?
+              OR REPLACE(t.codigo, '-', '') LIKE ?)
        ORDER BY t.nombre
        LIMIT ?`,
-      [clinicaId, patron, patron, patron, patron, patron, limite]
+      [clinicaId, patron, patron, patron, patron, patron, patron, limite]
     );
   }
 }

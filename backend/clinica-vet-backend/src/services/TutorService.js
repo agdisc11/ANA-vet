@@ -22,7 +22,9 @@ class TutorService {
   /** @returns {Promise<{id: number, codigo: string}>} */
   async crear(dto, clinicaId) {
     const tutor = Tutor.crear(dto);
-    const codigo = TutorService.generarCodigo();
+    const datos = tutor.aDatosPersistencia();
+    const numero = await this.#tutores.siguienteNumero(clinicaId);
+    const codigo = TutorService.generarCodigo(datos.nombre, datos.apellidos, numero);
     const id = await this.#tutores.insert(clinicaId, {
       ...tutor.aDatosPersistencia(),
       codigo,
@@ -51,9 +53,19 @@ class TutorService {
     if (afectadas === 0) throw new NotFoundError('Tutor no encontrado.');
   }
 
-  /** Código legible único por marca de tiempo: TUT-<epoch>-<aleatorio 4 dígitos>. */
-  static generarCodigo() {
-    return `TUT-${Date.now()}-${Math.floor(Math.random() * 9000 + 1000)}`;
+  /**
+   * Código fácil de recordar: inicial del nombre + inicial del primer
+   * apellido + número consecutivo de la clínica. "Miguel Herrera", 27 → MH-27.
+   * El número es único en la clínica, así que el código también lo es.
+   */
+  static generarCodigo(nombre, apellidos, numero) {
+    const inicial = (texto) => {
+      const letra = String(texto ?? '')
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .match(/[a-z]/i);
+      return letra ? letra[0].toUpperCase() : 'X';
+    };
+    return `${inicial(nombre)}${inicial(apellidos)}-${numero}`;
   }
 }
 

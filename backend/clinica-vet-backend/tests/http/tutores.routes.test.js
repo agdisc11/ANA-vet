@@ -13,7 +13,7 @@ const { crearRouterTutores } = require('../../src/routes/tutores');
 function crearServicioFake() {
   return {
     listar: jest.fn(async () => []),
-    crear: jest.fn(async () => ({ id: 21, codigo: 'TUT-1-1234' })),
+    crear: jest.fn(async () => ({ id: 21, codigo: 'AP-21' })),
     actualizar: jest.fn(async () => undefined),
     darDeBaja: jest.fn(async () => undefined),
     vetar: jest.fn(async () => undefined),
@@ -46,7 +46,7 @@ describe('POST /api/tutores', () => {
       .set('Authorization', `Bearer ${tokenRecepcionista}`)
       .send({ nombre: 'Ana', apellidos: 'Pérez' });
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ id: 21, codigo: 'TUT-1-1234', mensaje: 'Tutor creado' });
+    expect(res.body).toEqual({ id: 21, codigo: 'AP-21', mensaje: 'Tutor creado' });
   });
 
   test('400 sin nombre/apellidos', async () => {

@@ -24,7 +24,7 @@ class ReporteRepository {
   pacientes(clinicaId) {
     return this.#query(
       `SELECT p.nombre, p.especie, p.raza, p.sexo, p.fecha_nacimiento,
-              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos, t.telefono
+              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos, t.codigo AS tutor_codigo, t.telefono
        FROM paciente p
        LEFT JOIN tutor t ON p.tutor_id = t.id
        WHERE p.clinica_id = ?
@@ -49,8 +49,8 @@ class ReporteRepository {
   hospitalizaciones(clinicaId) {
     return this.#query(
       `SELECT h.fecha_ingreso, h.fecha_alta, h.estado, h.tipo_alta,
-              p.nombre AS paciente_nombre,
-              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos
+              p.nombre AS paciente_nombre, p.especie,
+              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos, t.telefono
        FROM hospitalizacion h
        JOIN expediente e ON h.expediente_id = e.id
        LEFT JOIN paciente p ON e.paciente_id = p.id
@@ -64,8 +64,8 @@ class ReporteRepository {
   cirugias(clinicaId) {
     return this.#query(
       `SELECT c.fecha, c.procedimiento, c.estado, c.fecha_alta,
-              p.nombre AS paciente_nombre,
-              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos
+              p.nombre AS paciente_nombre, p.especie,
+              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos, t.telefono
        FROM cirugia c
        JOIN expediente e ON c.expediente_id = e.id
        LEFT JOIN paciente p ON e.paciente_id = p.id
@@ -79,7 +79,7 @@ class ReporteRepository {
   consultas(clinicaId) {
     return this.#query(
       `SELECT c.fecha, c.motivo, c.dx_presuntivo, e.dx_definitivo,
-              p.nombre AS paciente_nombre,
+              p.nombre AS paciente_nombre, p.especie,
               CONCAT_WS(' ', em.nombre, em.apellidos) AS veterinario
        FROM consulta c
        JOIN expediente e ON c.expediente_id = e.id
@@ -94,8 +94,8 @@ class ReporteRepository {
   vacunas(clinicaId) {
     return this.#query(
       `SELECT v.fecha_aplicacion, v.nombre, v.proxima_dosis, v.lote,
-              p.nombre AS paciente_nombre,
-              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos
+              p.nombre AS paciente_nombre, p.especie,
+              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos, t.telefono
        FROM vacuna v
        JOIN paciente p ON v.paciente_id = p.id
        LEFT JOIN tutor t ON p.tutor_id = t.id
@@ -127,7 +127,7 @@ class ReporteRepository {
     const rows = await this.#query(
       `SELECT p.id, p.nombre, p.especie, p.raza, p.sexo, p.fecha_nacimiento,
               p.funcion_zootecnica, p.tatuaje, p.microchip, p.esquemas_preventivos,
-              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos,
+              t.nombre AS tutor_nombre, t.apellidos AS tutor_apellidos, t.codigo AS tutor_codigo,
               t.telefono, t.whatsapp, t.correo, t.direccion
        FROM paciente p
        LEFT JOIN tutor t ON p.tutor_id = t.id
@@ -141,8 +141,9 @@ class ReporteRepository {
   /** Notas clínicas completas: el expediente impreso debe poder leerse solo. */
   historialConsultas(pacienteId, clinicaId) {
     return this.#query(
-      `SELECT c.fecha, c.motivo, c.anamnesis, c.examen_fisico, c.dx_presuntivo,
-              c.tratamiento, c.indicaciones, c.seguimiento_medico,
+      `SELECT c.fecha, c.motivo, c.anamnesis, c.examen_fisico, c.examenes_sistemicos,
+              c.lista_problemas, c.dx_presuntivo, c.abordaje_dx, c.tratamiento,
+              c.tratamiento_etiologico, c.indicaciones, c.seguimiento_medico, c.resumen,
               CONCAT_WS(' ', em.nombre, em.apellidos) AS veterinario
        FROM consulta c
        JOIN expediente e ON c.expediente_id = e.id
@@ -153,18 +154,29 @@ class ReporteRepository {
     );
   }
 
-  historialInternamientos(pacienteId, clinicaId) {
+  /** Hospitalizaciones con sus notas completas. */
+  historialHospitalizaciones(pacienteId, clinicaId) {
     return this.#query(
-      `SELECT 'Hospitalización' AS tipo, h.fecha_ingreso AS fecha, h.fecha_alta, h.estado,
-              COALESCE(NULLIF(h.historia_clinica, ''), 'Hospitalización') AS descripcion
+      `SELECT h.fecha_ingreso AS fecha, h.fecha_alta, h.estado, h.tipo_alta,
+              h.historia_clinica, h.abordaje_hospitalario, h.abordaje_diagnostico,
+              h.tratamiento_intrahospitalario, h.seguimiento, h.revaloraciones,
+              h.ajuste_plan_terapeutico, h.plan_diagnostico
        FROM hospitalizacion h JOIN expediente e ON h.expediente_id = e.id
        WHERE e.paciente_id = ? AND e.clinica_id = ?
-       UNION ALL
-       SELECT 'Cirugía', c.fecha, c.fecha_alta, c.estado, c.procedimiento
+       ORDER BY h.fecha_ingreso DESC, h.id DESC`,
+      [pacienteId, clinicaId]
+    );
+  }
+
+  /** Cirugías con plan, notas y consentimiento. */
+  historialCirugias(pacienteId, clinicaId) {
+    return this.#query(
+      `SELECT c.fecha, c.fecha_alta, c.estado, c.procedimiento,
+              c.plan_quirurgico, c.notas, c.consentimiento
        FROM cirugia c JOIN expediente e ON c.expediente_id = e.id
        WHERE e.paciente_id = ? AND e.clinica_id = ?
-       ORDER BY fecha DESC`,
-      [pacienteId, clinicaId, pacienteId, clinicaId]
+       ORDER BY c.fecha DESC, c.id DESC`,
+      [pacienteId, clinicaId]
     );
   }
 

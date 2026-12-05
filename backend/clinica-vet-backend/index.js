@@ -144,8 +144,11 @@ app.use('/api', (req, res) => {
 // Si existe el build de Vite se sirve desde aquí: la app y la API quedan
 // en el mismo dominio (sin CORS ni una segunda URL que configurar).
 // En desarrollo el front corre aparte con Vite y esta carpeta no existe.
+// Solo en producción (o si se pide con FRONTEND_DIR): en desarrollo la
+// carpeta build/ suele ser una copia vieja y confunde verla en :4000.
 const FRONT_DIR = path.resolve(__dirname, process.env.FRONTEND_DIR || '../../frontend/clinica-vet-frontend/build');
-if (fs.existsSync(path.join(FRONT_DIR, 'index.html'))) {
+const servirFront = process.env.NODE_ENV === 'production' || Boolean(process.env.FRONTEND_DIR);
+if (servirFront && fs.existsSync(path.join(FRONT_DIR, 'index.html'))) {
   app.use(express.static(FRONT_DIR, {
     index: false,
     setHeaders(res, archivo) {

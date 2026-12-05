@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { crearDocumento, obtenerMembrete, nombreArchivo, fechaLarga, hora, dinero, C } from '../lib/documentoPdf';
+import { crearDocumento, obtenerMembrete, nombreArchivo, dinero, C } from '../lib/documentoPdf';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '../components/ui';
 import { pacientesService } from '../services/pacientesService';
@@ -36,12 +36,11 @@ const calcularEdad = (fechaNacimiento) => {
 // Recibo en PDF — mismo diseño que los reportes (lib/documentoPdf)
 // ─────────────────────────────────────────────────────────────
 const generarPDF = async ({ paciente, expedienteId, consulta, serviciosSeleccionados, total, catalogo, nombreClinica }) => {
-  const ahora = new Date();
   const membrete = await obtenerMembrete(nombreClinica);
   const nombrePaciente = paciente?.nombre || 'Paciente';
   const d = await crearDocumento({
     titulo: 'Recibo de servicios',
-    subtitulo: `Expediente ${expedienteId} de ${nombrePaciente}, emitido el ${fechaLarga(ahora)} a las ${hora(ahora)}`,
+    subtitulo: `Expediente ${expedienteId} de ${nombrePaciente}`,
     membrete,
   });
 
@@ -84,15 +83,16 @@ const generarPDF = async ({ paciente, expedienteId, consulta, serviciosSeleccion
     );
   }
 
-  // Total: alineado con la columna de importes
-  d.asegurar(60);
+  // Total: caja destacada alineada con la columna de importes
+  d.asegurar(90);
   const x0 = d.M + d.ANCHO * 0.5;
-  d.linea(d.y, x0);
-  d.texto('Subtotal', x0, d.y + 18, { size: 9.5, c: C.secundario });
-  d.texto(dinero(total), d.M + d.ANCHO - 6, d.y + 18, { size: 9.5, c: C.secundario, align: 'right' });
-  d.texto('Total a cobrar', x0, d.y + 44, { size: 11, bold: true });
-  d.texto(dinero(total), d.M + d.ANCHO - 6, d.y + 46, { size: 20, bold: true, align: 'right' });
-  d.y += 66;
+  d.texto('Subtotal', x0 + 14, d.y + 12, { size: 9.5, c: C.secundario });
+  d.texto(dinero(total), d.M + d.ANCHO - 14, d.y + 12, { size: 9.5, c: C.secundario, align: 'right' });
+  d.doc.setFillColor(...C.marcaClara);
+  d.doc.roundedRect(x0, d.y + 22, d.ANCHO * 0.5, 46, 6, 6, 'F');
+  d.texto('Total a cobrar', x0 + 14, d.y + 50, { size: 11, bold: true, c: C.marca });
+  d.texto(dinero(total), d.M + d.ANCHO - 14, d.y + 53, { size: 20, bold: true, c: C.marca, align: 'right' });
+  d.y += 76;
 
   d.firmas(['Médico veterinario responsable', 'Recibí de conformidad (tutor)']);
 
